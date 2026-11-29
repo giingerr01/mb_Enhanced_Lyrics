@@ -23,12 +23,14 @@ namespace MusicBeePlugin
         private Color _bgColor = Color.White;
         private bool _useCustomColor = false;
         private bool _animationEnabled = true;
+        private bool _wordAnimationEnabled = true;
         private Color _activeColor = Color.Black;
         private Color _inactiveColor = Color.Gray;
         private System.Timers.Timer _positionTimer;
         private PluginInfo about = new PluginInfo();
         private MusicBeeApiInterface mbApiInterface;
         private SweepLyricsViewControl _sweepLyricsViewControl;
+        private WordByWordLyricsViewControl _wordLyricsViewControl;
         private FontStyle _fontStyle = FontStyle.Regular;
         private JObject Settings { get; set; } = new JObject();
         private ParsedLyrics _currentLyrics = new ParsedLyrics();
@@ -80,7 +82,7 @@ namespace MusicBeePlugin
             about.MinInterfaceVersion = MinInterfaceVersion;
             about.MinApiRevision = MinApiRevision;
             about.ReceiveNotifications = (ReceiveNotificationFlags.PlayerEvents | ReceiveNotificationFlags.TagEvents);
-            about.ConfigurationPanelHeight = 110;
+            about.ConfigurationPanelHeight = 125;
             return about;
         }
 
@@ -117,6 +119,7 @@ namespace MusicBeePlugin
             lyricsSettings["UseCustomColor"] = _useCustomColor;
             lyricsSettings["LyricsAlignment"] = _lyricsAlignment.ToString();
             lyricsSettings["AnimationEnabled"] = _animationEnabled;
+            lyricsSettings["WordAnimationEnabled"] = _wordAnimationEnabled;
 
             //attach the root
             settingsJson["Lyrics-Settings"] = lyricsSettings;
@@ -143,7 +146,8 @@ namespace MusicBeePlugin
 
             _bgColor = GetSkinPanelBackgroundColor();
             lrcSettings = new LRCSettings(
-                _font, _fontSize, _bgColor, _fontStyle, _activeColor, _useCustomColor, _lyricsAlignment, _animationEnabled)
+                _font, _fontSize, _bgColor, _fontStyle, _activeColor, _useCustomColor,
+                _lyricsAlignment, _animationEnabled, _wordAnimationEnabled)
             {
                 Dock = DockStyle.Fill
             };
@@ -163,6 +167,7 @@ namespace MusicBeePlugin
                 RunOnUiThreadYouMf(() =>
                 {
                     _sweepLyricsViewControl?.SetFontSize(_fontSize, _font, _fontStyle);
+                    _wordLyricsViewControl?.SetFontSize(_fontSize, _font, _fontStyle);
                 });
             };
 
@@ -176,6 +181,8 @@ namespace MusicBeePlugin
                 {
                     _sweepLyricsViewControl?.SetActiveColor(
                         _useCustomColor ? _activeColor : Color.Black);
+                    _wordLyricsViewControl?.SetActiveColor(
+                        _useCustomColor ? _activeColor : Color.Black);
                 });
             };
 
@@ -187,6 +194,7 @@ namespace MusicBeePlugin
                 RunOnUiThreadYouMf(() =>
                 {
                     _sweepLyricsViewControl?.SetLyricsAlignment(_lyricsAlignment);
+                    _wordLyricsViewControl?.SetLyricsAlignment(_lyricsAlignment);
                 });
             };
 
@@ -198,6 +206,17 @@ namespace MusicBeePlugin
                 RunOnUiThreadYouMf(() =>
                 {
                     _sweepLyricsViewControl?.SetAnimationEnabled(_animationEnabled);
+                });
+            };
+
+            lrcSettings.WordAnimationEnabledChanged += enabled =>
+            {
+                _wordAnimationEnabled = enabled;
+                SaveSettings();
+
+                RunOnUiThreadYouMf(() =>
+                {
+                    _wordLyricsViewControl?.SetAnimationEnabled(_wordAnimationEnabled);
                 });
             };
 
@@ -232,11 +251,14 @@ namespace MusicBeePlugin
             if (_positionTimer == null)
             {
                 _positionTimer = new System.Timers.Timer();
+                _positionTimer.Interval = 33;
                 _positionTimer.AutoReset = true;
                 _positionTimer.Elapsed += PositionTimer_Elapsed;
             }
             _sweepLyricsViewControl?.Dispose();
+            _wordLyricsViewControl?.Dispose();
             _sweepLyricsViewControl = new SweepLyricsViewControl { Dock = DockStyle.Fill };
+            _wordLyricsViewControl = new WordByWordLyricsViewControl { Dock = DockStyle.Fill };
 
             Color bgColor = GetSkinPanelBackgroundColor();
 
@@ -249,16 +271,21 @@ namespace MusicBeePlugin
             _sweepLyricsViewControl.SetActiveColor(_useCustomColor ? _activeColor : Color.Black);
             _sweepLyricsViewControl.SetInActiveColor(fgColor);
             _sweepLyricsViewControl.SetLyrics(_currentLyrics);
+            _wordLyricsViewControl.BackColor = bgColor;
+            _wordLyricsViewControl.SetFontSize(_fontSize, _font, _fontStyle);
+            _wordLyricsViewControl.SetLyricsAlignment(_lyricsAlignment);
+            _wordLyricsViewControl.SetAnimationEnabled(_wordAnimationEnabled);
+            _wordLyricsViewControl.SetActiveColor(_useCustomColor ? _activeColor : Color.Black);
+            _wordLyricsViewControl.SetInActiveColor(fgColor);
+            _wordLyricsViewControl.SetLyrics(_currentWordLyrics);
             panel.Controls.Add(_sweepLyricsViewControl);
+            panel.Controls.Add(_wordLyricsViewControl);
+            UpdateLyricsViewVisibility();
 
             //makeing  sure that the lyrics are loaded even if plugin startup fired bfore panel creating
-            if (_currentLyrics == null || _currentLyrics.Lines.Count == 0)
+            if (!HasCurrentLyrics())
             {
                 LoadCurrentTrackLyrics();
-            }
-            else
-            {
-                _sweepLyricsViewControl?.SetLyrics(_currentLyrics);
             }
 
             UpdateTimerState();
@@ -337,7 +364,7 @@ namespace MusicBeePlugin
             if (WordLrcParser.ContainsWordTimestamps(rawLyrics))
             {
                 _currentWordLyrics = WordLrcParser.Parse(rawLyrics);
-                _currentLyrics = CreateLineLyrics(_currentWordLyrics);
+                _currentLyrics = new ParsedLyrics();
             }
             else
             {
@@ -345,52 +372,29 @@ namespace MusicBeePlugin
                 _currentLyrics = LrcParser.Parse(rawLyrics);
             }
 
-            if (_sweepLyricsViewControl != null && !_sweepLyricsViewControl.IsDisposed)
-            {
-                _sweepLyricsViewControl.SetLyrics(_currentLyrics);
-                SyncPosition();
-                return;
-            }
+            _sweepLyricsViewControl?.SetLyrics(_currentLyrics);
+            _wordLyricsViewControl?.SetLyrics(_currentWordLyrics);
+            UpdateLyricsViewVisibility();
+            SyncPosition();
         }
 
-        private static ParsedLyrics CreateLineLyrics(WordByWordParsedLyrics wordLyrics)
+        private bool HasCurrentLyrics()
         {
-            var result = new ParsedLyrics
-            {
-                Metadata = new Dictionary<string, string>(wordLyrics.Metadata),
-                Offset = wordLyrics.Offset,
-                IsSynchronized = wordLyrics.IsSynchronized
-            };
-            var linesByIndex = new Dictionary<int, LyricLine>();
-            var lineOrder = new List<int>();
+            return _currentWordLyrics.Words.Count > 0 || _currentLyrics.Lines.Count > 0;
+        }
 
-            foreach (LyricWord word in wordLyrics.Words)
+        private void UpdateLyricsViewVisibility()
+        {
+            bool hasWordByWordLyrics = _currentWordLyrics.Words.Count > 0;
+            if (_sweepLyricsViewControl != null && !_sweepLyricsViewControl.IsDisposed)
             {
-                if (!linesByIndex.TryGetValue(word.LineIndex, out LyricLine line))
-                {
-                    line = new LyricLine { StartTime = word.StartTime };
-                    linesByIndex.Add(word.LineIndex, line);
-                    lineOrder.Add(word.LineIndex);
-                }
-
-                line.Text += word.Text;
+                _sweepLyricsViewControl.Visible = !hasWordByWordLyrics;
             }
 
-            foreach (int lineIndex in lineOrder)
+            if (_wordLyricsViewControl != null && !_wordLyricsViewControl.IsDisposed)
             {
-                result.Lines.Add(linesByIndex[lineIndex]);
+                _wordLyricsViewControl.Visible = hasWordByWordLyrics;
             }
-
-            for (int i = 0; i < result.Lines.Count; i++)
-            {
-                LyricLine line = result.Lines[i];
-                line.Text = line.Text.Trim();
-                line.EndTime = i + 1 < result.Lines.Count
-                    ? result.Lines[i + 1].StartTime
-                    : line.StartTime + TimeSpan.FromSeconds(5);
-            }
-
-            return result;
         }
 
         // song.flac -> song.lrc  get the file path of the song from api and change the songs title's extension to to .lrc that is next to it next to it
@@ -436,10 +440,22 @@ namespace MusicBeePlugin
         {
             if (_sweepLyricsViewControl == null || _sweepLyricsViewControl.IsDisposed)
             {
-                return;
+                if (_wordLyricsViewControl == null || _wordLyricsViewControl.IsDisposed)
+                {
+                    return;
+                }
             }
+
             int positionMs = mbApiInterface.Player_GetPosition();
-            _sweepLyricsViewControl.UpdatePosition(TimeSpan.FromMilliseconds(positionMs));
+            TimeSpan position = TimeSpan.FromMilliseconds(positionMs);
+            if (_currentWordLyrics.Words.Count > 0)
+            {
+                _wordLyricsViewControl?.UpdatePosition(position);
+            }
+            else
+            {
+                _sweepLyricsViewControl?.UpdatePosition(position);
+            }
         }
 
         private void PositionTimer_Elapsed(object sender, EventArgs e)
@@ -467,7 +483,9 @@ namespace MusicBeePlugin
                 _positionTimer.Dispose();
             }
             _sweepLyricsViewControl?.Dispose();
+            _wordLyricsViewControl?.Dispose();
             _sweepLyricsViewControl = null;
+            _wordLyricsViewControl = null;
         }
 
         private void RunOnUiThreadYouMf(Action action)
@@ -490,6 +508,8 @@ namespace MusicBeePlugin
             {
                 _sweepLyricsViewControl?.Invalidate();
                 _sweepLyricsViewControl?.Refresh();
+                _wordLyricsViewControl?.Invalidate();
+                _wordLyricsViewControl?.Refresh();
 
                 LoadCurrentTrackLyrics();
                 SyncPosition();
@@ -519,6 +539,7 @@ namespace MusicBeePlugin
             _font = Settings.Value<string>("Font") ?? "Lucida sans";
             _useCustomColor = Settings.Value<bool?>("UseCustomColor") ?? false;
             _animationEnabled = Settings.Value<bool?>("AnimationEnabled") ?? true;
+            _wordAnimationEnabled = Settings.Value<bool?>("WordAnimationEnabled") ?? true;
 
             string savedAlignment = Settings.Value<string>("LyricsAlignment");
             if (Enum.TryParse(savedAlignment, true, out StringAlignment alignment) &&
