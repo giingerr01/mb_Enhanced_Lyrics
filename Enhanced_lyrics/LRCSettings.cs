@@ -25,6 +25,19 @@ namespace MusicBeePlugin.Enhanced_lyrics
         public event Action<bool> AnimationEnabledChanged;
         public event Action<bool> WordAnimationEnabledChanged;
 
+        public LRCSettings()
+            : this(
+                "Lucida Sans",
+                10,
+                SystemColors.Control,
+                FontStyle.Regular,
+                Color.Black,
+                false,
+                StringAlignment.Center,
+                true,
+                true)
+        {
+        }
 
         public LRCSettings(
             string font,
