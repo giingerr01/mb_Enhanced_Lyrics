@@ -83,7 +83,8 @@
             this.alignmentComboBox.Items.AddRange(new object[] {
             "Default Text Alignment",
             "Left Text Alignment",
-            "Right Text Alignment"});
+            "Right Text Alignment",
+            "Verse Zigzag Alignment"});
             this.alignmentComboBox.Location = new System.Drawing.Point(82, 3);
             this.alignmentComboBox.Margin = new System.Windows.Forms.Padding(2, 3, 2, 3);
             this.alignmentComboBox.Name = "alignmentComboBox";
