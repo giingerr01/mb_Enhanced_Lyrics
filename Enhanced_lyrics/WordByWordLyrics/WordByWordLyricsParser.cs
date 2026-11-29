@@ -34,7 +34,7 @@ namespace MusicBeePlugin
 
         private static readonly Regex VoiceTagRegex = new Regex(
             @"^(?<voice>v\d+):\s*",
-            RegexOptions.Compiled,
+            RegexOptions.Compiled | RegexOptions.IgnoreCase,
             TimeSpan.FromMilliseconds(250));
 
         private static readonly Regex WordTimingRegex = new Regex(
