@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Drawing.Text;
@@ -11,42 +12,78 @@ namespace MusicBeePlugin.Enhanced_lyrics
     {
         private const int HorizontalPadding = 24;
         private const int LineGap = 5;
+
+        // Sweep
         private const double MaxConsonantMs = 80.0;
         private const float FeatherHeightRatio = 0.6f; // gradient width as a fraction of line height
+
+        // Background vocals
+        private const float BackgroundFontScale = 0.72f;
+        private const double BackgroundLeadInMs = 150;   // pop in slightly before the first word
+        private const double BackgroundHoldMs = 500;     // stay after the last word, then fold away
+        private const float BackgroundActiveVisibility = 0.75f;
+        private const float BackgroundInactiveVisibility = 0.5f;
+
+        // Animation speed (exponential easing time constants, in seconds)
+        private const double RevealTauSeconds = 0.10;
+        private const double ScrollTauSeconds = 0.12;
+
+        private static readonly float[] DimAmounts = { 0.70f, 0.65f, 0.50f, 0.35f, 0.20f, 0.15f, 0.10f };
 
         private sealed class WordVisual
         {
             public LyricWord Word;
-            public RectangleF Bounds;
-            public int Ordinal; // position of the line among the drawn lines
+            public float X;      // absolute, includes padding and alignment
+            public float Y;      // relative to the top of its line
+            public float Width;
+        }
+
+        private sealed class LineModel
+        {
+            public int FirstWord;
+            public int EndWord;
+            public bool IsBackground;
+            public int Ordinal;               // index among MAIN lines (background lines share their parent's)
+            public TimeSpan Start;
+            public TimeSpan End;
+            public bool IsActive;             // main lines: lit and sweeping
+            public float Reveal = 1f;         // background lines: 0 folded .. 1 fully shown
+            public float RevealTarget = 1f;
+            public float LineHeight;          // height of one row
+            public float Height;              // full height (all rows) at Reveal = 1
+            public float Top;                 // current top in content coordinates
+            public readonly List<WordVisual> Visuals = new List<WordVisual>();
         }
 
         private WordByWordParsedLyrics _lyrics = new WordByWordParsedLyrics();
-        private readonly List<WordVisual> _visualWords = new List<WordVisual>();
-        private readonly Dictionary<int, float> _lineTops = new Dictionary<int, float>();
-        private readonly Dictionary<int, float> _lineHeights = new Dictionary<int, float>();
+        private readonly List<LineModel> _lines = new List<LineModel>();
         private readonly Dictionary<LyricWord, float[]> _charEdgeCache = new Dictionary<LyricWord, float[]>();
+
         private TimeSpan _currentPosition;
-        private int _currentWordIndex = -1;
-        private int _currentLineIndex = -1;
+        private int _focusLine = -1;       // index into _lines of the line the view scrolls to
+        private int _focusOrdinal = -1;    // its main-line ordinal, used for the distance fade
         private float _totalHeight;
         private float _scrollY;
         private bool _layoutDirty = true;
+        private bool _snapScroll = true;
         private bool _animationEnabled = true;
+
         private string _font = "Lucida Sans";
         private int _fontSize = 10;
         private FontStyle _fontStyle = FontStyle.Regular;
         private StringAlignment _alignment = StringAlignment.Center;
+
         private Color _activeColor = Color.Black;
+        private Color _inactiveColor = Color.Gray;
         private Font _lyricsFont = new Font("Lucida Sans", 10, FontStyle.Regular);
+        private Font _backgroundFont = new Font("Lucida Sans", 10 * BackgroundFontScale, FontStyle.Regular);
         private SolidBrush _activeBrush = new SolidBrush(Color.Black);
         private SolidBrush _inactiveBrush = new SolidBrush(Color.Gray);
-        private Color _inactiveColor = Color.Gray;
-        private static readonly float[] DimAmounts = { 0.70f, 0.65f, 0.50f, 0.35f, 0.20f, 0.15f, 0.10f };
         private readonly SolidBrush[] _dimBrushes = new SolidBrush[DimAmounts.Length];
-        private readonly Dictionary<int, int> _lineOrdinals = new Dictionary<int, int>();
-        private int _currentOrdinal = -1;
         private StringFormat _textFormat = CreateTextFormat();
+
+        private readonly Timer _animTimer;
+        private readonly Stopwatch _clock = new Stopwatch();
 
         public WordByWordLyricsViewControl()
         {
@@ -58,16 +95,24 @@ namespace MusicBeePlugin.Enhanced_lyrics
                 true);
             UpdateStyles();
             RebuildDimBrushes();
+
+            _animTimer = new Timer { Interval = 15 };
+            _animTimer.Tick += AnimTimer_Tick;
         }
+
+        // ------------------------------------------------------------------ public API
 
         public void SetLyrics(WordByWordParsedLyrics lyrics)
         {
             _lyrics = lyrics ?? new WordByWordParsedLyrics();
             _charEdgeCache.Clear();
-            _currentWordIndex = -1;
-            _currentLineIndex = -1;
+            BuildLines();
+            _focusLine = -1;
+            _focusOrdinal = -1;
             _scrollY = 0;
             _layoutDirty = true;
+            _snapScroll = true;
+            _animTimer.Stop();
             Invalidate();
         }
 
@@ -92,8 +137,11 @@ namespace MusicBeePlugin.Enhanced_lyrics
             }
 
             var newFont = new Font(fontName, clampedSize, fontStyle);
+            var newBackgroundFont = new Font(fontName, Math.Max(7f, clampedSize * BackgroundFontScale), fontStyle);
             _lyricsFont.Dispose();
+            _backgroundFont.Dispose();
             _lyricsFont = newFont;
+            _backgroundFont = newBackgroundFont;
             _font = fontName;
             _fontSize = clampedSize;
             _fontStyle = fontStyle;
@@ -141,33 +189,263 @@ namespace MusicBeePlugin.Enhanced_lyrics
         public void UpdatePosition(TimeSpan position)
         {
             _currentPosition = position;
-            int newWordIndex = FindCurrentWordIndex(position);
-            int newLineIndex = newWordIndex >= 0
-                ? _lyrics.Words[newWordIndex].LineIndex
-                : -1;
 
-            if (newLineIndex != _currentLineIndex)
+            if (!_lyrics.IsSynchronized || _lines.Count == 0)
             {
-                _currentLineIndex = newLineIndex;
-                _layoutDirty = true;
+                return;
             }
 
-            if (newWordIndex != _currentWordIndex)
+            int previousFocus = _focusLine;
+            UpdateActivity(position);
+
+            bool animating = false;
+            foreach (LineModel line in _lines)
             {
-                _currentWordIndex = newWordIndex;
-                Invalidate();
+                if (line.IsBackground && Math.Abs(line.Reveal - line.RevealTarget) > 0.005f)
+                {
+                    animating = true;
+                    break;
+                }
             }
-            else if (_animationEnabled)
+
+            if (_focusLine != previousFocus)
             {
-                Invalidate();
+                if (!_layoutDirty)
+                {
+                    // Seeking far away: jump instead of gliding through the whole song.
+                    RecomputeTops();
+                    float target = ComputeScrollTarget();
+                    if (Math.Abs(target - _scrollY) > ClientSize.Height * 2f)
+                    {
+                        _scrollY = target;
+                    }
+                }
+
+                animating = true;
             }
+
+            if (animating)
+            {
+                StartAnimation();
+            }
+
+            Invalidate();
         }
 
-        protected override void OnResize(EventArgs e)
+        // ------------------------------------------------------------------ model
+
+        // Groups the flat word list into lines. No measuring here, so it works before the first paint.
+        private void BuildLines()
         {
-            base.OnResize(e);
-            _layoutDirty = true;
+            _lines.Clear();
+            var words = _lyrics.Words;
+            if (words == null)
+            {
+                return;
+            }
+
+            int i = 0;
+            int mainOrdinal = -1;
+            LineModel lastMain = null;
+
+            while (i < words.Count)
+            {
+                int lineIndex = words[i].LineIndex;
+                int end = i + 1;
+                while (end < words.Count && words[end].LineIndex == lineIndex)
+                {
+                    end++;
+                }
+
+                var line = new LineModel
+                {
+                    FirstWord = i,
+                    EndWord = end,
+                    IsBackground = words[i].IsBackground && lastMain != null
+                };
+
+                TimeSpan start = words[i].StartTime;
+                TimeSpan stop = start;
+                for (int k = i; k < end; k++)
+                {
+                    if (words[k].StartTime < start)
+                    {
+                        start = words[k].StartTime;
+                    }
+
+                    TimeSpan wordEnd = words[k].EndTime ?? words[k].StartTime;
+                    if (wordEnd > stop)
+                    {
+                        stop = wordEnd;
+                    }
+                }
+
+                line.Start = start;
+                line.End = stop;
+
+                if (line.IsBackground)
+                {
+                    line.Ordinal = lastMain.Ordinal;
+                    line.Reveal = 0f;
+                    line.RevealTarget = 0f;
+                }
+                else
+                {
+                    line.Ordinal = ++mainOrdinal;
+                    lastMain = line;
+                }
+
+                _lines.Add(line);
+                i = end;
+            }
         }
+
+        // Decides which main lines are lit and which background lines should be showing.
+        //  - A main line is active from its first word to its last word, so overlapping lines
+        //    (duets) are lit at the same time.
+        //  - Between lines, the most recently started main line stays lit.
+        //  - A background line shows from just before its first word until shortly after its last.
+        private void UpdateActivity(TimeSpan position)
+        {
+            int sticky = -1;
+            TimeSpan stickyStart = TimeSpan.MinValue;
+            int focus = -1;
+
+            for (int i = 0; i < _lines.Count; i++)
+            {
+                LineModel line = _lines[i];
+
+                if (line.IsBackground)
+                {
+                    bool show = position >= line.Start - TimeSpan.FromMilliseconds(BackgroundLeadInMs) &&
+                        position <= line.End + TimeSpan.FromMilliseconds(BackgroundHoldMs);
+                    line.RevealTarget = show ? 1f : 0f;
+                    if (!_animationEnabled)
+                    {
+                        line.Reveal = line.RevealTarget;
+                    }
+
+                    continue;
+                }
+
+                line.IsActive = position >= line.Start && position <= line.End;
+                if (line.Start <= position && line.Start >= stickyStart)
+                {
+                    sticky = i;
+                    stickyStart = line.Start;
+                }
+
+                if (line.IsActive && focus < 0)
+                {
+                    focus = i;
+                }
+            }
+
+            if (focus < 0 && sticky >= 0)
+            {
+                _lines[sticky].IsActive = true;
+                focus = sticky;
+            }
+
+            _focusLine = focus;
+            _focusOrdinal = focus >= 0 ? _lines[focus].Ordinal : -1;
+        }
+
+        // ------------------------------------------------------------------ animation
+
+        private void StartAnimation()
+        {
+            if (!_animTimer.Enabled)
+            {
+                _clock.Restart();
+                _animTimer.Start();
+            }
+        }
+
+        private void AnimTimer_Tick(object sender, EventArgs e)
+        {
+            if (_layoutDirty)
+            {
+                Invalidate(); // layout happens on paint
+                return;
+            }
+
+            double dt = Math.Min(0.1, _clock.Elapsed.TotalSeconds);
+            _clock.Restart();
+            bool busy = false;
+
+            float revealStep = 1f - (float)Math.Exp(-dt / RevealTauSeconds);
+            foreach (LineModel line in _lines)
+            {
+                if (!line.IsBackground)
+                {
+                    continue;
+                }
+
+                float diff = line.RevealTarget - line.Reveal;
+                if (Math.Abs(diff) < 0.005f)
+                {
+                    line.Reveal = line.RevealTarget;
+                }
+                else
+                {
+                    line.Reveal += diff * revealStep;
+                    busy = true;
+                }
+            }
+
+            RecomputeTops();
+            float target = ComputeScrollTarget();
+            float scrollDiff = target - _scrollY;
+            if (Math.Abs(scrollDiff) < 0.5f)
+            {
+                _scrollY = target;
+            }
+            else
+            {
+                _scrollY += scrollDiff * (1f - (float)Math.Exp(-dt / ScrollTauSeconds));
+                busy = true;
+            }
+
+            Invalidate();
+            if (!busy)
+            {
+                _animTimer.Stop();
+            }
+        }
+
+        // Cheap per-frame pass: stack the lines using their current reveal amount.
+        private void RecomputeTops()
+        {
+            float y = 0;
+            foreach (LineModel line in _lines)
+            {
+                line.Top = y;
+                y += line.IsBackground
+                    ? (line.Height + LineGap) * line.Reveal
+                    : line.Height + LineGap;
+            }
+
+            _totalHeight = Math.Max(0, y - LineGap);
+        }
+
+        private float ComputeScrollTarget()
+        {
+            if (_focusLine < 0 || _focusLine >= _lines.Count)
+            {
+                return ClampScroll(_scrollY);
+            }
+
+            LineModel line = _lines[_focusLine];
+            return Math.Max(0f, line.Top + line.Height / 2f - ClientSize.Height / 2f);
+        }
+
+        private float ClampScroll(float value)
+        {
+            return Math.Max(0, Math.Min(Math.Max(0, _totalHeight - ClientSize.Height), value));
+        }
+
+        // ------------------------------------------------------------------ painting
 
         protected override void OnPaint(PaintEventArgs e)
         {
@@ -175,18 +453,7 @@ namespace MusicBeePlugin.Enhanced_lyrics
             graphics.TextRenderingHint = TextRenderingHint.AntiAliasGridFit;
             graphics.Clear(BackColor);
 
-            if (_layoutDirty)
-            {
-                EnsureLayout(graphics);
-                _layoutDirty = false;
-            }
-
-            _currentOrdinal = _currentLineIndex >= 0 &&
-                _lineOrdinals.TryGetValue(_currentLineIndex, out int currentOrdinal)
-                ? currentOrdinal
-                : -1;
-
-            if (_visualWords.Count == 0)
+            if (_lines.Count == 0)
             {
                 using (var format = new StringFormat
                 {
@@ -205,38 +472,136 @@ namespace MusicBeePlugin.Enhanced_lyrics
                 return;
             }
 
-            foreach (WordVisual visual in _visualWords)
+            if (_layoutDirty)
             {
-                RectangleF bounds = visual.Bounds;
-                bounds.Y -= _scrollY;
-                if (bounds.Bottom < 0 || bounds.Top > ClientSize.Height)
+                EnsureLayout(graphics);
+                _layoutDirty = false;
+                _snapScroll = true;
+            }
+
+            RecomputeTops();
+            if (_snapScroll)
+            {
+                _scrollY = ComputeScrollTarget();
+                _snapScroll = false;
+            }
+
+            foreach (LineModel line in _lines)
+            {
+                float visibleHeight = line.IsBackground ? line.Height * line.Reveal : line.Height;
+                if (visibleHeight <= 0.5f)
                 {
                     continue;
                 }
 
-                DrawWord(graphics, visual.Word, bounds, visual.Ordinal);
+                float top = line.Top - _scrollY;
+                if (top + visibleHeight < 0 || top > ClientSize.Height)
+                {
+                    continue;
+                }
+
+                if (line.IsBackground)
+                {
+                    DrawBackgroundLine(graphics, line, top);
+                }
+                else
+                {
+                    DrawMainLine(graphics, line, top);
+                }
             }
         }
 
-        private void DrawWord(Graphics graphics, LyricWord word, RectangleF bounds, int lineOrdinal)
+        private void DrawMainLine(Graphics graphics, LineModel line, float top)
         {
             if (!_lyrics.IsSynchronized)
             {
-                graphics.DrawString(word.Text, _lyricsFont, _inactiveBrush, bounds, _textFormat);
+                DrawPlain(graphics, line, top, _lyricsFont, _inactiveBrush);
                 return;
             }
 
-            // Every line except the active one fades out with its distance from it.
-            if (word.LineIndex != _currentLineIndex)
+            if (line.IsActive)
             {
-                graphics.DrawString(word.Text, _lyricsFont, GetLineBrush(lineOrdinal), bounds, _textFormat);
+                foreach (WordVisual visual in line.Visuals)
+                {
+                    var bounds = new RectangleF(visual.X, top + visual.Y, visual.Width, line.LineHeight);
+                    DrawWord(
+                        graphics,
+                        visual.Word,
+                        bounds,
+                        _lyricsFont,
+                        _activeBrush,
+                        _inactiveBrush,
+                        _activeColor,
+                        _inactiveColor);
+                }
+
                 return;
             }
 
+            // Every other line fades out with its distance from the active line.
+            Brush brush = _focusOrdinal < 0
+                ? _inactiveBrush
+                : GetDimBrush(Math.Abs(line.Ordinal - _focusOrdinal));
+            DrawPlain(graphics, line, top, _lyricsFont, brush);
+        }
+
+        // Background vocals: smaller and dimmer, unfolded from the top while Reveal goes 0 -> 1,
+        // fading in with it. They sweep with their own timings like any other line.
+        private void DrawBackgroundLine(Graphics graphics, LineModel line, float top)
+        {
+            float reveal = line.Reveal;
+            Color activeColor = BlendColors(_activeColor, BackColor, BackgroundActiveVisibility * reveal);
+            Color inactiveColor = BlendColors(_inactiveColor, BackColor, BackgroundInactiveVisibility * reveal);
+
+            using (var activeBrush = new SolidBrush(activeColor))
+            using (var inactiveBrush = new SolidBrush(inactiveColor))
+            {
+                GraphicsState state = graphics.Save();
+                graphics.SetClip(
+                    new RectangleF(0, top, ClientSize.Width, line.Height * reveal),
+                    CombineMode.Intersect);
+
+                foreach (WordVisual visual in line.Visuals)
+                {
+                    var bounds = new RectangleF(visual.X, top + visual.Y, visual.Width, line.LineHeight);
+                    DrawWord(
+                        graphics,
+                        visual.Word,
+                        bounds,
+                        _backgroundFont,
+                        activeBrush,
+                        inactiveBrush,
+                        activeColor,
+                        inactiveColor);
+                }
+
+                graphics.Restore(state);
+            }
+        }
+
+        private void DrawPlain(Graphics graphics, LineModel line, float top, Font font, Brush brush)
+        {
+            foreach (WordVisual visual in line.Visuals)
+            {
+                var bounds = new RectangleF(visual.X, top + visual.Y, visual.Width, line.LineHeight);
+                graphics.DrawString(visual.Word.Text, font, brush, bounds, _textFormat);
+            }
+        }
+
+        private void DrawWord(
+            Graphics graphics,
+            LyricWord word,
+            RectangleF bounds,
+            Font font,
+            Brush activeBrush,
+            Brush inactiveBrush,
+            Color activeColor,
+            Color inactiveColor)
+        {
             if (!_animationEnabled)
             {
-                Brush brush = _currentPosition >= word.StartTime ? _activeBrush : _inactiveBrush;
-                graphics.DrawString(word.Text, _lyricsFont, brush, bounds, _textFormat);
+                Brush brush = _currentPosition >= word.StartTime ? activeBrush : inactiveBrush;
+                graphics.DrawString(word.Text, font, brush, bounds, _textFormat);
                 return;
             }
 
@@ -255,13 +620,13 @@ namespace MusicBeePlugin.Enhanced_lyrics
 
             if (progress <= 0f)
             {
-                graphics.DrawString(word.Text, _lyricsFont, _inactiveBrush, bounds, _textFormat);
+                graphics.DrawString(word.Text, font, inactiveBrush, bounds, _textFormat);
                 return;
             }
 
             if (progress >= 1f || bounds.Width < 1f)
             {
-                graphics.DrawString(word.Text, _lyricsFont, _activeBrush, bounds, _textFormat);
+                graphics.DrawString(word.Text, font, activeBrush, bounds, _textFormat);
                 return;
             }
 
@@ -270,16 +635,21 @@ namespace MusicBeePlugin.Enhanced_lyrics
             // and is inactive ahead of it. The edge travels `feather` px further than the
             // letters (edge = sweep + feather * progress) so it starts fully hidden at
             // progress 0 and has fully cleared the word at progress 1.
-            float feather = Math.Max(6f, _lyricsFont.GetHeight(graphics) * FeatherHeightRatio);
-            float edge = GetSweepWidth(graphics, word, progress, duration) + feather * progress;
+            float feather = Math.Max(6f, font.GetHeight(graphics) * FeatherHeightRatio);
+            float edge = GetSweepWidth(graphics, word, progress, duration, font) + feather * progress;
 
-            using (LinearGradientBrush sweepBrush = CreateSweepBrush(bounds, edge, feather))
+            using (LinearGradientBrush sweepBrush = CreateSweepBrush(bounds, edge, feather, activeColor, inactiveColor))
             {
-                graphics.DrawString(word.Text, _lyricsFont, sweepBrush, bounds, _textFormat);
+                graphics.DrawString(word.Text, font, sweepBrush, bounds, _textFormat);
             }
         }
 
-        private LinearGradientBrush CreateSweepBrush(RectangleF bounds, float edge, float feather)
+        private static LinearGradientBrush CreateSweepBrush(
+            RectangleF bounds,
+            float edge,
+            float feather,
+            Color activeColor,
+            Color inactiveColor)
         {
             // The brush spans the word plus `feather` px of margin on both sides, so the
             // ramp [edge - feather, edge] (measured from the word's left) always fits inside it.
@@ -291,13 +661,13 @@ namespace MusicBeePlugin.Enhanced_lyrics
 
             var brush = new LinearGradientBrush(
                 brushRect,
-                _activeColor,
-                _inactiveColor,
+                activeColor,
+                inactiveColor,
                 LinearGradientMode.Horizontal);
 
             brush.InterpolationColors = new ColorBlend(4)
             {
-                Colors = new[] { _activeColor, _activeColor, _inactiveColor, _inactiveColor },
+                Colors = new[] { activeColor, activeColor, inactiveColor, inactiveColor },
                 Positions = new[] { 0f, rampStart, rampEnd, 1f }
             };
             return brush;
@@ -307,7 +677,7 @@ namespace MusicBeePlugin.Enhanced_lyrics
         // Linear time -> linear pixels cannot follow a held note, so the word's time is
         // split per character: consonants get a short fixed slice and the main vowel
         // takes whatever time is left. A long word therefore lingers on its vowel.
-        private float GetSweepWidth(Graphics graphics, LyricWord word, float progress, double durationMs)
+        private float GetSweepWidth(Graphics graphics, LyricWord word, float progress, double durationMs, Font font)
         {
             string text = word.Text ?? string.Empty;
             int count = text.TrimEnd().Length; // the trailing space is not part of the visible sweep
@@ -316,7 +686,7 @@ namespace MusicBeePlugin.Enhanced_lyrics
                 return 0f;
             }
 
-            float[] edges = GetCharEdges(graphics, word);
+            float[] edges = GetCharEdges(graphics, word, font);
             if (progress >= 1f)
             {
                 return edges[count];
@@ -375,7 +745,7 @@ namespace MusicBeePlugin.Enhanced_lyrics
         }
 
         // edges[i] = width of the first i characters, measured exactly like the layout does.
-        private float[] GetCharEdges(Graphics graphics, LyricWord word)
+        private float[] GetCharEdges(Graphics graphics, LyricWord word, Font font)
         {
             if (_charEdgeCache.TryGetValue(word, out float[] cached))
             {
@@ -388,7 +758,7 @@ namespace MusicBeePlugin.Enhanced_lyrics
             {
                 edges[i] = graphics.MeasureString(
                     text.Substring(0, i),
-                    _lyricsFont,
+                    font,
                     int.MaxValue,
                     _textFormat).Width;
             }
@@ -403,89 +773,80 @@ namespace MusicBeePlugin.Enhanced_lyrics
                 .IndexOf(char.ToLowerInvariant(c)) >= 0;
         }
 
+        // ------------------------------------------------------------------ layout
+
+        // Measures and wraps every line. Only runs when the lyrics, size, font or alignment change;
+        // line positions are re-stacked every frame by RecomputeTops.
         private void EnsureLayout(Graphics graphics)
         {
-            _visualWords.Clear();
-            _lineTops.Clear();
-            _lineHeights.Clear();
-            _lineOrdinals.Clear();
-
             float availableWidth = Math.Max(1, ClientSize.Width - HorizontalPadding * 2);
-            float lineHeight = _lyricsFont.GetHeight(graphics) + 2;
-            float y = 0;
-            int firstWord = 0;
-            int nextOrdinal = 0;
+            float mainLineHeight = _lyricsFont.GetHeight(graphics) + 2;
+            float backgroundLineHeight = _backgroundFont.GetHeight(graphics) + 2;
 
-            while (firstWord < _lyrics.Words.Count)
+            foreach (LineModel line in _lines)
             {
-                int lineIndex = _lyrics.Words[firstWord].LineIndex;
-                int endWord = firstWord + 1;
-                while (endWord < _lyrics.Words.Count &&
-                    _lyrics.Words[endWord].LineIndex == lineIndex)
-                {
-                    endWord++;
-                }
+                Font font = line.IsBackground ? _backgroundFont : _lyricsFont;
+                float lineHeight = line.IsBackground ? backgroundLineHeight : mainLineHeight;
 
-                _lineTops[lineIndex] = y;
-                int ordinal = nextOrdinal++;
-                _lineOrdinals[lineIndex] = ordinal;
-                float lineTop = y;
+                line.Visuals.Clear();
+                line.LineHeight = lineHeight;
+
                 var row = new List<WordVisual>();
                 float rowWidth = 0;
+                int rowIndex = 0;
+                int i = line.FirstWord;
 
-                for (int i = firstWord; i < endWord; i++)
+                while (i < line.EndWord)
                 {
-                    LyricWord word = _lyrics.Words[i];
-                    float wordWidth = MeasureWord(graphics, word.Text);
-                    if (row.Count > 0 && rowWidth + wordWidth > availableWidth)
+                    // Syllable chunks ("al" + "ways ") must stay together: gather chunks up to and
+                    // including the first one that ends with a space, and wrap that group as a unit.
+                    var chunks = new List<WordVisual>();
+                    float chunkWidth = 0;
+                    int j = i;
+                    while (j < line.EndWord)
                     {
-                        CommitRow(row, rowWidth, y, lineHeight, availableWidth);
-                        y += lineHeight;
-                        row = new List<WordVisual>();
-                        rowWidth = 0;
+                        LyricWord word = _lyrics.Words[j];
+                        float width = MeasureWord(graphics, word.Text, font);
+                        chunks.Add(new WordVisual { Word = word, Width = width });
+                        chunkWidth += width;
+                        j++;
+
+                        if (word.Text.Length > 0 && char.IsWhiteSpace(word.Text[word.Text.Length - 1]))
+                        {
+                            break;
+                        }
                     }
 
-                    row.Add(new WordVisual
+                    if (row.Count > 0 && rowWidth + chunkWidth > availableWidth)
                     {
-                        Word = word,
-                        Ordinal = ordinal,
-                        Bounds = new RectangleF(rowWidth, y, wordWidth, lineHeight)
-                    });
-                    rowWidth += wordWidth;
+                        CommitRow(line, row, rowWidth, availableWidth);
+                        row = new List<WordVisual>();
+                        rowWidth = 0;
+                        rowIndex++;
+                    }
+
+                    foreach (WordVisual visual in chunks)
+                    {
+                        visual.X = rowWidth;
+                        visual.Y = rowIndex * lineHeight;
+                        row.Add(visual);
+                        rowWidth += visual.Width;
+                    }
+
+                    i = j;
                 }
 
                 if (row.Count > 0)
                 {
-                    CommitRow(row, rowWidth, y, lineHeight, availableWidth);
-                    y += lineHeight;
+                    CommitRow(line, row, rowWidth, availableWidth);
+                    rowIndex++;
                 }
 
-                _lineHeights[lineIndex] = y - lineTop;
-                y += LineGap;
-                firstWord = endWord;
-            }
-
-            _totalHeight = Math.Max(0, y - LineGap);
-            if (_currentLineIndex >= 0 &&
-                _lineTops.TryGetValue(_currentLineIndex, out float activeLineTop))
-            {
-                float activeLineHeight = _lineHeights[_currentLineIndex];
-                _scrollY = Math.Max(
-                    0,
-                    activeLineTop + activeLineHeight / 2f - ClientSize.Height / 2f);
-            }
-            else
-            {
-                _scrollY = ClampScroll(_scrollY);
+                line.Height = rowIndex * lineHeight;
             }
         }
 
-        private void CommitRow(
-            List<WordVisual> row,
-            float rowWidth,
-            float y,
-            float lineHeight,
-            float availableWidth)
+        private void CommitRow(LineModel line, List<WordVisual> row, float rowWidth, float availableWidth)
         {
             float alignmentOffset = _alignment == StringAlignment.Center
                 ? (availableWidth - rowWidth) / 2f
@@ -493,34 +854,26 @@ namespace MusicBeePlugin.Enhanced_lyrics
 
             foreach (WordVisual visual in row)
             {
-                visual.Bounds = new RectangleF(
-                    HorizontalPadding + alignmentOffset + visual.Bounds.X,
-                    y,
-                    visual.Bounds.Width,
-                    lineHeight);
-                _visualWords.Add(visual);
+                visual.X = HorizontalPadding + alignmentOffset + visual.X;
+                line.Visuals.Add(visual);
             }
         }
 
-        private float MeasureWord(Graphics graphics, string text)
+        private float MeasureWord(Graphics graphics, string text, Font font)
         {
             if (string.IsNullOrEmpty(text))
             {
                 return 0;
             }
 
-            return graphics.MeasureString(text, _lyricsFont, int.MaxValue, _textFormat).Width;
+            return graphics.MeasureString(text, font, int.MaxValue, _textFormat).Width;
         }
 
-        // Brush for a non-active line: the further from the active line, the closer to the background.
-        private Brush GetLineBrush(int lineOrdinal)
-        {
-            if (_currentOrdinal < 0)
-            {
-                return _inactiveBrush;
-            }
+        // ------------------------------------------------------------------ colours
 
-            int distance = Math.Abs(lineOrdinal - _currentOrdinal);
+        // Brush for a non-active line: the further from the active line, the closer to the background.
+        private Brush GetDimBrush(int distance)
+        {
             int brushIndex = Math.Max(0, Math.Min(distance - 1, _dimBrushes.Length - 1));
             return _dimBrushes[brushIndex];
         }
@@ -545,34 +898,19 @@ namespace MusicBeePlugin.Enhanced_lyrics
             return Color.FromArgb(r, g, b);
         }
 
+        // ------------------------------------------------------------------ control plumbing
+
+        protected override void OnResize(EventArgs e)
+        {
+            base.OnResize(e);
+            _layoutDirty = true;
+        }
+
         protected override void OnBackColorChanged(EventArgs e)
         {
             base.OnBackColorChanged(e);
             RebuildDimBrushes();
             Invalidate();
-        }
-
-        private int FindCurrentWordIndex(TimeSpan position)
-        {
-            int currentIndex = -1;
-            TimeSpan currentStart = TimeSpan.MinValue;
-
-            for (int i = 0; i < _lyrics.Words.Count; i++)
-            {
-                TimeSpan startTime = _lyrics.Words[i].StartTime;
-                if (startTime <= position && startTime >= currentStart)
-                {
-                    currentIndex = i;
-                    currentStart = startTime;
-                }
-            }
-
-            return currentIndex;
-        }
-
-        private float ClampScroll(float value)
-        {
-            return Math.Max(0, Math.Min(Math.Max(0, _totalHeight - ClientSize.Height), value));
         }
 
         private static StringFormat CreateTextFormat()
@@ -586,7 +924,10 @@ namespace MusicBeePlugin.Enhanced_lyrics
         {
             if (disposing)
             {
+                _animTimer.Stop();
+                _animTimer.Dispose();
                 _lyricsFont.Dispose();
+                _backgroundFont.Dispose();
                 _activeBrush.Dispose();
                 _inactiveBrush.Dispose();
                 _textFormat.Dispose();
