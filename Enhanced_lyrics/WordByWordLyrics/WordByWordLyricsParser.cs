@@ -5,12 +5,14 @@ using System.Text.RegularExpressions;
 
 namespace MusicBeePlugin
 {
-    // Requires these members on your existing model classes:
-    //   LyricWord:               TimeSpan StartTime, TimeSpan? EndTime, string Text, int LineIndex, string Voice
+    //   LyricWord:               TimeSpan StartTime, TimeSpan? EndTime, string Text, int LineIndex,
+    //                            string Voice, bool IsBackground
     //   WordByWordParsedLyrics:  bool IsSynchronized, TimeSpan Offset,
-    //                            Dictionary<string,string> Metadata, List<LyricWord> Words
     public static class WordLrcParser
     {
+        // "(Going up)" -> "Going up" for background vocals.
+        private const bool StripBackgroundParentheses = true;
+
         private static readonly TimeSpan FallbackWordDuration = TimeSpan.FromMilliseconds(400);
 
         private static readonly Regex MetaDataRegex = new Regex(
@@ -18,15 +20,21 @@ namespace MusicBeePlugin
             RegexOptions.Compiled,
             TimeSpan.FromMilliseconds(250));
 
+        // Background vocal line: [bg:<time>word <time><time>word ... <time>]
+        // Must be tested before MetaDataRegex, which would otherwise swallow it as a header tag.
+        private static readonly Regex BackgroundLineRegex = new Regex(
+            @"^\[bg:(?<body>.*)\]$",
+            RegexOptions.Compiled | RegexOptions.IgnoreCase,
+            TimeSpan.FromMilliseconds(250));
+
         private static readonly Regex LineTimeStampsRegex = new Regex(
             @"\[(?<min>\d+):(?<sec>\d{2})(?:[.:,](?<ms>\d{1,3}))?\]",
             RegexOptions.Compiled,
             TimeSpan.FromMilliseconds(250));
 
-        // Voice/agent tag at the start of the line body, e.g. "v1:" or "v2:".
         private static readonly Regex VoiceTagRegex = new Regex(
             @"^(?<voice>v\d+):\s*",
-            RegexOptions.Compiled | RegexOptions.IgnoreCase,
+            RegexOptions.Compiled,
             TimeSpan.FromMilliseconds(250));
 
         private static readonly Regex WordTimingRegex = new Regex(
@@ -36,24 +44,8 @@ namespace MusicBeePlugin
 
         public static bool ContainsWordTimestamps(string lrcContent)
         {
-            if (string.IsNullOrWhiteSpace(lrcContent))
-            {
-                return false;
-            }
-
-            foreach (Match match in WordTimingRegex.Matches(lrcContent))
-            {
-                if (TryParseTimestamp(
-                    match.Groups["min"].Value,
-                    match.Groups["sec"].Value,
-                    match.Groups["ms"].Value,
-                    out _))
-                {
-                    return true;
-                }
-            }
-
-            return false;
+            return !string.IsNullOrWhiteSpace(lrcContent) &&
+                WordTimingRegex.IsMatch(lrcContent);
         }
 
         public static WordByWordParsedLyrics Parse(string lrcContent)
@@ -68,6 +60,10 @@ namespace MusicBeePlugin
             int lineIndex = 0;
             bool hasWordTimestamps = false;
 
+            // Background lines belong to the main line that precedes them in the file.
+            int lastMainLineIndex = -1;
+            string lastMainVoice = null;
+
             foreach (string rawLine in lines)
             {
                 string line = rawLine.Trim();
@@ -76,120 +72,183 @@ namespace MusicBeePlugin
                     continue;
                 }
 
-                // Header tags: [ti:...], [ar:...], [by:...], [offset:...]
-                Match metadataMatch = MetaDataRegex.Match(line);
-                if (metadataMatch.Success)
+                string body;
+                string voice;
+                bool isBackground;
+
+                Match bgMatch = BackgroundLineRegex.Match(line);
+                if (bgMatch.Success)
                 {
-                    string key = metadataMatch.Groups["key"].Value.ToLowerInvariant();
-                    string value = metadataMatch.Groups["value"].Value.Trim();
-
-                    if (key == "offset")
+                    body = bgMatch.Groups["body"].Value.Trim();
+                    isBackground = lastMainLineIndex >= 0; // a bg line with nothing before it is treated as a normal line
+                    voice = lastMainVoice;
+                }
+                else
+                {
+                    // Header tags: [ti:...], [ar:...], [by:...], [offset:...]
+                    Match metadataMatch = MetaDataRegex.Match(line);
+                    if (metadataMatch.Success)
                     {
-                        if (int.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out int offsetMs))
+                        string key = metadataMatch.Groups["key"].Value.ToLowerInvariant();
+                        string value = metadataMatch.Groups["value"].Value.Trim();
+
+                        if (key == "offset")
                         {
-                            result.Offset = TimeSpan.FromMilliseconds(offsetMs);
+                            if (int.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out int offsetMs))
+                            {
+                                result.Offset = TimeSpan.FromMilliseconds(offsetMs);
+                            }
                         }
-                    }
-                    else
-                    {
-                        result.Metadata[key] = value;
+                        else
+                        {
+                            result.Metadata[key] = value;
+                        }
+
+                        continue;
                     }
 
-                    continue;
+                    // Strip the line-level [mm:ss.xxx] stamp(s); word stamps carry the real timing.
+                    body = LineTimeStampsRegex.Replace(line, string.Empty).Trim();
+                    isBackground = false;
+                    voice = null;
                 }
 
-                // Strip the line-level [mm:ss.xxx] stamp(s); word stamps carry the real timing.
-                string remainder = LineTimeStampsRegex.Replace(line, string.Empty).Trim();
-
                 // Pull off the voice tag so it never ends up inside the first word.
-                string voice = null;
-                Match voiceMatch = VoiceTagRegex.Match(remainder);
+                Match voiceMatch = VoiceTagRegex.Match(body);
                 if (voiceMatch.Success)
                 {
                     voice = voiceMatch.Groups["voice"].Value;
-                    remainder = remainder.Substring(voiceMatch.Length);
+                    body = body.Substring(voiceMatch.Length);
                 }
 
-                MatchCollection wordMatches = WordTimingRegex.Matches(remainder);
-                if (wordMatches.Count == 0)
+                List<LyricWord> lineWords = ParseWords(body, lineIndex, voice, isBackground);
+
+                if (isBackground && StripBackgroundParentheses)
+                {
+                    StripParentheses(lineWords);
+                }
+
+                if (lineWords.Count == 0)
                 {
                     lineIndex++;
                     continue;
                 }
 
-                var lineWords = new List<LyricWord>();
-
-                // Any untimed text before the first <timestamp> joins the first word.
-                string prefix = remainder.Substring(0, wordMatches[0].Index);
-                bool prefixPending = prefix.Length > 0;
-
-                foreach (Match wordMatch in wordMatches)
-                {
-                    if (!TryParseTimestamp(
-                        wordMatch.Groups["min"].Value,
-                        wordMatch.Groups["sec"].Value,
-                        wordMatch.Groups["ms"].Value,
-                        out TimeSpan timestamp))
-                    {
-                        continue;
-                    }
-
-                    string text = wordMatch.Groups["word"].Value;
-
-                    if (prefixPending)
-                    {
-                        text = prefix + text;
-                        prefixPending = false;
-                    }
-
-                    if (text.Length == 0)
-                    {
-                        // Bare <timestamp> with no text = end time of the previous word.
-                        if (lineWords.Count > 0)
-                        {
-                            lineWords[lineWords.Count - 1].EndTime = timestamp;
-                        }
-
-                        continue;
-                    }
-
-                    if (string.IsNullOrWhiteSpace(text))
-                    {
-                        // Whitespace-only chunk: keep the space on the previous word.
-                        if (lineWords.Count > 0)
-                        {
-                            LyricWord previous = lineWords[lineWords.Count - 1];
-                            previous.Text += text;
-
-                            if ((!previous.EndTime.HasValue ||
-                                previous.EndTime.Value <= previous.StartTime) &&
-                                timestamp > previous.StartTime)
-                            {
-                                previous.EndTime = timestamp;
-                            }
-                        }
-
-                        continue;
-                    }
-
-                    lineWords.Add(new LyricWord
-                    {
-                        StartTime = timestamp,
-                        Text = text,
-                        LineIndex = lineIndex,
-                        Voice = voice
-                    });
-                    hasWordTimestamps = true;
-                }
-
                 AssignEndTimes(lineWords);
                 ApplyOffset(lineWords, result.Offset);
                 result.Words.AddRange(lineWords);
+                hasWordTimestamps = true;
+
+                if (!isBackground)
+                {
+                    lastMainLineIndex = lineIndex;
+                    lastMainVoice = voice;
+                }
+
                 lineIndex++;
             }
 
             result.IsSynchronized = hasWordTimestamps;
             return result;
+        }
+
+        private static List<LyricWord> ParseWords(string body, int lineIndex, string voice, bool isBackground)
+        {
+            var lineWords = new List<LyricWord>();
+
+            MatchCollection wordMatches = WordTimingRegex.Matches(body);
+            if (wordMatches.Count == 0)
+            {
+                return lineWords;
+            }
+
+            // Any untimed text before the first <timestamp> joins the first word.
+            string prefix = body.Substring(0, wordMatches[0].Index);
+            bool prefixPending = prefix.Length > 0;
+
+            foreach (Match wordMatch in wordMatches)
+            {
+                if (!TryParseTimestamp(
+                    wordMatch.Groups["min"].Value,
+                    wordMatch.Groups["sec"].Value,
+                    wordMatch.Groups["ms"].Value,
+                    out TimeSpan timestamp))
+                {
+                    continue;
+                }
+
+                string text = wordMatch.Groups["word"].Value;
+
+                if (prefixPending)
+                {
+                    text = prefix + text;
+                    prefixPending = false;
+                }
+
+                if (text.Length == 0)
+                {
+                    // Bare <timestamp> with no text = end time of the previous word.
+                    if (lineWords.Count > 0)
+                    {
+                        lineWords[lineWords.Count - 1].EndTime = timestamp;
+                    }
+
+                    continue;
+                }
+
+                if (string.IsNullOrWhiteSpace(text))
+                {
+                    // Whitespace-only chunk: keep the space on the previous word.
+                    if (lineWords.Count > 0)
+                    {
+                        LyricWord previous = lineWords[lineWords.Count - 1];
+                        previous.Text += text;
+
+                        if ((!previous.EndTime.HasValue || previous.EndTime.Value <= previous.StartTime) &&
+                            timestamp > previous.StartTime)
+                        {
+                            previous.EndTime = timestamp;
+                        }
+                    }
+
+                    continue;
+                }
+
+                lineWords.Add(new LyricWord
+                {
+                    StartTime = timestamp,
+                    Text = text,
+                    LineIndex = lineIndex,
+                    Voice = voice,
+                    IsBackground = isBackground
+                });
+            }
+
+            return lineWords;
+        }
+
+        // Removes the "(" at the start and the ")" at the end of a background line.
+        private static void StripParentheses(List<LyricWord> words)
+        {
+            if (words.Count == 0)
+            {
+                return;
+            }
+
+            LyricWord first = words[0];
+            if (first.Text.StartsWith("(", StringComparison.Ordinal))
+            {
+                first.Text = first.Text.Substring(1);
+            }
+
+            LyricWord last = words[words.Count - 1];
+            string trimmed = last.Text.TrimEnd();
+            if (trimmed.EndsWith(")", StringComparison.Ordinal))
+            {
+                last.Text = trimmed.Substring(0, trimmed.Length - 1) + last.Text.Substring(trimmed.Length);
+            }
+
+            words.RemoveAll(w => w.Text.Length == 0);
         }
 
         // Words that got an explicit end time from the file keep it.
