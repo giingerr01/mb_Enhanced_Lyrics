@@ -23,6 +23,7 @@ namespace MusicBeePlugin.Enhanced_lyrics
         public event Action<Color, bool> ActiveColorChanged;
         public event Action<StringAlignment> LyricsAlignmentChanged;
         public event Action<bool> AnimationEnabledChanged;
+        public event Action<bool> WordAnimationEnabledChanged;
 
 
         public LRCSettings(
@@ -33,7 +34,8 @@ namespace MusicBeePlugin.Enhanced_lyrics
             Color activeColor,
             bool useCustomColor,
             StringAlignment lyricsAlignment,
-            bool animationEnabled
+            bool animationEnabled,
+            bool wordAnimationEnabled
             )
         {
             InitializeComponent();
@@ -57,6 +59,7 @@ namespace MusicBeePlugin.Enhanced_lyrics
                 ? activeColor
                 : _defaultCheckBoxForeColor;
             CheckAnimBox.Checked = animationEnabled;
+            CheckWordAnimBox.Checked = wordAnimationEnabled;
             _initializing = false;
         }
 
@@ -186,6 +189,16 @@ namespace MusicBeePlugin.Enhanced_lyrics
             }
 
             AnimationEnabledChanged?.Invoke(CheckAnimBox.Checked);
+        }
+
+        private void CheckWordAnimBox_CheckedChanged(object sender, EventArgs e)
+        {
+            if (_initializing)
+            {
+                return;
+            }
+
+            WordAnimationEnabledChanged?.Invoke(CheckWordAnimBox.Checked);
         }
     }
 }
