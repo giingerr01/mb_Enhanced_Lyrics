@@ -6,6 +6,7 @@ namespace MusicBeePlugin
     public class LyricWord
     {
         public TimeSpan StartTime { get; set; }
+        public bool IsBackground { get; set; }
         public TimeSpan? EndTime { get; set; }
         public string Text { get; set; } = string.Empty;
         public int LineIndex { get; set; }
