@@ -6,6 +6,7 @@ using System.Globalization;
 using System.Linq;
 using System.Management.Instrumentation;
 using System.Net.WebSockets;
+using System.Runtime.InteropServices;
 using System.Security.Cryptography.X509Certificates;
 using System.Security.Permissions;
 using System.Text.RegularExpressions;
@@ -195,7 +196,7 @@ namespace MusicBeePlugin
                     1 => rawMs * 100,
                     2 => rawMs * 10,
                     3 => rawMs,
-                    default => rawMs,
+                    _ => rawMs,
                 };
             }
             result = new TimeSpan(0, 0, minutes, seconds, milliseconds);
