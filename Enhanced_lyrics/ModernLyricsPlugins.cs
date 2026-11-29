@@ -24,6 +24,7 @@ namespace MusicBeePlugin
         private bool _useCustomColor = false;
         private bool _animationEnabled = true;
         private bool _wordAnimationEnabled = true;
+        private bool _verseBasedAlignment;
         private Color _activeColor = Color.Black;
         private Color _inactiveColor = Color.Gray;
         private System.Timers.Timer _positionTimer;
@@ -118,6 +119,7 @@ namespace MusicBeePlugin
             lyricsSettings["FontStyle"] = _fontStyle.ToString();
             lyricsSettings["UseCustomColor"] = _useCustomColor;
             lyricsSettings["LyricsAlignment"] = _lyricsAlignment.ToString();
+            lyricsSettings["VerseBasedAlignment"] = _verseBasedAlignment;
             lyricsSettings["AnimationEnabled"] = _animationEnabled;
             lyricsSettings["WordAnimationEnabled"] = _wordAnimationEnabled;
 
@@ -147,7 +149,7 @@ namespace MusicBeePlugin
             _bgColor = GetSkinPanelBackgroundColor();
             lrcSettings = new LRCSettings(
                 _font, _fontSize, _bgColor, _fontStyle, _activeColor, _useCustomColor,
-                _lyricsAlignment, _animationEnabled, _wordAnimationEnabled)
+                _lyricsAlignment, _verseBasedAlignment, _animationEnabled, _wordAnimationEnabled)
             {
                 Dock = DockStyle.Fill
             };
@@ -183,6 +185,16 @@ namespace MusicBeePlugin
                         _useCustomColor ? _activeColor : Color.Black);
                     _wordLyricsViewControl?.SetActiveColor(
                         _useCustomColor ? _activeColor : Color.Black);
+                });
+            };
+
+            lrcSettings.VerseBasedAlignmentChanged += enabled =>
+            {
+                _verseBasedAlignment = enabled;
+
+                RunOnUiThreadYouMf(() =>
+                {
+                    _wordLyricsViewControl?.SetVerseBasedAlignment(_verseBasedAlignment);
                 });
             };
 
@@ -274,6 +286,7 @@ namespace MusicBeePlugin
             _wordLyricsViewControl.BackColor = bgColor;
             _wordLyricsViewControl.SetFontSize(_fontSize, _font, _fontStyle);
             _wordLyricsViewControl.SetLyricsAlignment(_lyricsAlignment);
+            _wordLyricsViewControl.SetVerseBasedAlignment(_verseBasedAlignment);
             _wordLyricsViewControl.SetAnimationEnabled(_wordAnimationEnabled);
             _wordLyricsViewControl.SetActiveColor(_useCustomColor ? _activeColor : Color.Black);
             _wordLyricsViewControl.SetInActiveColor(fgColor);
@@ -540,6 +553,7 @@ namespace MusicBeePlugin
             _useCustomColor = Settings.Value<bool?>("UseCustomColor") ?? false;
             _animationEnabled = Settings.Value<bool?>("AnimationEnabled") ?? true;
             _wordAnimationEnabled = Settings.Value<bool?>("WordAnimationEnabled") ?? true;
+            _verseBasedAlignment = Settings.Value<bool?>("VerseBasedAlignment") ?? false;
 
             string savedAlignment = Settings.Value<string>("LyricsAlignment");
             if (Enum.TryParse(savedAlignment, true, out StringAlignment alignment) &&
