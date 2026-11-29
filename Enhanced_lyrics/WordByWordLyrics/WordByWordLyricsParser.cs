@@ -1,10 +1,12 @@
 using System;
 using System.CodeDom;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using System.Management.Instrumentation;
 using System.Net.WebSockets;
+using System.Security.Cryptography.X509Certificates;
 using System.Security.Permissions;
 using System.Text.RegularExpressions;
 using System.Timers;
@@ -151,7 +153,7 @@ namespace MusicBeePlugin
                 {
                     for (int i = 0; i < lineWords.Count; i++)
                     {
-                        if (i < lineWords.Count -1)
+                        if (i < lineWords.Count - 1)
                         {
                             lineWords[i].EndTime = lineWords[i + 1].StartTime;
                         }
@@ -170,6 +172,35 @@ namespace MusicBeePlugin
             return result;
         }
 
-        private
+        private static bool TyrParseTimeStamp(string minStr, string secStr, string msStr, out TimeSpan result)
+        {
+            result = TimeSpan.Zero;
+
+            if (!int.TryParse(minStr, NumberStyles.Integer, CultureInfo.InvariantCulture, out int minutes) ||
+            !int.TryParse(secStr, NumberStyles.Integer, CultureInfo.InvariantCulture, out int seconds))
+            {
+                return false;
+            }
+
+            int milliseconds = 0;
+            if (!string.IsNullOrWhiteSpace(msStr))
+            {
+                if (!int.TryParse(msStr, NumberStyles.Integer, CultureInfo.InstalledUICulture, out int rawMs))
+                {
+                    return false;
+                }
+
+                milliseconds = msStr.Length switch
+                {
+                    1 => rawMs * 100,
+                    2 => rawMs * 10,
+                    3 => rawMs,
+                    default => rawMs,
+                };
+            }
+            result = new TimeSpan(0, 0, minutes, seconds, milliseconds);
+            return true;
+
+        }
     }
 }
