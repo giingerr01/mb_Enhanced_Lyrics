@@ -11,6 +11,7 @@ namespace MusicBeePlugin.Enhanced_lyrics
     {
         private const int HorizontalPadding = 24;
         private const int LineGap = 5;
+        private const double MaxConsonantMs = 80.0;
 
         private sealed class WordVisual
         {
@@ -22,6 +23,7 @@ namespace MusicBeePlugin.Enhanced_lyrics
         private readonly List<WordVisual> _visualWords = new List<WordVisual>();
         private readonly Dictionary<int, float> _lineTops = new Dictionary<int, float>();
         private readonly Dictionary<int, float> _lineHeights = new Dictionary<int, float>();
+        private readonly Dictionary<LyricWord, float[]> _charEdgeCache = new Dictionary<LyricWord, float[]>();
         private TimeSpan _currentPosition;
         private int _currentWordIndex = -1;
         private int _currentLineIndex = -1;
@@ -53,6 +55,7 @@ namespace MusicBeePlugin.Enhanced_lyrics
         public void SetLyrics(WordByWordParsedLyrics lyrics)
         {
             _lyrics = lyrics ?? new WordByWordParsedLyrics();
+            _charEdgeCache.Clear();
             _currentWordIndex = -1;
             _currentLineIndex = -1;
             _scrollY = 0;
@@ -86,6 +89,7 @@ namespace MusicBeePlugin.Enhanced_lyrics
             _font = fontName;
             _fontSize = clampedSize;
             _fontStyle = fontStyle;
+            _charEdgeCache.Clear();
             _layoutDirty = true;
             Invalidate();
         }
@@ -233,14 +237,115 @@ namespace MusicBeePlugin.Enhanced_lyrics
                 return;
             }
 
+            float sweepWidth = GetSweepWidth(graphics, word, progress, duration);
             GraphicsState state = graphics.Save();
             graphics.SetClip(new RectangleF(
                 bounds.X,
                 bounds.Y,
-                bounds.Width * progress,
+                sweepWidth,
                 bounds.Height), CombineMode.Intersect);
             graphics.DrawString(word.Text, _lyricsFont, _activeBrush, bounds, _textFormat);
             graphics.Restore(state);
+        }
+
+        // Pixel offset (from the word's left edge) that the sweep has reached.
+        // Linear time -> linear pixels cannot follow a held note, so the word's time is
+        // split per character: consonants get a short fixed slice and the main vowel
+        // takes whatever time is left. A long word therefore lingers on its vowel.
+        private float GetSweepWidth(Graphics graphics, LyricWord word, float progress, double durationMs)
+        {
+            string text = word.Text ?? string.Empty;
+            int count = text.TrimEnd().Length; // the trailing space is not part of the visible sweep
+            if (count == 0)
+            {
+                return 0f;
+            }
+
+            float[] edges = GetCharEdges(graphics, word);
+            if (progress >= 1f)
+            {
+                return edges[count];
+            }
+
+            // Main vowel = longest vowel run (the first one on ties).
+            int runStart = -1, runLength = 0, bestStart = -1, bestLength = 0;
+            for (int i = 0; i < count; i++)
+            {
+                if (IsVowel(text[i]))
+                {
+                    if (runStart < 0)
+                    {
+                        runStart = i;
+                        runLength = 0;
+                    }
+
+                    runLength++;
+                    if (runLength > bestLength)
+                    {
+                        bestStart = runStart;
+                        bestLength = runLength;
+                    }
+                }
+                else
+                {
+                    runStart = -1;
+                }
+            }
+
+            double evenMs = durationMs / count;
+            double consonantMs = Math.Min(MaxConsonantMs, evenMs);
+            double nucleusMs = bestLength > 0
+                ? (durationMs - consonantMs * (count - bestLength)) / bestLength
+                : evenMs;
+            if (bestLength == 0)
+            {
+                consonantMs = evenMs;
+            }
+
+            double remaining = progress * durationMs;
+            for (int i = 0; i < count; i++)
+            {
+                bool inNucleus = bestLength > 0 && i >= bestStart && i < bestStart + bestLength;
+                double charMs = inNucleus ? nucleusMs : consonantMs;
+                if (remaining < charMs || i == count - 1)
+                {
+                    double fraction = charMs <= 0 ? 1.0 : Math.Min(1.0, remaining / charMs);
+                    return edges[i] + (edges[i + 1] - edges[i]) * (float)fraction;
+                }
+
+                remaining -= charMs;
+            }
+
+            return edges[count];
+        }
+
+        // edges[i] = width of the first i characters, measured exactly like the layout does.
+        private float[] GetCharEdges(Graphics graphics, LyricWord word)
+        {
+            if (_charEdgeCache.TryGetValue(word, out float[] cached))
+            {
+                return cached;
+            }
+
+            string text = word.Text ?? string.Empty;
+            var edges = new float[text.Length + 1];
+            for (int i = 1; i <= text.Length; i++)
+            {
+                edges[i] = graphics.MeasureString(
+                    text.Substring(0, i),
+                    _lyricsFont,
+                    int.MaxValue,
+                    _textFormat).Width;
+            }
+
+            _charEdgeCache[word] = edges;
+            return edges;
+        }
+
+        private static bool IsVowel(char c)
+        {
+            return "aeiouy\u00e0\u00e1\u00e2\u00e4\u00e5\u00e8\u00e9\u00ea\u00eb\u00ec\u00ed\u00ee\u00ef\u00f2\u00f3\u00f4\u00f6\u00f9\u00fa\u00fb\u00fc"
+                .IndexOf(char.ToLowerInvariant(c)) >= 0;
         }
 
         private void EnsureLayout(Graphics graphics)
