@@ -17,6 +17,7 @@ namespace MusicBeePlugin.Enhanced_lyrics
         {
             public LyricWord Word;
             public RectangleF Bounds;
+            public int Ordinal; // position of the line among the drawn lines
         }
 
         private WordByWordParsedLyrics _lyrics = new WordByWordParsedLyrics();
@@ -39,6 +40,11 @@ namespace MusicBeePlugin.Enhanced_lyrics
         private Font _lyricsFont = new Font("Lucida Sans", 10, FontStyle.Regular);
         private SolidBrush _activeBrush = new SolidBrush(Color.Black);
         private SolidBrush _inactiveBrush = new SolidBrush(Color.Gray);
+        private Color _inactiveColor = Color.Gray;
+        private static readonly float[] DimAmounts = { 0.70f, 0.65f, 0.50f, 0.35f, 0.20f, 0.15f, 0.10f };
+        private readonly SolidBrush[] _dimBrushes = new SolidBrush[DimAmounts.Length];
+        private readonly Dictionary<int, int> _lineOrdinals = new Dictionary<int, int>();
+        private int _currentOrdinal = -1;
         private StringFormat _textFormat = CreateTextFormat();
 
         public WordByWordLyricsViewControl()
@@ -50,6 +56,7 @@ namespace MusicBeePlugin.Enhanced_lyrics
                 ControlStyles.ResizeRedraw,
                 true);
             UpdateStyles();
+            RebuildDimBrushes();
         }
 
         public void SetLyrics(WordByWordParsedLyrics lyrics)
@@ -123,8 +130,10 @@ namespace MusicBeePlugin.Enhanced_lyrics
 
         public void SetInActiveColor(Color color)
         {
+            _inactiveColor = color;
             _inactiveBrush.Dispose();
             _inactiveBrush = new SolidBrush(color);
+            RebuildDimBrushes();
             Invalidate();
         }
 
@@ -171,6 +180,11 @@ namespace MusicBeePlugin.Enhanced_lyrics
                 _layoutDirty = false;
             }
 
+            _currentOrdinal = _currentLineIndex >= 0 &&
+                _lineOrdinals.TryGetValue(_currentLineIndex, out int currentOrdinal)
+                ? currentOrdinal
+                : -1;
+
             if (_visualWords.Count == 0)
             {
                 using (var format = new StringFormat
@@ -199,15 +213,22 @@ namespace MusicBeePlugin.Enhanced_lyrics
                     continue;
                 }
 
-                DrawWord(graphics, visual.Word, bounds);
+                DrawWord(graphics, visual.Word, bounds, visual.Ordinal);
             }
         }
 
-        private void DrawWord(Graphics graphics, LyricWord word, RectangleF bounds)
+        private void DrawWord(Graphics graphics, LyricWord word, RectangleF bounds, int lineOrdinal)
         {
             if (!_lyrics.IsSynchronized)
             {
                 graphics.DrawString(word.Text, _lyricsFont, _inactiveBrush, bounds, _textFormat);
+                return;
+            }
+
+            // Every line except the active one fades out with its distance from it.
+            if (word.LineIndex != _currentLineIndex)
+            {
+                graphics.DrawString(word.Text, _lyricsFont, GetLineBrush(lineOrdinal), bounds, _textFormat);
                 return;
             }
 
@@ -353,11 +374,13 @@ namespace MusicBeePlugin.Enhanced_lyrics
             _visualWords.Clear();
             _lineTops.Clear();
             _lineHeights.Clear();
+            _lineOrdinals.Clear();
 
             float availableWidth = Math.Max(1, ClientSize.Width - HorizontalPadding * 2);
             float lineHeight = _lyricsFont.GetHeight(graphics) + 2;
             float y = 0;
             int firstWord = 0;
+            int nextOrdinal = 0;
 
             while (firstWord < _lyrics.Words.Count)
             {
@@ -370,6 +393,8 @@ namespace MusicBeePlugin.Enhanced_lyrics
                 }
 
                 _lineTops[lineIndex] = y;
+                int ordinal = nextOrdinal++;
+                _lineOrdinals[lineIndex] = ordinal;
                 float lineTop = y;
                 var row = new List<WordVisual>();
                 float rowWidth = 0;
@@ -389,6 +414,7 @@ namespace MusicBeePlugin.Enhanced_lyrics
                     row.Add(new WordVisual
                     {
                         Word = word,
+                        Ordinal = ordinal,
                         Bounds = new RectangleF(rowWidth, y, wordWidth, lineHeight)
                     });
                     rowWidth += wordWidth;
@@ -452,6 +478,46 @@ namespace MusicBeePlugin.Enhanced_lyrics
             return graphics.MeasureString(text, _lyricsFont, int.MaxValue, _textFormat).Width;
         }
 
+        // Brush for a non-active line: the further from the active line, the closer to the background.
+        private Brush GetLineBrush(int lineOrdinal)
+        {
+            if (_currentOrdinal < 0)
+            {
+                return _inactiveBrush;
+            }
+
+            int distance = Math.Abs(lineOrdinal - _currentOrdinal);
+            int brushIndex = Math.Max(0, Math.Min(distance - 1, _dimBrushes.Length - 1));
+            return _dimBrushes[brushIndex];
+        }
+
+        private void RebuildDimBrushes()
+        {
+            for (int i = 0; i < DimAmounts.Length; i++)
+            {
+                _dimBrushes[i]?.Dispose();
+                _dimBrushes[i] = new SolidBrush(BlendColors(_inactiveColor, BackColor, DimAmounts[i]));
+            }
+        }
+
+        private static Color BlendColors(Color foreground, Color background, float visibility)
+        {
+            visibility = Math.Max(0f, Math.Min(1f, visibility));
+
+            int r = (int)(background.R + (foreground.R - background.R) * visibility);
+            int g = (int)(background.G + (foreground.G - background.G) * visibility);
+            int b = (int)(background.B + (foreground.B - background.B) * visibility);
+
+            return Color.FromArgb(r, g, b);
+        }
+
+        protected override void OnBackColorChanged(EventArgs e)
+        {
+            base.OnBackColorChanged(e);
+            RebuildDimBrushes();
+            Invalidate();
+        }
+
         private int FindCurrentWordIndex(TimeSpan position)
         {
             int currentIndex = -1;
@@ -490,6 +556,10 @@ namespace MusicBeePlugin.Enhanced_lyrics
                 _activeBrush.Dispose();
                 _inactiveBrush.Dispose();
                 _textFormat.Dispose();
+                foreach (SolidBrush brush in _dimBrushes)
+                {
+                    brush?.Dispose();
+                }
             }
 
             base.Dispose(disposing);
