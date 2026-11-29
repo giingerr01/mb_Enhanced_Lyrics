@@ -9,6 +9,7 @@ namespace MusicBeePlugin
         public TimeSpan? EndTime { get; set; }
         public string Text { get; set; } = string.Empty;
         public int LineIndex { get; set; }
+        public string Voice { get; set; } = string.Empty;
 
     }
 
