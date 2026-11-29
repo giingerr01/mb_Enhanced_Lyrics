@@ -28,6 +28,7 @@
         /// </summary>
         private void InitializeComponent()
         {
+            System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(LRCSettings));
             this.LyricsLabel = new System.Windows.Forms.Label();
             this.fontSizeBox = new System.Windows.Forms.TextBox();
             this.fontDialog1 = new System.Windows.Forms.FontDialog();
@@ -106,6 +107,7 @@
             // Word-by-word animation checkbox.
             // CheckWordAnimBox
             //
+            resources.ApplyResources(this.CheckWordAnimBox, "CheckWordAnimBox");
             this.CheckWordAnimBox.AutoSize = true;
             this.CheckWordAnimBox.Font = new System.Drawing.Font("Comic Sans MS", 8.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.CheckWordAnimBox.Location = new System.Drawing.Point(82, 88);
@@ -113,7 +115,6 @@
             this.CheckWordAnimBox.Name = "CheckWordAnimBox";
             this.CheckWordAnimBox.Size = new System.Drawing.Size(211, 20);
             this.CheckWordAnimBox.TabIndex = 6;
-            this.CheckWordAnimBox.Text = "Enable word-by-word animation";
             this.CheckWordAnimBox.UseVisualStyleBackColor = true;
             this.CheckWordAnimBox.CheckedChanged += new System.EventHandler(this.CheckWordAnimBox_CheckedChanged);
             // 
