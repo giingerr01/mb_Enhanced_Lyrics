@@ -43,6 +43,7 @@ namespace MusicBeePlugin.Enhanced_lyrics
             public int FirstWord;
             public int EndWord;
             public bool IsBackground;
+            public string Voice;
             public int Ordinal;               // index among MAIN lines (background lines share their parent's)
             public TimeSpan Start;
             public TimeSpan End;
@@ -67,6 +68,7 @@ namespace MusicBeePlugin.Enhanced_lyrics
         private bool _layoutDirty = true;
         private bool _snapScroll = true;
         private bool _animationEnabled = true;
+        private bool _verseBasedAlignment;
 
         private string _font = "Lucida Sans";
         private int _fontSize = 10;
@@ -169,6 +171,18 @@ namespace MusicBeePlugin.Enhanced_lyrics
             Invalidate();
         }
 
+        public void SetVerseBasedAlignment(bool enabled)
+        {
+            if (_verseBasedAlignment == enabled)
+            {
+                return;
+            }
+
+            _verseBasedAlignment = enabled;
+            _layoutDirty = true;
+            Invalidate();
+        }
+
         public void SetActiveColor(Color color)
         {
             _activeColor = color;
@@ -261,7 +275,8 @@ namespace MusicBeePlugin.Enhanced_lyrics
                 {
                     FirstWord = i,
                     EndWord = end,
-                    IsBackground = words[i].IsBackground && lastMain != null
+                    IsBackground = words[i].IsBackground && lastMain != null,
+                    Voice = words[i].Voice
                 };
 
                 TimeSpan start = words[i].StartTime;
@@ -848,15 +863,40 @@ namespace MusicBeePlugin.Enhanced_lyrics
 
         private void CommitRow(LineModel line, List<WordVisual> row, float rowWidth, float availableWidth)
         {
-            float alignmentOffset = _alignment == StringAlignment.Center
+            StringAlignment alignment = GetRowAlignment(line);
+            float alignmentOffset = alignment == StringAlignment.Center
                 ? (availableWidth - rowWidth) / 2f
-                : _alignment == StringAlignment.Far ? availableWidth - rowWidth : 0;
+                : alignment == StringAlignment.Far ? availableWidth - rowWidth : 0;
 
             foreach (WordVisual visual in row)
             {
                 visual.X = HorizontalPadding + alignmentOffset + visual.X;
                 line.Visuals.Add(visual);
             }
+        }
+
+        private StringAlignment GetRowAlignment(LineModel line)
+        {
+            if (!_verseBasedAlignment)
+            {
+                return _alignment;
+            }
+
+            string voice = line.Voice;
+            if (voice != null &&
+                voice.Length > 1 &&
+                (voice[0] == 'v' || voice[0] == 'V') &&
+                int.TryParse(voice.Substring(1), out int verseNumber) &&
+                verseNumber > 0)
+            {
+                return verseNumber % 2 == 1
+                    ? StringAlignment.Near
+                    : StringAlignment.Far;
+            }
+
+            return line.Ordinal % 2 == 0
+                ? StringAlignment.Near
+                : StringAlignment.Far;
         }
 
         private float MeasureWord(Graphics graphics, string text, Font font)
