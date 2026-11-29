@@ -174,7 +174,7 @@ namespace MusicBeePlugin
         protected override void OnPaint(PaintEventArgs e)
         {
             Graphics g = e.Graphics;
-            g.TextRenderingHint = TextRenderingHint.ClearTypeGridFit; // avoid Antialias bcz it can render text not very clean sharp
+            g.TextRenderingHint = TextRenderingHint.AntiAliasGridFit; // avoid Antialias bcz it can render text not very clean sharp
             // g.SmoothingMode = SmoothingMode.AntiAlias; //its been fucking annoying to select which one to use for rendering!!🤡
             g.InterpolationMode = InterpolationMode.HighQualityBicubic;
 
