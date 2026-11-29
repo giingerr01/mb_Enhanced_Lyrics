@@ -22,6 +22,7 @@ namespace MusicBeePlugin.Enhanced_lyrics
         public event Action<string, int, FontStyle> FontSelectionChanged;
         public event Action<Color, bool> ActiveColorChanged;
         public event Action<StringAlignment> LyricsAlignmentChanged;
+        public event Action<bool> VerseBasedAlignmentChanged;
         public event Action<bool> AnimationEnabledChanged;
         public event Action<bool> WordAnimationEnabledChanged;
 
@@ -34,6 +35,7 @@ namespace MusicBeePlugin.Enhanced_lyrics
                 Color.Black,
                 false,
                 StringAlignment.Center,
+                false,
                 true,
                 true)
         {
@@ -47,6 +49,7 @@ namespace MusicBeePlugin.Enhanced_lyrics
             Color activeColor,
             bool useCustomColor,
             StringAlignment lyricsAlignment,
+            bool verseBasedAlignment,
             bool animationEnabled,
             bool wordAnimationEnabled
             )
@@ -66,7 +69,7 @@ namespace MusicBeePlugin.Enhanced_lyrics
 
             PreviewFontStyle();
 
-            alignmentComboBox.SelectedIndex = GetAlignmentIndex(lyricsAlignment);
+            alignmentComboBox.SelectedIndex = GetAlignmentIndex(lyricsAlignment, verseBasedAlignment);
             CustomColorCheckBox.Checked = useCustomColor;
             CustomColorCheckBox.ForeColor = useCustomColor
                 ? activeColor
@@ -82,8 +85,13 @@ namespace MusicBeePlugin.Enhanced_lyrics
 
         }
 
-        private static int GetAlignmentIndex(StringAlignment alignment)
+        private static int GetAlignmentIndex(StringAlignment alignment, bool verseBasedAlignment)
         {
+            if (verseBasedAlignment)
+            {
+                return 3;
+            }
+
             switch (alignment)
             {
                 case StringAlignment.Near:
@@ -102,6 +110,7 @@ namespace MusicBeePlugin.Enhanced_lyrics
                 return;
             }
 
+            bool verseBasedAlignment = alignmentComboBox.SelectedIndex == 3;
             StringAlignment alignment;
             switch (alignmentComboBox.SelectedIndex)
             {
@@ -116,6 +125,7 @@ namespace MusicBeePlugin.Enhanced_lyrics
                     break;
             }
 
+            VerseBasedAlignmentChanged?.Invoke(verseBasedAlignment);
             LyricsAlignmentChanged?.Invoke(alignment);
         }
 
