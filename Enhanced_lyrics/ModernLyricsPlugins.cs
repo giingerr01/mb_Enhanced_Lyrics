@@ -32,6 +32,7 @@ namespace MusicBeePlugin
         private FontStyle _fontStyle = FontStyle.Regular;
         private JObject Settings { get; set; } = new JObject();
         private ParsedLyrics _currentLyrics = new ParsedLyrics();
+        private WordByWordParsedLyrics _currentWordLyrics = new WordByWordParsedLyrics();
         private StringAlignment _lyricsAlignment = StringAlignment.Center;
 
         public PluginInfo Initialise(IntPtr apiInterfacePtr)
@@ -333,13 +334,63 @@ namespace MusicBeePlugin
                 }
             }
 
-            _currentLyrics = LrcParser.Parse(rawLyrics);
+            if (WordLrcParser.ContainsWordTimestamps(rawLyrics))
+            {
+                _currentWordLyrics = WordLrcParser.Parse(rawLyrics);
+                _currentLyrics = CreateLineLyrics(_currentWordLyrics);
+            }
+            else
+            {
+                _currentWordLyrics = new WordByWordParsedLyrics();
+                _currentLyrics = LrcParser.Parse(rawLyrics);
+            }
+
             if (_sweepLyricsViewControl != null && !_sweepLyricsViewControl.IsDisposed)
             {
                 _sweepLyricsViewControl.SetLyrics(_currentLyrics);
                 SyncPosition();
                 return;
             }
+        }
+
+        private static ParsedLyrics CreateLineLyrics(WordByWordParsedLyrics wordLyrics)
+        {
+            var result = new ParsedLyrics
+            {
+                Metadata = new Dictionary<string, string>(wordLyrics.Metadata),
+                Offset = wordLyrics.Offset,
+                IsSynchronized = wordLyrics.IsSynchronized
+            };
+            var linesByIndex = new Dictionary<int, LyricLine>();
+            var lineOrder = new List<int>();
+
+            foreach (LyricWord word in wordLyrics.Words)
+            {
+                if (!linesByIndex.TryGetValue(word.LineIndex, out LyricLine line))
+                {
+                    line = new LyricLine { StartTime = word.StartTime };
+                    linesByIndex.Add(word.LineIndex, line);
+                    lineOrder.Add(word.LineIndex);
+                }
+
+                line.Text += word.Text;
+            }
+
+            foreach (int lineIndex in lineOrder)
+            {
+                result.Lines.Add(linesByIndex[lineIndex]);
+            }
+
+            for (int i = 0; i < result.Lines.Count; i++)
+            {
+                LyricLine line = result.Lines[i];
+                line.Text = line.Text.Trim();
+                line.EndTime = i + 1 < result.Lines.Count
+                    ? result.Lines[i + 1].StartTime
+                    : line.StartTime + TimeSpan.FromSeconds(5);
+            }
+
+            return result;
         }
 
         // song.flac -> song.lrc  get the file path of the song from api and change the songs title's extension to to .lrc that is next to it next to it
