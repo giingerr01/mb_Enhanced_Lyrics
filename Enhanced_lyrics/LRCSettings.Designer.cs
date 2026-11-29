@@ -34,6 +34,7 @@
             this.CustomColorCheckBox = new System.Windows.Forms.CheckBox();
             this.alignmentComboBox = new System.Windows.Forms.ComboBox();
             this.CheckAnimBox = new System.Windows.Forms.CheckBox();
+            this.CheckWordAnimBox = new System.Windows.Forms.CheckBox();
             this.SuspendLayout();
             // 
             // LyricsLabel
@@ -102,6 +103,19 @@
             this.CheckAnimBox.Text = "Enable sweep animation";
             this.CheckAnimBox.UseVisualStyleBackColor = true;
             this.CheckAnimBox.CheckedChanged += new System.EventHandler(this.CheckAnimBox_CheckedChanged);
+            // Word-by-word animation checkbox.
+            // CheckWordAnimBox
+            //
+            this.CheckWordAnimBox.AutoSize = true;
+            this.CheckWordAnimBox.Font = new System.Drawing.Font("Comic Sans MS", 8.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.CheckWordAnimBox.Location = new System.Drawing.Point(82, 88);
+            this.CheckWordAnimBox.Margin = new System.Windows.Forms.Padding(2, 3, 2, 3);
+            this.CheckWordAnimBox.Name = "CheckWordAnimBox";
+            this.CheckWordAnimBox.Size = new System.Drawing.Size(211, 20);
+            this.CheckWordAnimBox.TabIndex = 6;
+            this.CheckWordAnimBox.Text = "Enable word-by-word animation";
+            this.CheckWordAnimBox.UseVisualStyleBackColor = true;
+            this.CheckWordAnimBox.CheckedChanged += new System.EventHandler(this.CheckWordAnimBox_CheckedChanged);
             // 
             // LRCSettings
             // 
@@ -109,6 +123,7 @@
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.AutoSize = true;
             this.BackColor = System.Drawing.SystemColors.Control;
+            this.Controls.Add(this.CheckWordAnimBox);
             this.Controls.Add(this.CheckAnimBox);
             this.Controls.Add(this.alignmentComboBox);
             this.Controls.Add(this.CustomColorCheckBox);
@@ -116,7 +131,7 @@
             this.Controls.Add(this.LyricsLabel);
             this.Margin = new System.Windows.Forms.Padding(2, 3, 2, 3);
             this.Name = "LRCSettings";
-            this.Size = new System.Drawing.Size(553, 100);
+            this.Size = new System.Drawing.Size(553, 112);
             this.Load += new System.EventHandler(this.LRCSettings_Load);
             this.ResumeLayout(false);
             this.PerformLayout();
@@ -131,5 +146,6 @@
         private System.Windows.Forms.CheckBox CustomColorCheckBox;
         private System.Windows.Forms.ComboBox alignmentComboBox;
         private System.Windows.Forms.CheckBox CheckAnimBox;
+        private System.Windows.Forms.CheckBox CheckWordAnimBox;
     }
 }
