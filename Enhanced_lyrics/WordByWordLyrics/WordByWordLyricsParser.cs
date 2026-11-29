@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using System.Management.Instrumentation;
+using System.Net.WebSockets;
 using System.Security.Permissions;
 using System.Text.RegularExpressions;
 using System.Timers;
@@ -83,9 +84,92 @@ namespace MusicBeePlugin
                     continue;
                 }
 
-            }
+                MatchCollection wordMatches = WordTimingRegex.Matches(remainder);
+                var lineWords = new List<LyricWord>();
 
+                if (wordMatches.Count > 0)
+                {
+                    foreach (Match wm in wordMatches)
+                    {
+                        if (!TryParseTimeStamp(
+                            wm.Groups["min"].Value,
+                            wm.Groups["sec"].Value,
+                            wm.Groups["ms"].Value,
+                            out TimeSpan start))
+                        {
+                            continue;
+                        }
+
+                        string wordText = wm.Groups["word"].Value.Trim();
+                        if (string.IsNullOrWhiteSpace(wordText)) ;
+                        {
+                            continue;
+                        }
+
+                        lineWords.Add(new LyricWord
+                        {
+                            StartTime = start,
+                            Text = wordText,
+                            LineIndex = lineIndex
+                        });
+                    }
+                }
+                else if (lineTimes.Count > 0)
+                {
+                    string[] tokens = remainder.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
+                    if (tokens.Length > 0)
+                    {
+                        TimeSpan lineStart = lineTimes[0];
+                        TimeSpan perWord = TimeSpan.FromMilliseconds(250);
+
+                        for (int i = 0; i < tokens.Length; i++)
+                        {
+                            lineWords.Add(new LyricWord
+                            {
+                                StartTime = lineStart.FromTicks(perWord.Ticks * i),
+                                Text = tokens[i],
+                                LineIndex = lineIndex
+                            });
+                        }
+                    }
+                }
+                else
+                {
+                    string[] tokens = remainder.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
+                    foreach (string token in tokens)
+                    {
+                        lineWords.Add(new LyricWord
+                        {
+                            StartTime = TimeSpan.Zero,
+                            Text = token,
+                            LineIndex = lineIndex
+                        });
+                    }
+                }
+
+                if (lineWords.Count > 0)
+                {
+                    for (int i = 0; i < lineWords.Count; i++)
+                    {
+                        if (i < lineWords.Count -1)
+                        {
+                            lineWords[i].EndTime = lineWords[i + 1].StartTime;
+                        }
+                        else
+                        {
+                            lineWords[i].EndTime = lineWords[i].StartTime + TimeSpan.FromMilliseconds(400);
+                        }
+                    }
+
+                    result.Words.AddRange(lineWords);
+                    lineIndex++;
+                }
+            }
+            result.IsSynchronized = result.Words.Exists(w => w.StartTime > TimeSpan.Zero || w.EndTime > TimeSpan.Zero);
+
+            return result;
         }
 
+        private
     }
 }
