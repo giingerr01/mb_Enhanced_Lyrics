@@ -28,7 +28,6 @@
         /// </summary>
         private void InitializeComponent()
         {
-            System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(LRCSettings));
             this.LyricsLabel = new System.Windows.Forms.Label();
             this.fontSizeBox = new System.Windows.Forms.TextBox();
             this.fontDialog1 = new System.Windows.Forms.FontDialog();
@@ -66,7 +65,7 @@
             // 
             this.CustomColorCheckBox.AutoSize = true;
             this.CustomColorCheckBox.Font = new System.Drawing.Font("Comic Sans MS", 8.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.CustomColorCheckBox.Location = new System.Drawing.Point(82, 51);
+            this.CustomColorCheckBox.Location = new System.Drawing.Point(82, 48);
             this.CustomColorCheckBox.Margin = new System.Windows.Forms.Padding(2, 3, 2, 3);
             this.CustomColorCheckBox.Name = "CustomColorCheckBox";
             this.CustomColorCheckBox.Size = new System.Drawing.Size(171, 20);
@@ -96,7 +95,7 @@
             // 
             this.CheckAnimBox.AutoSize = true;
             this.CheckAnimBox.Font = new System.Drawing.Font("Comic Sans MS", 8.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.CheckAnimBox.Location = new System.Drawing.Point(82, 67);
+            this.CheckAnimBox.Location = new System.Drawing.Point(267, 1);
             this.CheckAnimBox.Margin = new System.Windows.Forms.Padding(2, 3, 2, 3);
             this.CheckAnimBox.Name = "CheckAnimBox";
             this.CheckAnimBox.Size = new System.Drawing.Size(152, 20);
@@ -104,17 +103,17 @@
             this.CheckAnimBox.Text = "Enable sweep animation";
             this.CheckAnimBox.UseVisualStyleBackColor = true;
             this.CheckAnimBox.CheckedChanged += new System.EventHandler(this.CheckAnimBox_CheckedChanged);
-            // Word-by-word animation checkbox.
+            // 
             // CheckWordAnimBox
-            //
-            resources.ApplyResources(this.CheckWordAnimBox, "CheckWordAnimBox");
+            // 
             this.CheckWordAnimBox.AutoSize = true;
             this.CheckWordAnimBox.Font = new System.Drawing.Font("Comic Sans MS", 8.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.CheckWordAnimBox.Location = new System.Drawing.Point(82, 88);
+            this.CheckWordAnimBox.Location = new System.Drawing.Point(267, 17);
             this.CheckWordAnimBox.Margin = new System.Windows.Forms.Padding(2, 3, 2, 3);
             this.CheckWordAnimBox.Name = "CheckWordAnimBox";
-            this.CheckWordAnimBox.Size = new System.Drawing.Size(211, 20);
+            this.CheckWordAnimBox.Size = new System.Drawing.Size(198, 20);
             this.CheckWordAnimBox.TabIndex = 6;
+            this.CheckWordAnimBox.Text = "Enable word-by-word animation";
             this.CheckWordAnimBox.UseVisualStyleBackColor = true;
             this.CheckWordAnimBox.CheckedChanged += new System.EventHandler(this.CheckWordAnimBox_CheckedChanged);
             // 
