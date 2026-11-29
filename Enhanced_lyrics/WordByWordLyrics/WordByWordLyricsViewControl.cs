@@ -12,6 +12,7 @@ namespace MusicBeePlugin.Enhanced_lyrics
         private const int HorizontalPadding = 24;
         private const int LineGap = 5;
         private const double MaxConsonantMs = 80.0;
+        private const float FeatherHeightRatio = 0.6f; // gradient width as a fraction of line height
 
         private sealed class WordVisual
         {
@@ -252,21 +253,54 @@ namespace MusicBeePlugin.Enhanced_lyrics
                 progress = Math.Max(0f, Math.Min(1f, progress));
             }
 
-            graphics.DrawString(word.Text, _lyricsFont, _inactiveBrush, bounds, _textFormat);
             if (progress <= 0f)
             {
+                graphics.DrawString(word.Text, _lyricsFont, _inactiveBrush, bounds, _textFormat);
                 return;
             }
 
-            float sweepWidth = GetSweepWidth(graphics, word, progress, duration);
-            GraphicsState state = graphics.Save();
-            graphics.SetClip(new RectangleF(
-                bounds.X,
-                bounds.Y,
-                sweepWidth,
-                bounds.Height), CombineMode.Intersect);
-            graphics.DrawString(word.Text, _lyricsFont, _activeBrush, bounds, _textFormat);
-            graphics.Restore(state);
+            if (progress >= 1f || bounds.Width < 1f)
+            {
+                graphics.DrawString(word.Text, _lyricsFont, _activeBrush, bounds, _textFormat);
+                return;
+            }
+
+            // Soft leading edge: the text is filled with a horizontal gradient that is solid
+            // active colour behind the edge, fades to the inactive colour over `feather` pixels,
+            // and is inactive ahead of it. The edge travels `feather` px further than the
+            // letters (edge = sweep + feather * progress) so it starts fully hidden at
+            // progress 0 and has fully cleared the word at progress 1.
+            float feather = Math.Max(6f, _lyricsFont.GetHeight(graphics) * FeatherHeightRatio);
+            float edge = GetSweepWidth(graphics, word, progress, duration) + feather * progress;
+
+            using (LinearGradientBrush sweepBrush = CreateSweepBrush(bounds, edge, feather))
+            {
+                graphics.DrawString(word.Text, _lyricsFont, sweepBrush, bounds, _textFormat);
+            }
+        }
+
+        private LinearGradientBrush CreateSweepBrush(RectangleF bounds, float edge, float feather)
+        {
+            // The brush spans the word plus `feather` px of margin on both sides, so the
+            // ramp [edge - feather, edge] (measured from the word's left) always fits inside it.
+            float span = bounds.Width + feather * 2f;
+            var brushRect = new RectangleF(bounds.X - feather, bounds.Y, span, bounds.Height);
+
+            float rampStart = Math.Max(0f, Math.Min(1f, edge / span));
+            float rampEnd = Math.Max(rampStart, Math.Min(1f, (edge + feather) / span));
+
+            var brush = new LinearGradientBrush(
+                brushRect,
+                _activeColor,
+                _inactiveColor,
+                LinearGradientMode.Horizontal);
+
+            brush.InterpolationColors = new ColorBlend(4)
+            {
+                Colors = new[] { _activeColor, _activeColor, _inactiveColor, _inactiveColor },
+                Positions = new[] { 0f, rampStart, rampEnd, 1f }
+            };
+            return brush;
         }
 
         // Pixel offset (from the word's left edge) that the sweep has reached.
