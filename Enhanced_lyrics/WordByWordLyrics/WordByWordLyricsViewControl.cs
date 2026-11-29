@@ -1,4 +1,393 @@
 using System;
-using System.Drawing.Text;
-using System.Text;
 using System.Collections.Generic;
+using System.Drawing;
+using System.Drawing.Drawing2D;
+using System.Drawing.Text;
+using System.Windows.Forms;
+
+namespace MusicBeePlugin.Enhanced_lyrics
+{
+    public class WordByWordLyricsViewControl : UserControl
+    {
+        private const int HorizontalPadding = 24;
+        private const int LineGap = 5;
+
+        private sealed class WordVisual
+        {
+            public LyricWord Word;
+            public RectangleF Bounds;
+        }
+
+        private WordByWordParsedLyrics _lyrics = new WordByWordParsedLyrics();
+        private readonly List<WordVisual> _visualWords = new List<WordVisual>();
+        private readonly Dictionary<int, float> _lineTops = new Dictionary<int, float>();
+        private readonly Dictionary<int, float> _lineHeights = new Dictionary<int, float>();
+        private TimeSpan _currentPosition;
+        private int _currentWordIndex = -1;
+        private int _currentLineIndex = -1;
+        private float _totalHeight;
+        private float _scrollY;
+        private bool _layoutDirty = true;
+        private bool _animationEnabled = true;
+        private string _font = "Lucida Sans";
+        private int _fontSize = 10;
+        private FontStyle _fontStyle = FontStyle.Regular;
+        private StringAlignment _alignment = StringAlignment.Center;
+        private Color _activeColor = Color.Black;
+        private Font _lyricsFont = new Font("Lucida Sans", 10, FontStyle.Regular);
+        private SolidBrush _activeBrush = new SolidBrush(Color.Black);
+        private SolidBrush _inactiveBrush = new SolidBrush(Color.Gray);
+        private StringFormat _textFormat = CreateTextFormat();
+
+        public WordByWordLyricsViewControl()
+        {
+            SetStyle(
+                ControlStyles.AllPaintingInWmPaint |
+                ControlStyles.UserPaint |
+                ControlStyles.OptimizedDoubleBuffer |
+                ControlStyles.ResizeRedraw,
+                true);
+            UpdateStyles();
+        }
+
+        public void SetLyrics(WordByWordParsedLyrics lyrics)
+        {
+            _lyrics = lyrics ?? new WordByWordParsedLyrics();
+            _currentWordIndex = -1;
+            _currentLineIndex = -1;
+            _scrollY = 0;
+            _layoutDirty = true;
+            Invalidate();
+        }
+
+        public void SetAnimationEnabled(bool enabled)
+        {
+            if (_animationEnabled == enabled)
+            {
+                return;
+            }
+
+            _animationEnabled = enabled;
+            Invalidate();
+        }
+
+        public void SetFontSize(int fontSize, string font, FontStyle fontStyle)
+        {
+            int clampedSize = Math.Max(8, Math.Min(72, fontSize));
+            string fontName = string.IsNullOrWhiteSpace(font) ? _font : font;
+            if (_font == fontName && _fontSize == clampedSize && _fontStyle == fontStyle)
+            {
+                return;
+            }
+
+            var newFont = new Font(fontName, clampedSize, fontStyle);
+            _lyricsFont.Dispose();
+            _lyricsFont = newFont;
+            _font = fontName;
+            _fontSize = clampedSize;
+            _fontStyle = fontStyle;
+            _layoutDirty = true;
+            Invalidate();
+        }
+
+        public void SetLyricsAlignment(StringAlignment alignment)
+        {
+            if (alignment != StringAlignment.Near &&
+                alignment != StringAlignment.Center &&
+                alignment != StringAlignment.Far)
+            {
+                throw new ArgumentOutOfRangeException(nameof(alignment));
+            }
+
+            if (_alignment == alignment)
+            {
+                return;
+            }
+
+            _alignment = alignment;
+            _layoutDirty = true;
+            Invalidate();
+        }
+
+        public void SetActiveColor(Color color)
+        {
+            _activeColor = color;
+            _activeBrush.Dispose();
+            _activeBrush = new SolidBrush(color);
+            Invalidate();
+        }
+
+        public void SetInActiveColor(Color color)
+        {
+            _inactiveBrush.Dispose();
+            _inactiveBrush = new SolidBrush(color);
+            Invalidate();
+        }
+
+        public void UpdatePosition(TimeSpan position)
+        {
+            _currentPosition = position;
+            int newWordIndex = FindCurrentWordIndex(position);
+            int newLineIndex = newWordIndex >= 0
+                ? _lyrics.Words[newWordIndex].LineIndex
+                : -1;
+
+            if (newLineIndex != _currentLineIndex)
+            {
+                _currentLineIndex = newLineIndex;
+                _layoutDirty = true;
+            }
+
+            if (newWordIndex != _currentWordIndex)
+            {
+                _currentWordIndex = newWordIndex;
+                Invalidate();
+            }
+            else if (_animationEnabled)
+            {
+                Invalidate();
+            }
+        }
+
+        protected override void OnResize(EventArgs e)
+        {
+            base.OnResize(e);
+            _layoutDirty = true;
+        }
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            Graphics graphics = e.Graphics;
+            graphics.TextRenderingHint = TextRenderingHint.ClearTypeGridFit;
+            graphics.Clear(BackColor);
+
+            if (_layoutDirty)
+            {
+                EnsureLayout(graphics);
+                _layoutDirty = false;
+            }
+
+            if (_visualWords.Count == 0)
+            {
+                using (var format = new StringFormat
+                {
+                    Alignment = StringAlignment.Center,
+                    LineAlignment = StringAlignment.Center
+                })
+                {
+                    graphics.DrawString(
+                        "No Lyrics Available",
+                        _lyricsFont,
+                        _activeBrush,
+                        ClientRectangle,
+                        format);
+                }
+
+                return;
+            }
+
+            foreach (WordVisual visual in _visualWords)
+            {
+                RectangleF bounds = visual.Bounds;
+                bounds.Y -= _scrollY;
+                if (bounds.Bottom < 0 || bounds.Top > ClientSize.Height)
+                {
+                    continue;
+                }
+
+                DrawWord(graphics, visual.Word, bounds);
+            }
+        }
+
+        private void DrawWord(Graphics graphics, LyricWord word, RectangleF bounds)
+        {
+            if (!_lyrics.IsSynchronized)
+            {
+                graphics.DrawString(word.Text, _lyricsFont, _inactiveBrush, bounds, _textFormat);
+                return;
+            }
+
+            if (!_animationEnabled)
+            {
+                Brush brush = _currentPosition >= word.StartTime ? _activeBrush : _inactiveBrush;
+                graphics.DrawString(word.Text, _lyricsFont, brush, bounds, _textFormat);
+                return;
+            }
+
+            TimeSpan endTime = word.EndTime ?? word.StartTime;
+            double duration = (endTime - word.StartTime).TotalMilliseconds;
+            float progress;
+            if (duration <= 0)
+            {
+                progress = _currentPosition >= word.StartTime ? 1f : 0f;
+            }
+            else
+            {
+                progress = (float)((_currentPosition - word.StartTime).TotalMilliseconds / duration);
+                progress = Math.Max(0f, Math.Min(1f, progress));
+            }
+
+            graphics.DrawString(word.Text, _lyricsFont, _inactiveBrush, bounds, _textFormat);
+            if (progress <= 0f)
+            {
+                return;
+            }
+
+            GraphicsState state = graphics.Save();
+            graphics.SetClip(new RectangleF(
+                bounds.X,
+                bounds.Y,
+                bounds.Width * progress,
+                bounds.Height), CombineMode.Intersect);
+            graphics.DrawString(word.Text, _lyricsFont, _activeBrush, bounds, _textFormat);
+            graphics.Restore(state);
+        }
+
+        private void EnsureLayout(Graphics graphics)
+        {
+            _visualWords.Clear();
+            _lineTops.Clear();
+            _lineHeights.Clear();
+
+            float availableWidth = Math.Max(1, ClientSize.Width - HorizontalPadding * 2);
+            float lineHeight = _lyricsFont.GetHeight(graphics) + 2;
+            float y = 0;
+            int firstWord = 0;
+
+            while (firstWord < _lyrics.Words.Count)
+            {
+                int lineIndex = _lyrics.Words[firstWord].LineIndex;
+                int endWord = firstWord + 1;
+                while (endWord < _lyrics.Words.Count &&
+                    _lyrics.Words[endWord].LineIndex == lineIndex)
+                {
+                    endWord++;
+                }
+
+                _lineTops[lineIndex] = y;
+                float lineTop = y;
+                var row = new List<WordVisual>();
+                float rowWidth = 0;
+
+                for (int i = firstWord; i < endWord; i++)
+                {
+                    LyricWord word = _lyrics.Words[i];
+                    float wordWidth = MeasureWord(graphics, word.Text);
+                    if (row.Count > 0 && rowWidth + wordWidth > availableWidth)
+                    {
+                        CommitRow(row, rowWidth, y, lineHeight, availableWidth);
+                        y += lineHeight;
+                        row = new List<WordVisual>();
+                        rowWidth = 0;
+                    }
+
+                    row.Add(new WordVisual
+                    {
+                        Word = word,
+                        Bounds = new RectangleF(rowWidth, y, wordWidth, lineHeight)
+                    });
+                    rowWidth += wordWidth;
+                }
+
+                if (row.Count > 0)
+                {
+                    CommitRow(row, rowWidth, y, lineHeight, availableWidth);
+                    y += lineHeight;
+                }
+
+                _lineHeights[lineIndex] = y - lineTop;
+                y += LineGap;
+                firstWord = endWord;
+            }
+
+            _totalHeight = Math.Max(0, y - LineGap);
+            if (_currentLineIndex >= 0 &&
+                _lineTops.TryGetValue(_currentLineIndex, out float activeLineTop))
+            {
+                float activeLineHeight = _lineHeights[_currentLineIndex];
+                _scrollY = Math.Max(
+                    0,
+                    activeLineTop + activeLineHeight / 2f - ClientSize.Height / 2f);
+            }
+            else
+            {
+                _scrollY = ClampScroll(_scrollY);
+            }
+        }
+
+        private void CommitRow(
+            List<WordVisual> row,
+            float rowWidth,
+            float y,
+            float lineHeight,
+            float availableWidth)
+        {
+            float alignmentOffset = _alignment == StringAlignment.Center
+                ? (availableWidth - rowWidth) / 2f
+                : _alignment == StringAlignment.Far ? availableWidth - rowWidth : 0;
+
+            foreach (WordVisual visual in row)
+            {
+                visual.Bounds = new RectangleF(
+                    HorizontalPadding + alignmentOffset + visual.Bounds.X,
+                    y,
+                    visual.Bounds.Width,
+                    lineHeight);
+                _visualWords.Add(visual);
+            }
+        }
+
+        private float MeasureWord(Graphics graphics, string text)
+        {
+            if (string.IsNullOrEmpty(text))
+            {
+                return 0;
+            }
+
+            return graphics.MeasureString(text, _lyricsFont, int.MaxValue, _textFormat).Width;
+        }
+
+        private int FindCurrentWordIndex(TimeSpan position)
+        {
+            int currentIndex = -1;
+            TimeSpan currentStart = TimeSpan.MinValue;
+
+            for (int i = 0; i < _lyrics.Words.Count; i++)
+            {
+                TimeSpan startTime = _lyrics.Words[i].StartTime;
+                if (startTime <= position && startTime >= currentStart)
+                {
+                    currentIndex = i;
+                    currentStart = startTime;
+                }
+            }
+
+            return currentIndex;
+        }
+
+        private float ClampScroll(float value)
+        {
+            return Math.Max(0, Math.Min(Math.Max(0, _totalHeight - ClientSize.Height), value));
+        }
+
+        private static StringFormat CreateTextFormat()
+        {
+            var format = (StringFormat)StringFormat.GenericTypographic.Clone();
+            format.FormatFlags |= StringFormatFlags.MeasureTrailingSpaces | StringFormatFlags.NoWrap;
+            return format;
+        }
+
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing)
+            {
+                _lyricsFont.Dispose();
+                _activeBrush.Dispose();
+                _inactiveBrush.Dispose();
+                _textFormat.Dispose();
+            }
+
+            base.Dispose(disposing);
+        }
+    }
+}
