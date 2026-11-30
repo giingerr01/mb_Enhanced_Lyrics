@@ -9,24 +9,36 @@ using system.Text;
 
 namespace MusicBeePlugin
 {
-    public readonly HttpClient _httpClient;
+    private readonly HttpClient _httpClient = new HttpClient();
 
-    public LyricsClient()
-    {
-        _httCient = new HttpClient();
-    }
-
-    public async Task SendAsync(string url, string json)
+    async Task<string> FetchLyricsAsync(string artist, string title)
     {
         try
         {
-            var content = new StringContent(json, Encoding.Utf8, "application/json");
-
-            await _httpClient.GetAsync(url, content);
+            var url = $"https://api.liriqo-alfarrizi.my.id/v1/{Uri.EscapeDataString(artist)}/{Uri.EscapeDataString(title)}";
+            var response = await _httpClient.GetAsync(url);
+            response.EnsureSuccessStatusCode();
+            var content = await response.Content.ReadAsStringAsync();
+            return content;
         }
         catch (Exception ex)
         {
-            Debug.WriteLine("Get failed");
+            Debug.WriteLine($"Error fetching lyrics: {ex.Message}");
+            return null;
         }
+
     }
+
+    fetchLyricsAsync("Metro boomin", "Like that").ContinueWith(task =>
+    {
+        if (task.Result != null)
+        {
+            Debug.WriteLine($"Fetched lyrics: {task.Result}");
+        }
+        else
+        {
+            Debug.WriteLine("Failed to fetch lyrics.");
+        }
+    });
+
 }
