@@ -5,15 +5,18 @@ using System.Text.RegularExpressions;
 
 namespace MusicBeePlugin
 {
+    // Members this parser expects on your model classes:
     //   LyricWord:               TimeSpan StartTime, TimeSpan? EndTime, string Text, int LineIndex,
     //                            string Voice, bool IsBackground
     //   WordByWordParsedLyrics:  bool IsSynchronized, TimeSpan Offset,
+    //                            Dictionary<string,string> Metadata, List<LyricWord> Words
     public static class WordLrcParser
     {
         // "(Going up)" -> "Going up" for background vocals.
         private const bool StripBackgroundParentheses = true;
 
-        private static readonly TimeSpan FallbackWordDuration = TimeSpan.FromMilliseconds(400);
+        // Last resort for a word with no usable end time (same value Mornye uses).
+        private static readonly TimeSpan FallbackWordDuration = TimeSpan.FromMilliseconds(650);
 
         private static readonly Regex MetaDataRegex = new Regex(
             @"^\[(?<key>[a-zA-Z]+):(?<value>.*)\]$",
@@ -28,17 +31,19 @@ namespace MusicBeePlugin
             TimeSpan.FromMilliseconds(250));
 
         private static readonly Regex LineTimeStampsRegex = new Regex(
-            @"\[(?<min>\d+):(?<sec>\d{2})(?:[.:,](?<ms>\d{1,3}))?\]",
+            @"\[(?<min>\d{1,3}):(?<sec>\d{1,2})(?:[.:,](?<ms>\d{1,3}))?\]",
             RegexOptions.Compiled,
             TimeSpan.FromMilliseconds(250));
 
+        // Voice/agent tag such as "v1:". It may come first ("v1:<00:26.252>Word") or after
+        // leading word stamps ("<00:26.252>v1:Word"); the stamps are kept, the tag is removed.
         private static readonly Regex VoiceTagRegex = new Regex(
-            @"^(?<voice>v\d+):\s*",
+            @"^(?<lead>(?:\s*<\d{1,3}:\d{1,2}(?:[.:,]\d{1,3})?>)*)\s*(?<voice>v[1-9]\d*):[ \t]*",
             RegexOptions.Compiled | RegexOptions.IgnoreCase,
             TimeSpan.FromMilliseconds(250));
 
         private static readonly Regex WordTimingRegex = new Regex(
-            @"<(?<min>\d+):(?<sec>\d{2})(?:[.:,](?<ms>\d{1,3}))?>(?<word>[^<]*)",
+            @"<(?<min>\d{1,3}):(?<sec>\d{1,2})(?:[.:,](?<ms>\d{1,3}))?>(?<word>[^<]*)",
             RegexOptions.Compiled,
             TimeSpan.FromMilliseconds(250));
 
@@ -117,8 +122,9 @@ namespace MusicBeePlugin
                 Match voiceMatch = VoiceTagRegex.Match(body);
                 if (voiceMatch.Success)
                 {
-                    voice = voiceMatch.Groups["voice"].Value;
-                    body = body.Substring(voiceMatch.Length);
+                    voice = voiceMatch.Groups["voice"].Value.ToLowerInvariant();
+                    string lead = voiceMatch.Groups["lead"].Value.Replace(" ", string.Empty).Replace("\t", string.Empty);
+                    body = lead + body.Substring(voiceMatch.Length);
                 }
 
                 List<LyricWord> lineWords = ParseWords(body, lineIndex, voice, isBackground);
@@ -185,27 +191,17 @@ namespace MusicBeePlugin
                     prefixPending = false;
                 }
 
-                if (text.Length == 0)
-                {
-                    // Bare <timestamp> with no text = end time of the previous word.
-                    if (lineWords.Count > 0)
-                    {
-                        lineWords[lineWords.Count - 1].EndTime = timestamp;
-                    }
-
-                    continue;
-                }
-
                 if (string.IsNullOrWhiteSpace(text))
                 {
-                    // Whitespace-only chunk: keep the space on the previous word.
+                    // A bare <timestamp> (or one followed only by a space) closes the previous word:
+                    // the space stays on that word and the stamp becomes its end time. The first
+                    // closing stamp wins, and one earlier than the word's start is ignored.
                     if (lineWords.Count > 0)
                     {
                         LyricWord previous = lineWords[lineWords.Count - 1];
                         previous.Text += text;
 
-                        if ((!previous.EndTime.HasValue || previous.EndTime.Value <= previous.StartTime) &&
-                            timestamp > previous.StartTime)
+                        if (!previous.EndTime.HasValue && timestamp >= previous.StartTime)
                         {
                             previous.EndTime = timestamp;
                         }
@@ -251,15 +247,26 @@ namespace MusicBeePlugin
             words.RemoveAll(w => w.Text.Length == 0);
         }
 
-        // Words that got an explicit end time from the file keep it.
-        // Otherwise: end at the next word's start, or a short fallback for the last word.
+        // End time of each word, resolved in this order (the same order Mornye uses):
+        //   1. the end time written in the file, if it is not before the word's start;
+        //   2. the next word's start, if that is after this word's start;
+        //   3. the line's end (its last word's written end), if that is after this word's start;
+        //   4. start + FallbackWordDuration.
+        // A short written end such as a 20 ms tail is kept as is: it is the real timing.
         private static void AssignEndTimes(List<LyricWord> words)
         {
+            if (words.Count == 0)
+            {
+                return;
+            }
+
+            TimeSpan? lineEnd = words[words.Count - 1].EndTime;
+
             for (int i = 0; i < words.Count; i++)
             {
                 LyricWord word = words[i];
 
-                if (word.EndTime.HasValue && word.EndTime.Value > word.StartTime)
+                if (word.EndTime.HasValue && word.EndTime.Value >= word.StartTime)
                 {
                     continue;
                 }
@@ -267,6 +274,10 @@ namespace MusicBeePlugin
                 if (i + 1 < words.Count && words[i + 1].StartTime > word.StartTime)
                 {
                     word.EndTime = words[i + 1].StartTime;
+                }
+                else if (lineEnd.HasValue && lineEnd.Value > word.StartTime)
+                {
+                    word.EndTime = lineEnd.Value;
                 }
                 else
                 {
