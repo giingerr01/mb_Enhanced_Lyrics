@@ -1,49 +1,33 @@
 # MB Modern Lyrics
 
-A MusicBee plugin for handling modern lyrics in a more advanced way than the default lyrics support. The project is written in C# and targets the MusicBee plugin API to parse and work with lyrics data from `.lrc` sources.
+MB Modern Lyrics is a MusicBee plugin that displays synchronized lyrics from the currently playing track. The current release is **v2.1.5**; see the [changelog](CHANGELOG.md) for release history.
 
-## Overview
+## Preview
 
-This repository contains the plugin code for MusicBee, including:
-
-- a MusicBee plugin entry point
-- a custom enhanced `.lrc` parser
-- lyric models for lines and words
-- MusicBee API interface definitions required by the plugin
-
-It is designed to support modern lyric formats, including metadata tags and word-timed lyric entries.
+![MB Modern Lyrics preview](Assets/Enhanced_lyrics_preview_fast.gif)
 
 ## Features
 
-- MusicBee plugin integration
-- Enhanced LRC parsing
-- Support for lyric metadata such as offsets and tags
-- Line-level and word-level timestamp handling
-- Compatible with the MusicBee API structure used by plugin development
-
-## Repository structure
-
-- `MusicBeeInterface.cs` — MusicBee API bridge and plugin interface definitions
-- `Modern_lyrics/MB_modern_lyrics.cs` — main plugin implementation and lifecycle hooks
-- `Modern_lyrics/EnhancedLrcParser.cs` — parser for enhanced LRC content
-- `Modern_lyrics/Models/LrcModels.cs` — lyric model classes used by the parser
-- `MB_Modern_lyrics.csproj` — .NET project configuration
-- `MB_Modern_lyrics.sln` — solution file
+- Parses standard line-timed LRC and enhanced LRC with word-level timestamps, selecting the matching display automatically.
+- Synchronizes lyric lines or individual words with MusicBee playback.
+- Offers karaoke sweep and word-by-word animations.
+- Supports lyric metadata and offsets, voice tags, and background vocals.
+- Provides font family, size and style, active-line color, alignment, and verse-based zigzag alignment settings.
+- Adapts the lyrics panel to MusicBee's skin colors.
 
 ## Requirements
 
-- Windows
-- MusicBee installed
+- Windows and MusicBee
 - .NET Framework 4.8
 - Visual Studio or another compatible C# build environment
 
-## Building the project
+## Build
 
 1. Open `MB_Modern_lyrics.sln` in Visual Studio.
-2. Restore NuGet dependencies (if any are added later).
+2. Restore the NuGet packages listed in `packages.config`.
 3. Build the solution in Debug or Release mode.
 
-For local development and automatic deployment to MusicBee, the project expects a file named `MusicBee.local.targets` to define the plugin directory. Example:
+For local development, the project can copy the built plugin into MusicBee's plugin directory. Create `MusicBee.local.targets` with the directory set to your MusicBee installation:
 
 ```xml
 <Project>
@@ -53,18 +37,20 @@ For local development and automatic deployment to MusicBee, the project expects 
 </Project>
 ```
 
-This is referenced by the project file and allows the build step to copy the generated plugin DLL into MusicBee's plugin folder.
+## Use
 
-## Usage
+Build the project, install the resulting plugin assembly in MusicBee's Plugins folder, and enable the plugin. The lyrics panel reads lyrics supplied for the currently playing track and displays line- or word-timed lyrics when timestamps are available.
 
-After building, copy the generated plugin assembly into MusicBee's plugin directory and enable it from within MusicBee.
+## Project structure
 
-The plugin is intended to work with `.lrc` lyrics and modern lyric data that contains richer timing information than a simple static text file.
-
-## Notes
-
-This repository is still a plugin project in active development. The parser and plugin interface are set up to support richer lyrics workflows, but a full production feature set depends on the MusicBee plugin API and the specific lyrics sources used in the environment.
+- `Enhanced_lyrics/ModernLyricsPlugins.cs` — plugin entry point, MusicBee integration, and playback synchronization
+- `Enhanced_lyrics/LineByLineLyrics/` — standard LRC parser, models, and line-by-line display
+- `Enhanced_lyrics/SweepLyricsViewControl.cs` — line-by-line karaoke sweep display
+- `Enhanced_lyrics/WordByWordLyrics/` — enhanced LRC parser, models, and word-by-word display
+- `Enhanced_lyrics/LRCSettings.cs` — lyrics appearance and animation settings
+- `MusicBeeInterface.cs` — MusicBee plugin API definitions
+- `MB_Modern_lyrics.csproj` and `MB_Modern_lyrics.sln` — project and solution files
 
 ## License
 
-This project is licensed under the Apache License, Version 2.0. See [LICENSE](./LICENSE).
+This project is licensed under the Apache License, Version 2.0. See [LICENSE](LICENSE).
