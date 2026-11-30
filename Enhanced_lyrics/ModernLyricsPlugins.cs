@@ -16,8 +16,6 @@ namespace MusicBeePlugin
 {
     public partial class Plugin
     {
-
-
         private int _fontSize = 10;
         private Control _dockablePanel;
         private LRCSettings lrcSettings;
@@ -349,7 +347,7 @@ namespace MusicBeePlugin
                     break;
             }
         }
-
+        //function to load the lyrics of  curent playing trakc using official musicbee provided api
         private void LoadCurrentTrackLyrics()
         {
             string rawLyrics = mbApiInterface.NowPlaying_GetLyrics();
@@ -387,6 +385,7 @@ namespace MusicBeePlugin
                 _currentLyrics = LrcParser.Parse(rawLyrics);
             }
 
+            //feed the fetched lyrics to sweeplyrics view
             _sweepLyricsViewControl?.SetLyrics(_currentLyrics);
             _wordLyricsViewControl?.SetLyrics(_currentWordLyrics);
             UpdateLyricsViewVisibility();
@@ -532,8 +531,10 @@ namespace MusicBeePlugin
         }
 
         // added header menu items for menu using GetMenuItems for this method the Method "GetMenuHeaderItmes()" doesnt work or it seems its been update to the one iam using
-        // for my method dont change this method. 
+        // for my method dont change this method.The officail api from the boiler plate from officials and the one being used here are different, 
+        //or maybe i have downloded an old api boilder plate, do a qick search for this in future!!🙄
         //                            |
+        //                           ^
         public List<ToolStripItem> GetMenuItems()
         {
             List<ToolStripItem> list = new List<ToolStripItem>();
@@ -549,7 +550,7 @@ namespace MusicBeePlugin
 
         private void LoadSettings()
         {
-            //loaded settings
+            //loaded settings on start up using officail method
             _fontSize = Settings.Value<int?>("FontSize") ?? 10;
             _font = Settings.Value<string>("Font") ?? "Lucida sans";
             _useCustomColor = Settings.Value<bool?>("UseCustomColor") ?? false;
@@ -566,12 +567,13 @@ namespace MusicBeePlugin
                 _lyricsAlignment = alignment;
             }
 
+            //fall back regular style if there is no saved settingis saved forstyle
             string savedStyle = Settings.Value<string>("FontStyle") ?? "Regular";
             if (Enum.TryParse(savedStyle, out FontStyle style))
             {
                 _fontStyle = style;
             }
-
+            //the saved colore is the default string that api provides it has been save in html format and loaded
             string savedColor = Settings.Value<string>("ActiveColor");
             if (!string.IsNullOrEmpty(savedColor))
             {
