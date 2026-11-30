@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright (C) 2026 Aditya Sharma (giingerr01)
-﻿using System;
+using System;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Drawing.Text;
@@ -36,7 +36,10 @@ namespace MusicBeePlugin.Enhanced_lyrics
 
         private SolidBrush _activeBrush = new SolidBrush(Color.DodgerBlue);
         private SolidBrush _inactiveBrush = new SolidBrush(Color.DimGray);
+        //this line below uses up to 6 line index for diming it is set to 3 for now it looks good in the 3 index mode btw!
         // private static readonly float[] DimAmounts = { 0.90f, 0.75f, 0.60f, 0.45f, 0.30f, 0.15f, 0.10f };
+
+        //brushes tot reduce cpu cyles for painting
         private static readonly float[] DimAmounts = { 0.50f, 0.25f, 0.15f };
         private readonly SolidBrush[] _dimBrushes = new SolidBrush[DimAmounts.Length];
 
@@ -61,6 +64,7 @@ namespace MusicBeePlugin.Enhanced_lyrics
         {
             _activeColor = color;
             _activeBrush.Dispose();
+            //initalize a new brush after disposing it
             _activeBrush = new SolidBrush(_activeColor);
             Invalidate();
         }
@@ -159,6 +163,7 @@ namespace MusicBeePlugin.Enhanced_lyrics
             _layoutDirty = true;
         }
 
+        // the thingis my mouse is broken so i am not being able toe test the scrolling mode for the unsycned lyircs i dont know if htis is working🤡
         protected override void OnMouseEnter(EventArgs e)
         {
             base.OnMouseEnter(e);
@@ -181,6 +186,7 @@ namespace MusicBeePlugin.Enhanced_lyrics
             Invalidate();
         }
 
+        //a simple binary search taken example from internet
         private int FindLineIndex(TimeSpan position)
         {
             var lines = _lyrics.Lines;
@@ -207,8 +213,8 @@ namespace MusicBeePlugin.Enhanced_lyrics
         {
             Graphics g = e.Graphics;
             g.TextRenderingHint = TextRenderingHint.AntiAliasGridFit;
-            // g.SmoothingMode = SmoothingMode.AntiAlias;
-            g.InterpolationMode = InterpolationMode.HighQualityBicubic;
+            // g.SmoothingMode = SmoothingMode.AntiAlias; //smoothing modeis for glyphs and vector texts like star icon and heart icon
+            g.InterpolationMode = InterpolationMode.HighQualityBicubic; //high quality bicubic mode as musicbee has docable and resizeable panel
             g.Clear(BackColor);
 
             if (_layoutDirty)
@@ -344,6 +350,7 @@ namespace MusicBeePlugin.Enhanced_lyrics
 
         private static Color BlendColors(Color foreground, Color background, float visibility)
         {
+            // blenidng colror for gradient dimm for the lyrcs
             visibility = Math.Max(0f, Math.Min(1f, visibility));
 
             int r = (int)(background.R + (foreground.R - background.R) * visibility);
@@ -364,6 +371,7 @@ namespace MusicBeePlugin.Enhanced_lyrics
 
         protected override void Dispose(bool disposing)
         {
+            //despose brushes
             if (disposing)
             {
                 _activeFont?.Dispose();
