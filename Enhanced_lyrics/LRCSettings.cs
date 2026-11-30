@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright (C) 2026 Aditya Sharma (giingerr01)
 ﻿using System;
 using System.Collections.Generic;
 using System.ComponentModel;

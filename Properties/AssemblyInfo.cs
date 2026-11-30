@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright (C) 2026 Aditya Sharma (giingerr01)
 ﻿using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
@@ -10,7 +12,7 @@ using System.Runtime.InteropServices;
 [assembly: AssemblyConfiguration("")]
 [assembly: AssemblyCompany("giingerr01")]
 [assembly: AssemblyProduct("Enhanced Lyrics Plugin For MusicBee")]
-[assembly: AssemblyCopyright("Copyright © 2026 giingerr01")]
+[assembly: AssemblyCopyright("Copyright © 2026 Aditya Sharma (giingerr01)")]
 [assembly: AssemblyTrademark("MusicBee")]
 [assembly: AssemblyCulture("")]
 
