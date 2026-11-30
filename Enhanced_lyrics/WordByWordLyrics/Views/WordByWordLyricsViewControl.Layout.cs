@@ -44,7 +44,12 @@ namespace MusicBeePlugin.Enhanced_lyrics
                     {
                         LyricWord word = _lyrics.Words[j];
                         float width = MeasureWord(graphics, word.Text, font);
-                        chunks.Add(new WordVisual { Word = word, Width = width });
+                        chunks.Add(new WordVisual
+                        {
+                            Word = word,
+                            Width = width,
+                            VisibleWidth = MeasureWord(graphics, word.Text.TrimEnd(), font)
+                        });
                         chunkWidth += width;
                         j++;
 
