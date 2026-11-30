@@ -73,12 +73,12 @@ namespace MusicBeePlugin
             LoadSettings();
             about.PluginInfoVersion = 1;
             about.Name = "ELRC Lyrics";
-            about.Description = "Line-by-line synchronized (ELRC) lyrics panel.";
+            about.Description = "Enhanced synchronized (ELRC) lyrics panel.";
             about.Author = "giingerr01";
             about.TargetApplication = "ELRC Lyrics";
             about.Type = PluginType.PanelView;
             about.VersionMajor = 2;
-            about.VersionMinor = 0;
+            about.VersionMinor = 1;
             about.Revision = 0;
             about.MinInterfaceVersion = MinInterfaceVersion;
             about.MinApiRevision = MinApiRevision;
@@ -272,8 +272,8 @@ namespace MusicBeePlugin
             _sweepLyricsViewControl = new SweepLyricsViewControl { Dock = DockStyle.Fill };
             _wordLyricsViewControl = new WordByWordLyricsViewControl { Dock = DockStyle.Fill };
 
+            //ge the skin color for the background panel
             Color bgColor = GetSkinPanelBackgroundColor();
-
             Color fgColor = GetSkinForeColor();
 
             _sweepLyricsViewControl.BackColor = bgColor;
