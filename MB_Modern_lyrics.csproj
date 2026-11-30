@@ -109,6 +109,8 @@
     <Compile Include="Enhanced_lyrics\WordByWordLyrics\Views\WordByWordLyricsViewControl.Layout.cs" />
     <Compile Include="Enhanced_lyrics\WordByWordLyrics\Models\WordByWordLyricsModels.cs" />
     <Compile Include="Enhanced_lyrics\LRCSettings.cs">
+    <Compile Include="LyrcisFetcher\Models\FetcherModels.cs">
+    <Compile Include="LyrcisFetcher\FetcherClient.cs">
       <SubType>UserControl</SubType>
     </Compile>
     <Compile Include="Enhanced_lyrics\LRCSettings.Designer.cs">
