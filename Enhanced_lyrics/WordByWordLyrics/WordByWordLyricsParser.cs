@@ -193,9 +193,6 @@ namespace MusicBeePlugin
 
                 if (string.IsNullOrWhiteSpace(text))
                 {
-                    // A bare <timestamp> (or one followed only by a space) closes the previous word:
-                    // the space stays on that word and the stamp becomes its end time. The first
-                    // closing stamp wins, and one earlier than the word's start is ignored.
                     if (lineWords.Count > 0)
                     {
                         LyricWord previous = lineWords[lineWords.Count - 1];
@@ -223,7 +220,7 @@ namespace MusicBeePlugin
             return lineWords;
         }
 
-        // Removes the "(" at the start and the ")" at the end of a background line.
+        // Removes the fucking brackets for bg voices in lyrics as though mornye and archive tune keeps them but we will remove them"(" at the start and the ")" at the end of a background line.
         private static void StripParentheses(List<LyricWord> words)
         {
             if (words.Count == 0)
@@ -247,12 +244,6 @@ namespace MusicBeePlugin
             words.RemoveAll(w => w.Text.Length == 0);
         }
 
-        // End time of each word, resolved in this order (the same order Mornye uses):
-        //   1. the end time written in the file, if it is not before the word's start;
-        //   2. the next word's start, if that is after this word's start;
-        //   3. the line's end (its last word's written end), if that is after this word's start;
-        //   4. start + FallbackWordDuration.
-        // A short written end such as a 20 ms tail is kept as is: it is the real timing.
         private static void AssignEndTimes(List<LyricWord> words)
         {
             if (words.Count == 0)
@@ -286,7 +277,7 @@ namespace MusicBeePlugin
             }
         }
 
-        // LRC convention: positive offset makes lyrics appear sooner, so subtract it.
+        // LRC convention positive offset makes lyrics appear sooner i am we subtrackitng tit.
         private static void ApplyOffset(List<LyricWord> words, TimeSpan offset)
         {
             if (offset == TimeSpan.Zero)
@@ -309,7 +300,7 @@ namespace MusicBeePlugin
             return value < TimeSpan.Zero ? TimeSpan.Zero : value;
         }
 
-        // The fraction after the dot is a decimal fraction: ".6" = 600 ms, ".36" = 360 ms, ".362" = 362 ms.
+        // The point after the dot is a point fraction: ".6" = 600 ms, ".36" = 360 ms, ".362" = 362 ms.
         private static bool TryParseTimestamp(
             string minutesText,
             string secondsText,
