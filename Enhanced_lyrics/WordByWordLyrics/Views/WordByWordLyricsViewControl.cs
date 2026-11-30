@@ -13,9 +13,10 @@ namespace MusicBeePlugin.Enhanced_lyrics
         private const int HorizontalPadding = 24;
         private const int LineGap = 5;
 
-        // Sweep
-        private const double MaxConsonantMs = 80.0;
-        private const float FeatherHeightRatio = 0.6f; // gradient width as a fraction of line height
+        // Sweep: soft edge width is 30% of the chunk's width, kept between 4 and 16 px
+        private const float FeatherWidthRatio = 0.3f;
+        private const float MinFeather = 4f;
+        private const float MaxFeather = 16f;
 
         // Background vocals
         private const float BackgroundFontScale = 0.72f;
@@ -36,6 +37,7 @@ namespace MusicBeePlugin.Enhanced_lyrics
             public float X;      // absolute, includes padding and alignment
             public float Y;      // relative to the top of its line
             public float Width;
+            public float VisibleWidth; // width without the trailing space; the sweep runs across this
         }
 
         private sealed class LineModel
@@ -58,8 +60,6 @@ namespace MusicBeePlugin.Enhanced_lyrics
 
         private WordByWordParsedLyrics _lyrics = new WordByWordParsedLyrics();
         private readonly List<LineModel> _lines = new List<LineModel>();
-        private readonly Dictionary<LyricWord, float[]> _charEdgeCache = new Dictionary<LyricWord, float[]>();
-
         private TimeSpan _currentPosition;
         private int _focusLine = -1;       // index into _lines of the line the view scrolls to
         private int _focusOrdinal = -1;    // its main-line ordinal, used for the distance fade
@@ -107,7 +107,6 @@ namespace MusicBeePlugin.Enhanced_lyrics
         public void SetLyrics(WordByWordParsedLyrics lyrics)
         {
             _lyrics = lyrics ?? new WordByWordParsedLyrics();
-            _charEdgeCache.Clear();
             BuildLines();
             _focusLine = -1;
             _focusOrdinal = -1;
@@ -147,7 +146,6 @@ namespace MusicBeePlugin.Enhanced_lyrics
             _font = fontName;
             _fontSize = clampedSize;
             _fontStyle = fontStyle;
-            _charEdgeCache.Clear();
             _layoutDirty = true;
             Invalidate();
         }
