@@ -67,4 +67,4 @@ This repository is still a plugin project in active development. The parser and 
 
 ## License
 
-This project is licensed under the MIT License.
+This project is licensed under the Apache License, Version 2.0. See [LICENSE](./LICENSE).

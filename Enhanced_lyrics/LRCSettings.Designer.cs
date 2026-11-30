@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright (C) 2026 Aditya Sharma (giingerr01)
 ﻿namespace MusicBeePlugin.Enhanced_lyrics
 {
     partial class LRCSettings
