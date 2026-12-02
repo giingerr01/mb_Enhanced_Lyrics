@@ -350,6 +350,13 @@ namespace MusicBeePlugin
         //function to load the lyrics of  curent playing trakc using official musicbee provided api
         private void LoadCurrentTrackLyrics()
         {
+            Control uiControl = _dockablePanel ?? (Control)_wordLyricsViewControl ?? _sweepLyricsViewControl;
+            if (uiControl != null && uiControl.InvokeRequired)
+            {
+                uiControl.BeginInvoke((Action)LoadCurrentTrackLyrics);
+                return;
+            }
+
             string rawLyrics = mbApiInterface.NowPlaying_GetLyrics();
             if (string.IsNullOrWhiteSpace(rawLyrics))
             {
