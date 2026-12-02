@@ -27,6 +27,10 @@ namespace MusicBeePlugin.Enhanced_lyrics
         private const float BackgroundActiveVisibility = 0.75f;
         private const float BackgroundInactiveVisibility = 0.5f;
 
+        // Instrumental breaks
+        private const double InterludeMinGapSeconds = 5.0;
+        private const double InterludeLeadOutMs = 300;
+
         // Animation speed (exponential easing time constants, in seconds)
         private const double RevealTauSeconds = 0.10;
         private const double ScrollTauSeconds = 0.12;
@@ -47,6 +51,7 @@ namespace MusicBeePlugin.Enhanced_lyrics
             public int FirstWord;
             public int EndWord;
             public bool IsBackground;
+            public bool IsInterlude;
             public string Voice;
             public int Ordinal;               // index among MAIN lines (background lines share their parent's)
             public TimeSpan Start;
@@ -58,6 +63,11 @@ namespace MusicBeePlugin.Enhanced_lyrics
             public float Height;              // full height (all rows) at Reveal = 1
             public float Top;                 // current top in content coordinates
             public readonly List<WordVisual> Visuals = new List<WordVisual>();
+
+            public bool Collapsible
+            {
+                get { return IsBackground || IsInterlude; }
+            }
         }
 
         private WordByWordParsedLyrics _lyrics = new WordByWordParsedLyrics();
@@ -88,6 +98,7 @@ namespace MusicBeePlugin.Enhanced_lyrics
 
         private readonly Timer _animTimer;
         private readonly Stopwatch _clock = new Stopwatch();
+        private readonly Stopwatch _pulseClock = Stopwatch.StartNew();
 
         public WordByWordLyricsViewControl()
         {
@@ -215,7 +226,7 @@ namespace MusicBeePlugin.Enhanced_lyrics
             bool animating = false;
             foreach (LineModel line in _lines)
             {
-                if (line.IsBackground && Math.Abs(line.Reveal - line.RevealTarget) > 0.005f)
+                if (line.Collapsible && Math.Abs(line.Reveal - line.RevealTarget) > 0.005f)
                 {
                     animating = true;
                     break;
