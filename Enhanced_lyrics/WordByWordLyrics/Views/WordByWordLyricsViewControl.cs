@@ -105,6 +105,8 @@ namespace MusicBeePlugin.Enhanced_lyrics
             _animTimer.Tick += AnimTimer_Tick;
         }
 
+        public event Action<TimeSpan> SeekRequested;
+
         // ------------------------------------------------------------------ public API
 
         public void SetLyrics(WordByWordParsedLyrics lyrics)
@@ -124,6 +126,58 @@ namespace MusicBeePlugin.Enhanced_lyrics
             _snapScroll = true;
             _animTimer.Stop();
             Invalidate();
+        }
+
+        protected override void OnMouseClick(MouseEventArgs e)
+        {
+            base.OnMouseClick(e);
+            if (e.Button != MouseButtons.Left || !_lyrics.IsSynchronized || _lines.Count == 0)
+            {
+                return;
+            }
+
+            PrepareHitTestLayout();
+            PointF point = new PointF(e.X, e.Y);
+            foreach (LineModel line in _lines)
+            {
+                float visibleHeight = line.IsBackground ? line.Height * line.Reveal : line.Height;
+                float top = line.Top - _scrollY;
+                if (visibleHeight <= 0.5f || point.Y < top || point.Y >= top + visibleHeight)
+                {
+                    continue;
+                }
+
+                foreach (WordVisual visual in line.Visuals)
+                {
+                    var bounds = new RectangleF(visual.X, top + visual.Y, visual.Width, line.LineHeight);
+                    if (bounds.Contains(point))
+                    {
+                        SeekRequested?.Invoke(visual.Word.StartTime);
+                        return;
+                    }
+                }
+            }
+        }
+
+        private void PrepareHitTestLayout()
+        {
+            if (_layoutDirty)
+            {
+                using (Graphics graphics = CreateGraphics())
+                {
+                    EnsureLayout(graphics);
+                }
+
+                _layoutDirty = false;
+                _snapScroll = true;
+            }
+
+            RecomputeTops();
+            if (_snapScroll)
+            {
+                _scrollY = ComputeScrollTarget();
+                _snapScroll = false;
+            }
         }
 
         public void SetAnimationEnabled(bool enabled)
