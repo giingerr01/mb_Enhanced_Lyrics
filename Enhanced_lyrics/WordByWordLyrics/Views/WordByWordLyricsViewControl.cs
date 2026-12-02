@@ -259,9 +259,9 @@ namespace MusicBeePlugin.Enhanced_lyrics
             Invalidate();
         }
 
-        // ------------------------------------------------------------------ colours
+        //          bruses for dimmingj
 
-        // Brush for a non-active line: the further from the active line, the closer to the background.
+        // Brush for a non-active line: the further from the active line (this idea is taken from stack overflow)the closer to the background.
         private Brush GetDimBrush(int distance)
         {
             int brushIndex = Math.Max(0, Math.Min(distance - 1, _dimBrushes.Length - 1));
@@ -288,7 +288,6 @@ namespace MusicBeePlugin.Enhanced_lyrics
             return Color.FromArgb(r, g, b);
         }
 
-        // ------------------------------------------------------------------ control plumbing
 
         protected override void OnResize(EventArgs e)
         {
@@ -299,6 +298,7 @@ namespace MusicBeePlugin.Enhanced_lyrics
         protected override void OnBackColorChanged(EventArgs e)
         {
             base.OnBackColorChanged(e);
+            //on background changne rebult the brushes
             RebuildDimBrushes();
             Invalidate();
         }
