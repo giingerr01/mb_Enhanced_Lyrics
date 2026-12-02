@@ -5,13 +5,18 @@ All notable changes to the MB Modern Lyrics plugin will be documented in this fi
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [2.5.0] - 2026-12-03
 
 ### Changed
+- Refined word-by-word sweep rendering, reveal behavior, and lyric line spacing.
+- Ensured lyric loading and position updates are marshalled to the UI thread.
 - Updated the project license to Apache License 2.0 and added copyright information.
 
 ### Removed
 - Removed the unused enhanced-lyrics preview GIF asset.
+
+### Fixed
+- Prevented concurrent lyric updates from modifying the word-line collection during painting.
 
 ## [2.1.5] - 2026-11-30
 
