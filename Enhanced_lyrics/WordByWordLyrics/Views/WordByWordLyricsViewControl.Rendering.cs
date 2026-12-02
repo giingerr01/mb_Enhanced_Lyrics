@@ -55,7 +55,7 @@ namespace MusicBeePlugin.Enhanced_lyrics
 
             foreach (LineModel line in _lines)
             {
-                float visibleHeight = line.IsBackground ? line.Height * line.Reveal : line.Height;
+                float visibleHeight = line.Collapsible ? line.Height * line.Reveal : line.Height;
                 if (visibleHeight <= 0.5f)
                 {
                     continue;
@@ -67,7 +67,11 @@ namespace MusicBeePlugin.Enhanced_lyrics
                     continue;
                 }
 
-                if (line.IsBackground)
+                if (line.IsInterlude)
+                {
+                    DrawInterlude(graphics, line, top);
+                }
+                else if (line.IsBackground)
                 {
                     DrawBackgroundLine(graphics, line, top);
                 }
