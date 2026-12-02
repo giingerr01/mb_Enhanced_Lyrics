@@ -271,6 +271,8 @@ namespace MusicBeePlugin
             _wordLyricsViewControl?.Dispose();
             _sweepLyricsViewControl = new SweepLyricsViewControl { Dock = DockStyle.Fill };
             _wordLyricsViewControl = new WordByWordLyricsViewControl { Dock = DockStyle.Fill };
+            _sweepLyricsViewControl.SeekRequested += SeekToLyricsPosition;
+            _wordLyricsViewControl.SeekRequested += SeekToLyricsPosition;
 
             //ge the skin color for the background panel
             Color bgColor = GetSkinPanelBackgroundColor();
@@ -477,6 +479,30 @@ namespace MusicBeePlugin
             {
                 _sweepLyricsViewControl?.UpdatePosition(position);
             }
+        }
+
+        private void SeekToLyricsPosition(TimeSpan position)
+        {
+            double positionMs = position.TotalMilliseconds;
+            if (positionMs < 0)
+            {
+                positionMs = 0;
+            }
+
+            if (positionMs > int.MaxValue)
+            {
+                Logger.Log("Lyrics seek position is outside MusicBee's supported range: " + position);
+                return;
+            }
+
+            int targetPositionMs = (int)positionMs;
+            if (!mbApiInterface.Player_SetPosition(targetPositionMs))
+            {
+                Logger.Log("MusicBee rejected lyrics seek to " + targetPositionMs + " ms.");
+                return;
+            }
+
+            SyncPosition();
         }
 
         private void PositionTimer_Elapsed(object sender, EventArgs e)
