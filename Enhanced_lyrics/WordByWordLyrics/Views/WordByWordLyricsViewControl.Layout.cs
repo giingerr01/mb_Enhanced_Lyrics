@@ -12,8 +12,6 @@ namespace MusicBeePlugin.Enhanced_lyrics
 {
     public partial class WordByWordLyricsViewControl
     {
-        // ------------------------------------------------------------------ layout
-
         // Measures and wraps every line. Only runs when the lyrics, size, font or alignment change;
         // line positions are re-stacked every frame by RecomputeTops.
         private void EnsureLayout(Graphics graphics)
@@ -37,8 +35,8 @@ namespace MusicBeePlugin.Enhanced_lyrics
 
                 while (i < line.EndWord)
                 {
-                    // Syllable chunks ("al" + "ways ") must stay together: gather chunks up to and
-                    // including the first one that ends with a space, and wrap that group as a unit.
+                    // Syllable chunks al + ways must stay together: gather chunks up to and
+                    // this style of rendeirn is also i am copying from mornye application it wont look exactly as their cuz fo lang diff
                     var chunks = new List<WordVisual>();
                     float chunkWidth = 0;
                     int j = i;
