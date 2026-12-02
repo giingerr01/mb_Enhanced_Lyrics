@@ -38,7 +38,7 @@ namespace MusicBeePlugin.Enhanced_lyrics
             float revealStep = 1f - (float)Math.Exp(-dt / RevealTauSeconds);
             foreach (LineModel line in _lines)
             {
-                if (!line.Collapsible)
+                if (!line.IsBackground)
                 {
                     continue;
                 }
@@ -82,7 +82,7 @@ namespace MusicBeePlugin.Enhanced_lyrics
             foreach (LineModel line in _lines)
             {
                 line.Top = y;
-                y += line.Collapsible
+                y += line.IsBackground
                     ? (line.Height + LineGap) * line.Reveal
                     : line.Height + LineGap;
             }
@@ -99,50 +99,6 @@ namespace MusicBeePlugin.Enhanced_lyrics
 
             LineModel line = _lines[_focusLine];
             return Math.Max(0f, line.Top + line.Height / 2f - ClientSize.Height / 2f);
-        }
-
-        private void DrawInterlude(Graphics graphics, LineModel line, float top)
-        {
-            float reveal = line.Reveal;
-            Color restColor = BlendColors(_inactiveColor, BackColor, BackgroundInactiveVisibility * reveal);
-            Color litColor = BlendColors(_activeColor, BackColor, reveal);
-
-            double fillSpanMs = (line.End - line.Start).TotalMilliseconds - InterludeLeadOutMs;
-            double progress = fillSpanMs <= 0
-                ? 1.0
-                : (_currentPosition - line.Start).TotalMilliseconds / fillSpanMs;
-            progress = Math.Max(0.0, Math.Min(1.0, progress));
-
-            float breath = 1f + 0.10f * (float)Math.Sin(_pulseClock.Elapsed.TotalSeconds * 2.0 * Math.PI / 2.4);
-            float diameter = line.LineHeight * 0.4f;
-            float dotGap = diameter * 0.75f;
-            float rowWidth = diameter * 3f + dotGap * 2f;
-            float availableWidth = Math.Max(1, ClientSize.Width - HorizontalPadding * 2);
-            float left = _alignment == StringAlignment.Center
-                ? HorizontalPadding + (availableWidth - rowWidth) / 2f
-                : _alignment == StringAlignment.Far
-                    ? HorizontalPadding + availableWidth - rowWidth
-                    : HorizontalPadding;
-            float centerY = top + line.Height / 2f;
-
-            GraphicsState state = graphics.Save();
-            graphics.SmoothingMode = SmoothingMode.AntiAlias;
-            graphics.SetClip(
-                new RectangleF(0, top, ClientSize.Width, line.Height * reveal),
-                CombineMode.Intersect);
-
-            for (int i = 0; i < 3; i++)
-            {
-                float fill = (float)Math.Max(0.0, Math.Min(1.0, progress * 3.0 - i));
-                float radius = diameter / 2f * (0.75f + 0.25f * fill) * breath;
-                float centerX = left + diameter / 2f + i * (diameter + dotGap);
-                using (var brush = new SolidBrush(BlendColors(litColor, restColor, fill)))
-                {
-                    graphics.FillEllipse(brush, centerX - radius, centerY - radius, radius * 2f, radius * 2f);
-                }
-            }
-
-            graphics.Restore(state);
         }
 
         private float ClampScroll(float value)
