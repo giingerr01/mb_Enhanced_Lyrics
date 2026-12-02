@@ -60,6 +60,8 @@ namespace MusicBeePlugin.Enhanced_lyrics
             BackColor = Color.FromArgb(30, 30, 30);
         }
 
+        public event Action<TimeSpan> SeekRequested;
+
         public void SetActiveColor(Color color)
         {
             _activeColor = color;
@@ -184,6 +186,44 @@ namespace MusicBeePlugin.Enhanced_lyrics
             float nextScroll = _scrollY - e.Delta / 120f * WheelStep;
             _scrollY = _layoutDirty ? Math.Max(0, nextScroll) : ClampScroll(nextScroll);
             Invalidate();
+        }
+
+        protected override void OnMouseClick(MouseEventArgs e)
+        {
+            base.OnMouseClick(e);
+            if (e.Button != MouseButtons.Left || !_lyrics.IsSynchronized || _lyrics.Lines.Count == 0)
+            {
+                return;
+            }
+
+            if (_layoutDirty)
+            {
+                using (Graphics graphics = CreateGraphics())
+                {
+                    EnsureLayout(graphics);
+                }
+
+                _layoutDirty = false;
+            }
+
+            int width = Math.Max(1, ClientSize.Width - HorizontalPadding * 2);
+            PointF point = new PointF(e.X, e.Y);
+            for (int i = 0; i < _lyrics.Lines.Count; i++)
+            {
+                string text = _lyrics.Lines[i].Text;
+                if (string.IsNullOrEmpty(text))
+                {
+                    continue;
+                }
+
+                float y = _tops[i] - _scrollY;
+                var rect = new RectangleF(HorizontalPadding, y, width, _heights[i] + LineGap);
+                if (rect.Contains(point))
+                {
+                    SeekRequested?.Invoke(_lyrics.Lines[i].StartTime);
+                    return;
+                }
+            }
         }
 
         //a simple binary search taken example from internet
