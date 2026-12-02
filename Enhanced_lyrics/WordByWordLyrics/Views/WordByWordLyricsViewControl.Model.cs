@@ -27,7 +27,6 @@ namespace MusicBeePlugin.Enhanced_lyrics
             int i = 0;
             int mainOrdinal = -1;
             LineModel lastMain = null;
-            TimeSpan sungUntil = TimeSpan.Zero;
 
             while (i < words.Count)
             {
@@ -65,20 +64,6 @@ namespace MusicBeePlugin.Enhanced_lyrics
                 line.Start = start;
                 line.End = stop;
 
-                if (!line.IsBackground &&
-                    (line.Start - sungUntil).TotalSeconds >= InterludeMinGapSeconds)
-                {
-                    _lines.Add(new LineModel
-                    {
-                        IsInterlude = true,
-                        Start = sungUntil,
-                        End = line.Start,
-                        Ordinal = mainOrdinal,
-                        Reveal = 0f,
-                        RevealTarget = 0f
-                    });
-                }
-
                 if (line.IsBackground)
                 {
                     line.Ordinal = lastMain.Ordinal;
@@ -92,11 +77,6 @@ namespace MusicBeePlugin.Enhanced_lyrics
                 }
 
                 _lines.Add(line);
-                if (line.End > sungUntil)
-                {
-                    sungUntil = line.End;
-                }
-
                 i = end;
             }
         }
@@ -111,30 +91,10 @@ namespace MusicBeePlugin.Enhanced_lyrics
             int sticky = -1;
             TimeSpan stickyStart = TimeSpan.MinValue;
             int focus = -1;
-            int interlude = -1;
 
             for (int i = 0; i < _lines.Count; i++)
             {
                 LineModel line = _lines[i];
-
-                if (line.IsInterlude)
-                {
-                    bool inside = position >= line.Start && position < line.End;
-                    bool show = inside &&
-                        position < line.End - TimeSpan.FromMilliseconds(InterludeLeadOutMs);
-                    line.RevealTarget = show ? 1f : 0f;
-                    if (!_animationEnabled)
-                    {
-                        line.Reveal = line.RevealTarget;
-                    }
-
-                    if (inside)
-                    {
-                        interlude = i;
-                    }
-
-                    continue;
-                }
 
                 if (line.IsBackground)
                 {
@@ -162,17 +122,10 @@ namespace MusicBeePlugin.Enhanced_lyrics
                 }
             }
 
-            if (focus < 0)
+            if (focus < 0 && sticky >= 0)
             {
-                if (interlude >= 0)
-                {
-                    focus = interlude;
-                }
-                else if (sticky >= 0)
-                {
-                    _lines[sticky].IsActive = true;
-                    focus = sticky;
-                }
+                _lines[sticky].IsActive = true;
+                focus = sticky;
             }
 
             _focusLine = focus;
