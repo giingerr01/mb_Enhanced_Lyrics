@@ -24,13 +24,6 @@ namespace MusicBeePlugin.Enhanced_lyrics
 
             foreach (LineModel line in _lines)
             {
-                if (line.IsInterlude)
-                {
-                    line.LineHeight = mainLineHeight;
-                    line.Height = mainLineHeight;
-                    continue;
-                }
-
                 Font font = line.IsBackground ? _backgroundFont : _lyricsFont;
                 float lineHeight = line.IsBackground ? backgroundLineHeight : mainLineHeight;
 
