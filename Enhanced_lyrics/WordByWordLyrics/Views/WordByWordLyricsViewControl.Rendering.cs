@@ -200,10 +200,9 @@ namespace MusicBeePlugin.Enhanced_lyrics
                 return;
             }
 
-            // The edge travels `feather` px further than the letters so it starts fully hidden
-            // at progress 0 and has fully cleared the word at progress 1.
+            // Start the reveal at the first letter; the feather trails the edge.
             float feather = Math.Max(MinFeather, Math.Min(MaxFeather, visibleWidth * FeatherWidthRatio));
-            float edge = progress * (visibleWidth + feather);
+            float edge = feather + progress * visibleWidth;
 
             using (LinearGradientBrush sweepBrush = CreateSweepBrush(
                 bounds,
