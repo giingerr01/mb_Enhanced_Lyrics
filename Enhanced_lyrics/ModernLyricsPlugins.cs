@@ -78,8 +78,8 @@ namespace MusicBeePlugin
             about.TargetApplication = "ELRC Lyrics";
             about.Type = PluginType.PanelView;
             about.VersionMajor = 2;
-            about.VersionMinor = 1;
-            about.Revision = 5;
+            about.VersionMinor = 5;
+            about.Revision = 0;
             about.MinInterfaceVersion = MinInterfaceVersion;
             about.MinApiRevision = MinApiRevision;
             about.ReceiveNotifications = (ReceiveNotificationFlags.PlayerEvents | ReceiveNotificationFlags.TagEvents);
