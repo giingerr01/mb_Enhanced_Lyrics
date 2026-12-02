@@ -11,7 +11,7 @@ namespace MusicBeePlugin.Enhanced_lyrics
     public class SweepLyricsViewControl : UserControl
     {
         private const int HorizontalPadding = 24;
-        private const int LineGap = 1;
+        private const int LineGap = 2;
         private const float WheelStep = 30f;
 
         private ParsedLyrics _lyrics = new ParsedLyrics();
