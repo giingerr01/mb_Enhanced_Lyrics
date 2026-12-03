@@ -66,6 +66,7 @@ namespace MusicBeePlugin
             string[] lines = lrcContent.Split(new[] { "\r\n", "\r", "\n" }, StringSplitOptions.None);
             int lineIndex = 0;
             bool hasWordTimestamps = false;
+            var blankStamps = new List<TimeSpan>();
 
             // Background lines belong to the main line that precedes them in the file.
             int lastMainLineIndex = -1;
@@ -118,6 +119,24 @@ namespace MusicBeePlugin
                     body = LineTimeStampsRegex.Replace(line, string.Empty).Trim();
                     isBackground = false;
                     voice = null;
+
+                    if (body.Length == 0)
+                    {
+                        foreach (Match match in LineTimeStampsRegex.Matches(line))
+                        {
+                            if (TryParseTimestamp(
+                                match.Groups["min"].Value,
+                                match.Groups["sec"].Value,
+                                match.Groups["ms"].Value,
+                                out TimeSpan timestamp))
+                            {
+                                blankStamps.Add(timestamp);
+                            }
+                        }
+
+                        lineIndex++;
+                        continue;
+                    }
                 }
 
                 // Pull off the voice tag so it never ends up inside the first word.
@@ -156,6 +175,12 @@ namespace MusicBeePlugin
                 lineIndex++;
             }
 
+            foreach (TimeSpan timestamp in blankStamps)
+            {
+                result.BlankStamps.Add(ClampToZero(timestamp - result.Offset));
+            }
+
+            result.BlankStamps.Sort();
             result.IsSynchronized = hasWordTimestamps;
             return result;
         }
