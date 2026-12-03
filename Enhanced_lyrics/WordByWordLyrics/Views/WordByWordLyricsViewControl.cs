@@ -293,7 +293,7 @@ namespace MusicBeePlugin.Enhanced_lyrics
             {
                 if (!_layoutDirty)
                 {
-                    // Seeking far away: jump instead of gliding through the whole song.
+                    // Seeking far away to reduce animation for perfromance jump instead of gliding through the whole song.
                     RecomputeTops();
                     float target = ComputeScrollTarget();
                     if (Math.Abs(target - _scrollY) > ClientSize.Height * 2f)
