@@ -36,6 +36,7 @@ namespace MusicBeePlugin
         private JObject Settings { get; set; } = new JObject();
         private ParsedLyrics _currentLyrics = new ParsedLyrics();
         private WordByWordParsedLyrics _currentWordLyrics = new WordByWordParsedLyrics();
+        private string _currentRawLyrics = string.Empty;
         private StringAlignment _lyricsAlignment = StringAlignment.Center;
 
         public PluginInfo Initialise(IntPtr apiInterfacePtr)
@@ -360,6 +361,10 @@ namespace MusicBeePlugin
             }
 
             string rawLyrics = mbApiInterface.NowPlaying_GetLyrics();
+
+            // give the coppy function the current track lyrics so the user can copypy the the lyrics
+            // Copy(rawLyrics);
+
             if (string.IsNullOrWhiteSpace(rawLyrics))
             {
                 try
@@ -383,6 +388,8 @@ namespace MusicBeePlugin
                 }
             }
 
+            _currentRawLyrics = rawLyrics ?? string.Empty;
+
             if (WordLrcParser.ContainsWordTimestamps(rawLyrics))
             {
                 _currentWordLyrics = WordLrcParser.Parse(rawLyrics);
@@ -399,6 +406,16 @@ namespace MusicBeePlugin
             _wordLyricsViewControl?.SetLyrics(_currentWordLyrics);
             UpdateLyricsViewVisibility();
             SyncPosition();
+        }
+
+        // public static void Copy(string text)
+        // {
+        //     System.Windows.Forms.Clipboard.SetText(text);
+        // }
+
+        public static void Copy(string text)
+        {
+            System.Windows.Forms.Clipboard.SetText(text);
         }
 
         private bool HasCurrentLyrics()
@@ -574,7 +591,14 @@ namespace MusicBeePlugin
             list.Add(new ToolStripMenuItem("Reload Lyrics", null, (s, e) => LoadCurrentTrackLyrics()));
             list.Add(new ToolStripSeparator());
             list.Add(new ToolStripMenuItem("Refresh panel", null, (s, e) => RefreshLyricsPanel()));
-
+            list.Add(new ToolStripSeparator());
+            list.Add(new ToolStripMenuItem("Copy Lyrics", null, (s, e) =>
+            {
+                if (!string.IsNullOrWhiteSpace(_currentRawLyrics))
+                {
+                    Copy(_currentRawLyrics);
+                }
+            }));
             return list;
         }
         public void Uninstall()
