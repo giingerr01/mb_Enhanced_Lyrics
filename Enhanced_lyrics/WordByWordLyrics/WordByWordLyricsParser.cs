@@ -9,7 +9,7 @@ namespace MusicBeePlugin
 {
     // Members this parser expects on your model classes:
     //   LyricWord:               TimeSpan StartTime, TimeSpan? EndTime, string Text, int LineIndex,
-    //                            string Voice, bool IsBackground
+    //                            string Voice, bool IsBackground, bool HasExplicitEnd
     //   WordByWordParsedLyrics:  bool IsSynchronized, TimeSpan Offset,
     //                            Dictionary<string,string> Metadata, List<LyricWord> Words
     public static class WordLrcParser
@@ -203,6 +203,7 @@ namespace MusicBeePlugin
                         if (!previous.EndTime.HasValue && timestamp >= previous.StartTime)
                         {
                             previous.EndTime = timestamp;
+                            previous.HasExplicitEnd = true;
                         }
                     }
 
@@ -263,6 +264,8 @@ namespace MusicBeePlugin
                 {
                     continue;
                 }
+
+                word.HasExplicitEnd = false;
 
                 if (i + 1 < words.Count && words[i + 1].StartTime > word.StartTime)
                 {
