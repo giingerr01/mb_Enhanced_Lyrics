@@ -39,6 +39,9 @@ namespace MusicBeePlugin.Enhanced_lyrics
         //this line below uses up to 6 line index for diming it is set to 3 for now it looks good in the 3 index mode btw!
         // private static readonly float[] DimAmounts = { 0.90f, 0.75f, 0.60f, 0.45f, 0.30f, 0.15f, 0.10f };
 
+
+        // TODO: the sweep animation still calls 7 brushers that need to fixed to 3 or 4 brushers to reduce cpu cycles  
+
         //brushes tot reduce cpu cyles for painting
         private static readonly float[] DimAmounts = { 0.50f, 0.25f, 0.15f };
         private readonly SolidBrush[] _dimBrushes = new SolidBrush[DimAmounts.Length];

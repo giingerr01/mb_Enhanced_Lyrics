@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright (C) 2026 Aditya Sharma (giingerr01)
-﻿namespace MusicBeePlugin.Enhanced_lyrics
+namespace MusicBeePlugin.Enhanced_lyrics
 {
     partial class LRCSettings
     {
@@ -103,7 +103,7 @@
             this.CheckAnimBox.Name = "CheckAnimBox";
             this.CheckAnimBox.Size = new System.Drawing.Size(152, 20);
             this.CheckAnimBox.TabIndex = 5;
-            this.CheckAnimBox.Text = "Enable sweep animation";
+            this.CheckAnimBox.Text = "Enable line-by-line animation";
             this.CheckAnimBox.UseVisualStyleBackColor = true;
             this.CheckAnimBox.CheckedChanged += new System.EventHandler(this.CheckAnimBox_CheckedChanged);
             // 
