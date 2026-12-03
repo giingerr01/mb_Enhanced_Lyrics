@@ -54,6 +54,7 @@ namespace MusicBeePlugin.Enhanced_lyrics
             public int Ordinal;               // index among MAIN lines (background lines share their parent's)
             public TimeSpan Start;
             public TimeSpan End;
+            public TimeSpan? ExplicitEnd;
             public bool IsActive;             // main lines: lit and sweeping
             public float Reveal = 1f;         // background lines: 0 folded .. 1 fully shown
             public float RevealTarget = 1f;

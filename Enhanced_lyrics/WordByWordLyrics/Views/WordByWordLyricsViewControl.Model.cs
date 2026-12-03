@@ -62,6 +62,12 @@ namespace MusicBeePlugin.Enhanced_lyrics
 
                 line.Start = start;
                 line.End = stop;
+                LyricWord lastWord = words[end - 1];
+                line.ExplicitEnd = lastWord.HasExplicitEnd &&
+                    lastWord.EndTime.HasValue &&
+                    lastWord.EndTime.Value >= lastWord.StartTime
+                        ? lastWord.EndTime
+                        : null;
 
                 if (line.IsBackground)
                 {

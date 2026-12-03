@@ -21,19 +21,32 @@ namespace MusicBeePlugin.Enhanced_lyrics
         private void InsertGaps()
         {
             var result = new List<LineModel>(_lines.Count + 4);
+            TimeSpan? gapStart = null;
             TimeSpan latestEnd = TimeSpan.Zero;
             int previousOrdinal = 0;
+            TimeSpan lastStart = TimeSpan.Zero;
 
             foreach (LineModel line in _lines)
             {
                 if (!line.IsBackground)
                 {
-                    if (line.Start - latestEnd >= MinimumGap)
+                    TimeSpan? start = result.Count == 0 ? TimeSpan.Zero : gapStart;
+                    if (!start.HasValue && result.Count > 0)
+                    {
+                        start = FirstBlankBetween(lastStart, line.Start);
+                    }
+
+                    if (start.HasValue && start.Value < latestEnd)
+                    {
+                        start = latestEnd;
+                    }
+
+                    if (start.HasValue && line.Start - start.Value >= MinimumGap)
                     {
                         result.Add(new LineModel
                         {
                             IsGap = true,
-                            Start = latestEnd,
+                            Start = start.Value,
                             End = line.Start,
                             Ordinal = previousOrdinal,
                             Reveal = 0f,
@@ -45,14 +58,30 @@ namespace MusicBeePlugin.Enhanced_lyrics
                 }
 
                 result.Add(line);
-                if (line.End > latestEnd)
+                gapStart = line.ExplicitEnd;
+                if (line.ExplicitEnd.HasValue && line.ExplicitEnd.Value > latestEnd)
                 {
-                    latestEnd = line.End;
+                    latestEnd = line.ExplicitEnd.Value;
                 }
+
+                lastStart = line.Start;
             }
 
             _lines.Clear();
             _lines.AddRange(result);
+        }
+
+        private TimeSpan? FirstBlankBetween(TimeSpan after, TimeSpan before)
+        {
+            foreach (TimeSpan timestamp in _lyrics.BlankStamps)
+            {
+                if (timestamp > after && timestamp < before)
+                {
+                    return timestamp;
+                }
+            }
+
+            return null;
         }
 
         private void DrawGapLine(Graphics graphics, LineModel line, float top)
@@ -79,9 +108,10 @@ namespace MusicBeePlugin.Enhanced_lyrics
 
             float totalWidth = GapDotSize * 3 + GapDotSpacing * 2;
             float available = ClientSize.Width - HorizontalPadding * 2;
-            float x = _alignment == StringAlignment.Center
+            StringAlignment alignment = GetRowAlignment(line);
+            float x = alignment == StringAlignment.Center
                 ? HorizontalPadding + (available - totalWidth) / 2f
-                : _alignment == StringAlignment.Far
+                : alignment == StringAlignment.Far
                     ? HorizontalPadding + available - totalWidth
                     : HorizontalPadding;
             float centerY = top + line.Height / 2f;
