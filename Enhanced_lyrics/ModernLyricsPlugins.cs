@@ -585,7 +585,7 @@ namespace MusicBeePlugin
         public static void PasteLyrcis(string text)
         {
             System.Windows.Forms.Clipboard.GetData(text);
-            System.Windows.Forms.Clipboard.GetText(_pastedLyrics);
+            // System.Windows.Forms.Clipboard.GetText(_pastedLyrics);
         }
         public List<ToolStripItem> GetMenuItems()
         {
@@ -600,13 +600,13 @@ namespace MusicBeePlugin
                     CopyLyrics(_currentRawLyrics);
                 }
             }));
-            list.Add(new ToolStripMenuItem("Paste Lyrics", null, (s, e) =>
-            {
-                if (!string.IsNullOrWhiteSpace(_pastedLyrics))
-                {
-                    PasteLyrcis(_pastedLyrics);
-                }
-            }));
+            // list.Add(new ToolStripMenuItem("Paste Lyrics", null, (s, e) =>
+            // {
+            //     if (!string.IsNullOrWhiteSpace(_pastedLyrics))
+            //     {
+            //         PasteLyrcis(_pastedLyrics);
+            //     }
+            // }));
 
             return list;
         }
