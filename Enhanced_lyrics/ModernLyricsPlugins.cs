@@ -7,10 +7,8 @@ using System.Drawing;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using System.IO;
-using System.Globalization;
 using System.Windows.Forms;
 using MusicBeePlugin.Enhanced_lyrics;
-using System.Linq.Expressions;
 
 namespace MusicBeePlugin
 {
@@ -87,6 +85,7 @@ namespace MusicBeePlugin
             about.ConfigurationPanelHeight = 120;
             return about;
         }
+
 
         public void SaveSettings()
         {
@@ -312,18 +311,42 @@ namespace MusicBeePlugin
         //get skin fore  color for the texts 
         private Color GetSkinPanelBackgroundColor()
         {
-            return Color.FromArgb(mbApiInterface.Setting_GetSkinElementColour(
-                SkinElement.SkinSubPanel,
-                ElementState.ElementStateDefault,
-                ElementComponent.ComponentBackground));
+            try
+            {
+                return Color.FromArgb(mbApiInterface.Setting_GetSkinElementColour(
+                    SkinElement.SkinSubPanel,
+                    ElementState.ElementStateDefault,
+                    ElementComponent.ComponentBackground));
+            }
+            catch (Exception ex)
+            {
+                Logger.Log("Error Getting Skin Background Color: " + ex.Message);
+                return Color.White;
+            }
         }
         private Color GetSkinForeColor()
         {
-            return Color.FromArgb(mbApiInterface.Setting_GetSkinElementColour(
-                SkinElement.SkinSubPanel,
-                ElementState.ElementStateDefault,
-                ElementComponent.ComponentForeground
-            ));
+            try
+            {
+                return Color.FromArgb(mbApiInterface.Setting_GetSkinElementColour(
+                    SkinElement.SkinSubPanel,
+                    ElementState.ElementStateDefault,
+                    ElementComponent.ComponentForeground
+                ));
+            }
+            catch (Exception ex)
+            {
+                Logger.Log("Error Getting Skin Foreground Color: " + ex.Message);
+                return Color.Black;
+            }
+        }
+
+        public Font GetDefaultFont(Font font)
+        {
+            try
+            {
+                return font.mbApiInterface.Setting_GetDefaultFont();
+            }
         }
 
         public void ReceiveNotification(string sourceFileUrl, NotificationType type)
