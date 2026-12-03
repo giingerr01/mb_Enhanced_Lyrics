@@ -1,0 +1,119 @@
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Drawing;
+using System.Drawing.Drawing2D;
+
+namespace MusicBeePlugin.Enhanced_lyrics
+{
+    public partial class WordByWordLyricsViewControl
+    {
+        private static readonly TimeSpan MinimumGap = TimeSpan.FromSeconds(3);
+        private const float GapDotSize = 10f;
+        private const float GapDotSpacing = 8f;
+        private const double GapPulseMs = 3600;
+        private const double GapLeadInMs = 200;
+
+        private readonly Stopwatch _pulseClock = Stopwatch.StartNew();
+
+        // Inserts a countdown row before any lead line that starts 3s+ after
+        // everything before it has ended (also covers a long intro).
+        private void InsertGaps()
+        {
+            var result = new List<LineModel>(_lines.Count + 4);
+            TimeSpan latestEnd = TimeSpan.Zero;
+            int previousOrdinal = 0;
+
+            foreach (LineModel line in _lines)
+            {
+                if (!line.IsBackground)
+                {
+                    if (line.Start - latestEnd >= MinimumGap)
+                    {
+                        result.Add(new LineModel
+                        {
+                            IsGap = true,
+                            Start = latestEnd,
+                            End = line.Start,
+                            Ordinal = previousOrdinal,
+                            Reveal = 0f,
+                            RevealTarget = 0f
+                        });
+                    }
+
+                    previousOrdinal = line.Ordinal;
+                }
+
+                result.Add(line);
+                if (line.End > latestEnd)
+                {
+                    latestEnd = line.End;
+                }
+            }
+
+            _lines.Clear();
+            _lines.AddRange(result);
+        }
+
+        private void DrawGapLine(Graphics graphics, LineModel line, float top)
+        {
+            float reveal = line.Reveal;
+
+            double totalMs = (line.End - line.Start).TotalMilliseconds;
+            double elapsedMs = (_currentPosition - line.Start).TotalMilliseconds;
+            float progress = totalMs <= 0
+                ? 0f
+                : (float)Math.Max(0, Math.Min(1, elapsedMs / totalMs));
+
+            bool playing = line.IsActive &&
+                _currentPosition >= line.Start &&
+                _currentPosition < line.End;
+
+            float scale = 1f;
+            if (playing && _animationEnabled)
+            {
+                double phase = (_pulseClock.Elapsed.TotalMilliseconds % GapPulseMs) / GapPulseMs;
+                double breath = Math.Sin(Math.PI * phase);
+                scale = 1f + 0.24f * (float)(breath * breath);
+            }
+
+            float totalWidth = GapDotSize * 3 + GapDotSpacing * 2;
+            float available = ClientSize.Width - HorizontalPadding * 2;
+            float x = _alignment == StringAlignment.Center
+                ? HorizontalPadding + (available - totalWidth) / 2f
+                : _alignment == StringAlignment.Far
+                    ? HorizontalPadding + available - totalWidth
+                    : HorizontalPadding;
+            float centerY = top + line.Height / 2f;
+
+            GraphicsState state = graphics.Save();
+            graphics.SmoothingMode = SmoothingMode.AntiAlias;
+            graphics.SetClip(
+                new RectangleF(0, top, ClientSize.Width, line.Height * reveal),
+                CombineMode.Intersect);
+
+            using (var brush = new SolidBrush(_inactiveColor))
+            {
+                for (int i = 0; i < 3; i++)
+                {
+                    if (playing)
+                    {
+                        float fill = Math.Max(0f, Math.Min(1f, progress * 3f - i));
+                        float visibility = 0.25f + 0.75f * fill;
+                        brush.Color = BlendColors(_activeColor, BackColor, visibility * reveal);
+                    }
+                    else
+                    {
+                        brush.Color = BlendColors(_inactiveColor, BackColor, 0.3f * reveal);
+                    }
+
+                    float size = GapDotSize * scale;
+                    float centerX = x + i * (GapDotSize + GapDotSpacing) + GapDotSize / 2f;
+                    graphics.FillEllipse(brush, centerX - size / 2f, centerY - size / 2f, size, size);
+                }
+            }
+
+            graphics.Restore(state);
+        }
+    }
+}

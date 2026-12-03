@@ -38,7 +38,7 @@ namespace MusicBeePlugin.Enhanced_lyrics
             float revealStep = 1f - (float)Math.Exp(-dt / RevealTauSeconds);
             foreach (LineModel line in _lines)
             {
-                if (!line.IsBackground)
+                if (!line.Folds)
                 {
                     continue;
                 }
@@ -68,6 +68,15 @@ namespace MusicBeePlugin.Enhanced_lyrics
                 busy = true;
             }
 
+            if (_animationEnabled && _focusLine >= 0 && _focusLine < _lines.Count)
+            {
+                LineModel focus = _lines[_focusLine];
+                if (focus.IsGap && focus.IsActive && _currentPosition < focus.End)
+                {
+                    busy = true;
+                }
+            }
+
             Invalidate();
             if (!busy)
             {
@@ -83,7 +92,7 @@ namespace MusicBeePlugin.Enhanced_lyrics
             foreach (LineModel line in _lines)
             {
                 line.Top = y;
-                y += line.IsBackground
+                y += line.Folds
                     ? (line.Height + LineGap) * line.Reveal
                     : line.Height + LineGap;
             }
