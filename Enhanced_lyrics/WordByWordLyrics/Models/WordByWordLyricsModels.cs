@@ -22,6 +22,7 @@ namespace MusicBeePlugin
         public Dictionary<string, string> Metadata { get; set; } = new
         Dictionary<string, string>();
         public List<LyricWord> Words { get; set; } = new List<LyricWord>();
+        public List<TimeSpan> BlankStamps { get; set; } = new List<TimeSpan>();
         public TimeSpan Offset { get; set; } = TimeSpan.Zero;
         public bool IsSynchronized { get; set; } = true;
     }
