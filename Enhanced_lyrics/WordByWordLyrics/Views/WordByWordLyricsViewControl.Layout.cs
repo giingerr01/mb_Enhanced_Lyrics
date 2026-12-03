@@ -35,7 +35,7 @@ namespace MusicBeePlugin.Enhanced_lyrics
 
                 while (i < line.EndWord)
                 {
-                    // Syllable chunks al + ways must stay together: gather chunks up to and
+                    // Syllable chunks al + ways must stay togetherd gather chunks up to and
                     // this style of rendeirn is also i am copying from mornye application it wont look exactly as their cuz fo lang diff
                     var chunks = new List<WordVisual>();
                     float chunkWidth = 0;

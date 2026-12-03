@@ -12,7 +12,6 @@ namespace MusicBeePlugin.Enhanced_lyrics
 {
     public partial class WordByWordLyricsViewControl
     {
-        // ------------------------------------------------------------------ model
 
         // Groups the flat word list into lines. No measuring here, so it works before the first paint.
         private void BuildLines()
