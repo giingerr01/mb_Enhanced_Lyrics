@@ -341,13 +341,6 @@ namespace MusicBeePlugin
             }
         }
 
-        public Font GetDefaultFont(Font font)
-        {
-            try
-            {
-                return font.mbApiInterface.Setting_GetDefaultFont();
-            }
-        }
 
         public void ReceiveNotification(string sourceFileUrl, NotificationType type)
         {
