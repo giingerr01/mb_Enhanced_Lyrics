@@ -16,6 +16,7 @@ namespace MusicBeePlugin.Enhanced_lyrics
         private const int LineGap = 5;
 
         // Sweep: soft edge width is 30% of the chunk's width, kept between 4 and 16 px
+
         private const float FeatherWidthRatio = 0.2f;
         private const float MinFeather = 4f;
         private const float MaxFeather = 16f;
@@ -47,6 +48,8 @@ namespace MusicBeePlugin.Enhanced_lyrics
             public int FirstWord;
             public int EndWord;
             public bool IsBackground;
+            public bool IsGap;                // synthetic instrumental countdown row
+            public bool Folds { get { return IsBackground || IsGap; } }
             public string Voice;
             public int Ordinal;               // index among MAIN lines (background lines share their parent's)
             public TimeSpan Start;
@@ -140,7 +143,7 @@ namespace MusicBeePlugin.Enhanced_lyrics
             PointF point = new PointF(e.X, e.Y);
             foreach (LineModel line in _lines)
             {
-                float visibleHeight = line.IsBackground ? line.Height * line.Reveal : line.Height;
+                float visibleHeight = line.Folds ? line.Height * line.Reveal : line.Height;
                 float top = line.Top - _scrollY;
                 if (visibleHeight <= 0.5f || point.Y < top || point.Y >= top + visibleHeight)
                 {
@@ -282,7 +285,7 @@ namespace MusicBeePlugin.Enhanced_lyrics
             bool animating = false;
             foreach (LineModel line in _lines)
             {
-                if (line.IsBackground && Math.Abs(line.Reveal - line.RevealTarget) > 0.005f)
+                if (line.Folds && Math.Abs(line.Reveal - line.RevealTarget) > 0.005f)
                 {
                     animating = true;
                     break;
