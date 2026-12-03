@@ -313,14 +313,14 @@ namespace MusicBeePlugin
         private Color GetSkinPanelBackgroundColor()
         {
             return Color.FromArgb(mbApiInterface.Setting_GetSkinElementColour(
-                SkinElement.SkinInputPanel,
+                SkinElement.SkinSubPanel,
                 ElementState.ElementStateDefault,
                 ElementComponent.ComponentBackground));
         }
         private Color GetSkinForeColor()
         {
             return Color.FromArgb(mbApiInterface.Setting_GetSkinElementColour(
-                SkinElement.SkinElementPanel,
+                SkinElement.SkinSubPanel,
                 ElementState.ElementStateDefault,
                 ElementComponent.ComponentForeground
             ));
