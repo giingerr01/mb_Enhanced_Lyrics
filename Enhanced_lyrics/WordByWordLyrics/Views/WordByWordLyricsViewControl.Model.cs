@@ -78,6 +78,8 @@ namespace MusicBeePlugin.Enhanced_lyrics
                 _lines.Add(line);
                 i = end;
             }
+
+            InsertGaps();
         }
 
         // Decides which main lines are lit and which background lines should be showing.
@@ -94,6 +96,25 @@ namespace MusicBeePlugin.Enhanced_lyrics
             for (int i = 0; i < _lines.Count; i++)
             {
                 LineModel line = _lines[i];
+
+                if (line.IsGap)
+                {
+                    bool show = position >= line.Start - TimeSpan.FromMilliseconds(GapLeadInMs) &&
+                        position < line.End;
+                    line.RevealTarget = show ? 1f : 0f;
+                    if (!_animationEnabled)
+                    {
+                        line.Reveal = line.RevealTarget;
+                    }
+
+                    line.IsActive = position >= line.Start && position < line.End;
+                    if (line.IsActive && focus < 0)
+                    {
+                        focus = i;
+                    }
+
+                    continue;
+                }
 
                 if (line.IsBackground)
                 {
