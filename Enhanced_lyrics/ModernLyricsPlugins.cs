@@ -408,15 +408,7 @@ namespace MusicBeePlugin
             SyncPosition();
         }
 
-        // public static void Copy(string text)
-        // {
-        //     System.Windows.Forms.Clipboard.SetText(text);
-        // }
 
-        public static void Copy(string text)
-        {
-            System.Windows.Forms.Clipboard.SetText(text);
-        }
 
         private bool HasCurrentLyrics()
         {
@@ -585,20 +577,37 @@ namespace MusicBeePlugin
         //or maybe i have downloded an old api boilder plate, do a qick search for this in future!!🙄
         //                            |
         //                           ^
+
+        public static void CopyLyrics(string text)
+        {
+            System.Windows.Forms.Clipboard.SetText(text);
+        }
+        public static void PasteLyrcis(string text)
+        {
+            System.Windows.Forms.Clipboard.GetData(text);
+            System.Windows.Forms.Clipboard.GetText(_pastedLyrics);
+        }
         public List<ToolStripItem> GetMenuItems()
         {
             List<ToolStripItem> list = new List<ToolStripItem>();
             list.Add(new ToolStripMenuItem("Reload Lyrics", null, (s, e) => LoadCurrentTrackLyrics()));
-            list.Add(new ToolStripSeparator());
             list.Add(new ToolStripMenuItem("Refresh panel", null, (s, e) => RefreshLyricsPanel()));
             list.Add(new ToolStripSeparator());
             list.Add(new ToolStripMenuItem("Copy Lyrics", null, (s, e) =>
             {
                 if (!string.IsNullOrWhiteSpace(_currentRawLyrics))
                 {
-                    Copy(_currentRawLyrics);
+                    CopyLyrics(_currentRawLyrics);
                 }
             }));
+            list.Add(new ToolStripMenuItem("Paste Lyrics", null, (s, e) =>
+            {
+                if (!string.IsNullOrWhiteSpace(_pastedLyrics))
+                {
+                    PasteLyrcis(_pastedLyrics);
+                }
+            }));
+
             return list;
         }
         public void Uninstall()
