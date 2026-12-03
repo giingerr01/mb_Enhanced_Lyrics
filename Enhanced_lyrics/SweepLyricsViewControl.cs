@@ -43,7 +43,7 @@ namespace MusicBeePlugin.Enhanced_lyrics
         // TODO: the sweep animation still calls 7 brushers that need to fixed to 3 or 4 brushers to reduce cpu cycles  
 
         //brushes tot reduce cpu cyles for painting
-        private static readonly float[] DimAmounts = { 0.50f, 0.25f, 0.15f };
+        private static readonly float[] DimAmounts = { 0.50f, 0.20f, 0.10f };
         private readonly SolidBrush[] _dimBrushes = new SolidBrush[DimAmounts.Length];
 
         private StringFormat _lineFormat = new StringFormat
