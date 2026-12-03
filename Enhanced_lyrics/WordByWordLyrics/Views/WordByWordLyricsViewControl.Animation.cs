@@ -12,7 +12,7 @@ namespace MusicBeePlugin.Enhanced_lyrics
 {
     public partial class WordByWordLyricsViewControl
     {
-        // ------------------------------------------------------------------ animation
+        //  wwanimation
 
         private void StartAnimation()
         {
@@ -75,7 +75,8 @@ namespace MusicBeePlugin.Enhanced_lyrics
             }
         }
 
-        // Cheap per-frame pass: stack the lines using their current reveal amount.
+        // Cheap perframe fpasss stak the lines using their current  amount amount fo view
+        // .
         private void RecomputeTops()
         {
             float y = 0;
