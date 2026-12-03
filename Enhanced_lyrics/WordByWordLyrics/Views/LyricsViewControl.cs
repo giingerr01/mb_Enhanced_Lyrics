@@ -32,7 +32,7 @@ namespace MusicBeePlugin.Enhanced_lyrics
         private const double RevealTauSeconds = 0.10;
         private const double ScrollTauSeconds = 0.12;
 
-        private static readonly float[] DimAmounts = { 0.70f, 0.65f, 0.50f, 0.35f, 0.20f, 0.15f, 0.10f };
+        private static readonly float[] DimAmounts = { 0.70f, 0.35f, 0.10f };
 
         private sealed class WordVisual
         {
