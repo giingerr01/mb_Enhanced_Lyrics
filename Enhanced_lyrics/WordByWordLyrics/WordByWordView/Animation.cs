@@ -1,12 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright (C) 2026 Aditya Sharma (giingerr01)
 using System;
-using System.Collections.Generic;
-using System.Diagnostics;
-using System.Drawing;
-using System.Drawing.Drawing2D;
-using System.Drawing.Text;
-using System.Windows.Forms;
 
 namespace MusicBeePlugin.Enhanced_lyrics
 {
@@ -88,7 +82,7 @@ namespace MusicBeePlugin.Enhanced_lyrics
         // .
         private void RecomputeTops()
         {
-            float y = 0;
+            float y = 10f;
             foreach (LineModel line in _lines)
             {
                 line.Top = y;
