@@ -11,9 +11,10 @@ MB Modern Lyrics is a MusicBee plugin that displays synchronized lyrics from the
 - Parses standard line-timed LRC and enhanced LRC with word-level timestamps, selecting the matching display automatically.
 - Synchronizes lyric lines or individual words with MusicBee playback.
 - Offers karaoke sweep and word-by-word animations.
-- Supports lyric metadata and offsets, voice tags, and background vocals.
+- Shows animated, aligned countdown dots for instrumental gaps identified from explicit lyric end times or blank LRC timestamps.
+- Supports lyric metadata and offsets, voice tags, and background vocals, including distance-based dimming for past background lines.
 - Provides font family, size and style, active-line color, alignment, and verse-based zigzag alignment settings.
-- Adapts the lyrics panel to MusicBee's skin colors.
+- Adapts the lyrics and settings panels to their corresponding MusicBee skin colors.
 
 ## Requirements
 
@@ -43,13 +44,60 @@ Build the project, install the resulting plugin assembly in MusicBee's Plugins f
 
 ## Project structure
 
-- `Enhanced_lyrics/ModernLyricsPlugins.cs` — plugin entry point, MusicBee integration, and playback synchronization
-- `Enhanced_lyrics/LineByLineLyrics/` — standard LRC parser, models, and line-by-line display
-- `Enhanced_lyrics/SweepLyricsViewControl.cs` — line-by-line karaoke sweep display
-- `Enhanced_lyrics/WordByWordLyrics/` — enhanced LRC parser, models, and word-by-word display
-- `Enhanced_lyrics/LRCSettings.cs` — lyrics appearance and animation settings
-- `MusicBeeInterface.cs` — MusicBee plugin API definitions
-- `MB_Modern_lyrics.csproj` and `MB_Modern_lyrics.sln` — project and solution files
+The tree below lists the tracked project files. Generated build output, restored packages, and local-only configuration are omitted.
+
+```text
+.
+├── .vscode/
+│   ├── extensions.json
+│   ├── settings.json
+│   └── tasks.json
+├── Assets/
+│   └── Enhanced_lyrics_preview_fast.gif
+├── Enhanced_lyrics/
+│   ├── LineByLineLyrics/
+│   │   ├── Models/
+│   │   │   └── LineByLineLyricsModels.cs
+│   │   ├── LineByLineView/
+│   │   │   ├── Animation.cs
+│   │   │   ├── Control.cs
+│   │   │   ├── Interaction.cs
+│   │   │   ├── Layout.cs
+│   │   │   ├── Model.cs
+│   │   │   └── Rendering.cs
+│   │   └── LineByLineLyricsParser.cs
+│   ├── WordByWordLyrics/
+│   │   ├── Models/
+│   │   │   └── WordByWordLyricsModels.cs
+│   │   ├── WordByWordView/
+│   │   │   ├── Animation.cs
+│   │   │   ├── Control.cs
+│   │   │   ├── Gap.cs
+│   │   │   ├── Layout.cs
+│   │   │   ├── Model.cs
+│   │   │   └── Rendering.cs
+│   │   └── WordByWordLyricsParser.cs
+│   ├── LRCSettings.Designer.cs
+│   ├── LRCSettings.cs
+│   ├── LRCSettings.resx
+│   ├── Logger.cs
+│   ├── ModernLyricsPlugins.cs
+│   └── SweepLyricsViewControl.cs
+├── Properties/
+│   └── AssemblyInfo.cs
+├── .editorconfig
+├── .gitignore
+├── app.config
+├── CHANGELOG.md
+├── FodyWeavers.xml
+├── FodyWeavers.xsd
+├── LICENSE
+├── MB_Modern_lyrics.csproj
+├── MB_Modern_lyrics.sln
+├── MusicBeeInterface.cs
+├── packages.config
+└── README.md
+```
 
 ## License
 

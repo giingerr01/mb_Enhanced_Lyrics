@@ -92,9 +92,14 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Enhanced_lyrics\LineByLineLyrics\LineByLineLyricsParser.cs" />
-    <Compile Include="Enhanced_lyrics\LineByLineLyrics\LineByLineLyricsViewControl.cs">
+    <Compile Include="Enhanced_lyrics\LineByLineLyrics\LineByLineView\Control.cs">
       <SubType>UserControl</SubType>
     </Compile>
+    <Compile Include="Enhanced_lyrics\LineByLineLyrics\LineByLineView\Model.cs" />
+    <Compile Include="Enhanced_lyrics\LineByLineLyrics\LineByLineView\Layout.cs" />
+    <Compile Include="Enhanced_lyrics\LineByLineLyrics\LineByLineView\Rendering.cs" />
+    <Compile Include="Enhanced_lyrics\LineByLineLyrics\LineByLineView\Animation.cs" />
+    <Compile Include="Enhanced_lyrics\LineByLineLyrics\LineByLineView\Interaction.cs" />
     <Compile Include="Enhanced_lyrics\SweepLyricsViewControl.cs">
       <SubType>UserControl</SubType>
     </Compile>
