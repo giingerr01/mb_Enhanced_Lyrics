@@ -11,9 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Refined word-by-word sweep rendering, reveal behavior, and lyric line spacing.
 - Ensured lyric loading and position updates are marshalled to the UI thread.
 - Updated the project license to Apache License 2.0 and added copyright information.
+- Added the enhanced-lyrics preview GIF asset.
 
 ### Removed
-- Removed the unused enhanced-lyrics preview GIF asset.
+- 
 
 ### Fixed
 - Prevented concurrent lyric updates from modifying the word-line collection during painting.
