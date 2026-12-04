@@ -103,11 +103,21 @@
     <Compile Include="Enhanced_lyrics\WordByWordLyrics\WordByWordView\Control.cs">
       <SubType>UserControl</SubType>
     </Compile>
-    <Compile Include="Enhanced_lyrics\WordByWordLyrics\WordByWordView\Model.cs" />
-    <Compile Include="Enhanced_lyrics\WordByWordLyrics\WordByWordView\Animation.cs" />
-    <Compile Include="Enhanced_lyrics\WordByWordLyrics\WordByWordView\Rendering.cs" />
-    <Compile Include="Enhanced_lyrics\WordByWordLyrics\WordByWordView\Layout.cs" />
-    <Compile Include="Enhanced_lyrics\WordByWordLyrics\WordByWordView\Gap.cs" />
+    <Compile Include="Enhanced_lyrics\WordByWordLyrics\WordByWordView\Model.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Enhanced_lyrics\WordByWordLyrics\WordByWordView\Animation.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Enhanced_lyrics\WordByWordLyrics\WordByWordView\Rendering.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Enhanced_lyrics\WordByWordLyrics\WordByWordView\Layout.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Enhanced_lyrics\WordByWordLyrics\WordByWordView\Gap.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
     <Compile Include="Enhanced_lyrics\WordByWordLyrics\Models\WordByWordLyricsModels.cs" />
     <Compile Include="Enhanced_lyrics\LRCSettings.cs">
       <SubType>UserControl</SubType>

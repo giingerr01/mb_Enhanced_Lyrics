@@ -146,7 +146,7 @@ namespace MusicBeePlugin
 
             configPanel.Controls.Clear();
 
-            _bgColor = GetSkinPanelBackgroundColor();
+            _bgColor = GetSettingsPanelBgColor();
             lrcSettings = new LRCSettings(
                 _font, _fontSize, _bgColor, _fontStyle, _activeColor, _useCustomColor,
                 _lyricsAlignment, _verseBasedAlignment, _animationEnabled, _wordAnimationEnabled)
@@ -324,6 +324,23 @@ namespace MusicBeePlugin
                 return Color.White;
             }
         }
+
+        private Color GetSettingsPanelBgColor()
+        {
+            try
+            {
+                return Color.FromArgb(mbApiInterface.Setting_GetSkinElementColour(
+                    SkinElement.SkinInputPanel,
+                    ElementState.ElementStateDefault,
+                    ElementComponent.ComponentBackground));
+            }
+            catch (Exception ex)
+            {
+                Logger.Log("Error Getting Settings Panel Background Color: " + ex.Message);
+                return Color.White;
+            }
+        }
+
         private Color GetSkinForeColor()
         {
             try
