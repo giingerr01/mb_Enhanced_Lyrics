@@ -2,12 +2,12 @@
     "version": "2.0.0",
     "tasks": [
         {
-            "label": "Build MB Modern Lyrics",
+            "label": "Build mb_Enhanced_Lyrics",
             "type": "process",
             "command": "dotnet",
             "args": [
                 "msbuild",
-                "${workspaceFolder}\\MB_Modern_lyrics.csproj",
+                "${workspaceFolder}\\MB_Enhanced_Lyrics.csproj",
                 "/t:Build",
                 "/p:Configuration=Debug",
                 "/verbosity:minimal"

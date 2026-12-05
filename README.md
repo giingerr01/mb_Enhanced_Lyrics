@@ -1,10 +1,10 @@
-# MB Modern Lyrics
+# mb_Enhanced_Lyrics
 
-MB Modern Lyrics is a MusicBee plugin that displays synchronized lyrics from the currently playing track. The current release is **v2.1.5**; see the [changelog](CHANGELOG.md) for release history.
+mb_Enhanced_Lyrics is a MusicBee plugin that displays synchronized lyrics from the currently playing track. The current release is **v2.1.5**; see the [changelog](CHANGELOG.md) for release history.
 
 ## Preview
 
-![MB Modern Lyrics preview](Assets/Enhanced_lyrics_preview_fast.gif)
+![mb_Enhanced_Lyrics preview](Assets/Enhanced_lyrics_preview_fast.gif)
 
 ## Features
 
@@ -24,7 +24,7 @@ MB Modern Lyrics is a MusicBee plugin that displays synchronized lyrics from the
 
 ## Build
 
-1. Open `MB_Modern_lyrics.sln` in Visual Studio.
+1. Open `MB_Enhanced_Lyrics.sln` in Visual Studio.
 2. Restore the NuGet packages listed in `packages.config`.
 3. Build the solution in Debug or Release mode.
 
@@ -92,8 +92,8 @@ The tree below lists the tracked project files. Generated build output, restored
 ├── FodyWeavers.xml
 ├── FodyWeavers.xsd
 ├── LICENSE
-├── MB_Modern_lyrics.csproj
-├── MB_Modern_lyrics.sln
+├── MB_Enhanced_Lyrics.csproj
+├── MB_Enhanced_Lyrics.sln
 ├── MusicBeeInterface.cs
 ├── packages.config
 └── README.md

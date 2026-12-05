@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to the MB Modern Lyrics plugin will be documented in this file.
+All notable changes to the mb_Enhanced_Lyrics plugin will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
@@ -45,7 +45,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Improved font selection and disposal, and ensured lyric colors update when the background changes.
 - Improved mouse-wheel scrolling and focus behavior, and prevented the scroll position from going below zero.
 - Improved panel and brush cleanup and corrected sweep rendering.
-- Removed the obsolete `CSharpDll.sln`; `MB_Modern_lyrics.sln` remains the project solution.
+- Removed the obsolete `CSharpDll.sln`; `MB_Enhanced_Lyrics.sln` remains the project solution.
 
 ## [1.3.0] - 2026-11-19
 
