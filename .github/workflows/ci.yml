@@ -1,0 +1,67 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  build-test-package:
+    runs-on: windows-latest
+
+    steps:
+      - name: Check out source
+        # actions/checkout v4.2.2
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+
+      - name: Restore NuGet packages
+        run: nuget restore .\MB_Enhanced_Lyrics.sln -NonInteractive
+
+      - name: Build Release
+        run: dotnet msbuild .\MB_Enhanced_Lyrics.csproj /t:Rebuild /p:Configuration=Release /p:Platform=AnyCPU /p:CopyPluginToMusicBee=false /verbosity:minimal
+
+      - name: Run tracked test projects
+        shell: pwsh
+        run: |
+          $testProjects = @(git ls-files -- '*.csproj' | Where-Object { $_ -ne 'MB_Enhanced_Lyrics.csproj' })
+          if ($LASTEXITCODE -ne 0) {
+            throw 'Could not enumerate tracked project files.'
+          }
+
+          if ($testProjects.Count -eq 0) {
+            Write-Host '::notice::No tracked test projects are present; skipping test execution.'
+            exit 0
+          }
+
+          foreach ($testProject in $testProjects) {
+            nuget restore $testProject -NonInteractive
+            if ($LASTEXITCODE -ne 0) {
+              throw "NuGet restore failed for $testProject."
+            }
+
+            dotnet test $testProject --configuration Release
+            if ($LASTEXITCODE -ne 0) {
+              throw "Tests failed for $testProject."
+            }
+          }
+
+      - name: Create release package
+        run: .\scripts\Package-Release.ps1
+
+      - name: Validate release package
+        run: .\scripts\Validate-ReleasePackage.ps1
+
+      - name: Upload CI package
+        # actions/upload-artifact v4.6.2
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: mb-Enhanced-Lyrics-Release-ZIP
+          path: artifacts/*.zip
+          if-no-files-found: error
+          retention-days: 7

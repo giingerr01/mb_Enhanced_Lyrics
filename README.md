@@ -98,12 +98,35 @@ Do not commit this machine-specific file. The build commands above explicitly di
 - **Settings or runtime errors:** the plugin writes `LrcSettingsLog.log` inside `LrcSettings` under MusicBee's persistent plugin storage path. The exact parent path is supplied by MusicBee and can vary by installation.
 - **Build reports missing package files:** run `nuget restore .\MB_Enhanced_Lyrics.sln` from the repository root, then retry the Release build.
 
+## CI and publishing a release
+
+The CI workflow runs on pushes to `main` and pull requests targeting `main`. It restores the solution's NuGet packages, rebuilds the Any CPU Release configuration, runs any additional tracked test projects, creates the release ZIP, and validates its contents and embedded dependencies. This repository currently has no tracked test project, so the test step reports that it is skipping tests. Successful CI runs make the ZIP available as a short-lived workflow artifact; they do not publish a GitHub Release.
+
+To publish a release:
+
+1. Update `AssemblyVersion` and `AssemblyFileVersion` in `Properties/AssemblyInfo.cs`, and keep the plugin version in `Enhanced_lyrics/ModernLyricsPlugins.cs` consistent.
+2. Add a matching `## [MAJOR.MINOR.PATCH] - YYYY-MM-DD` entry to `CHANGELOG.md`.
+3. Merge the changes into `main`, then create and push a matching semantic-version tag. For example:
+
+   ```powershell
+   git tag v2.5.4
+   git push origin v2.5.4
+   ```
+
+The release workflow runs only for `v*` tags. It checks that the tag matches the compiled assembly version and a changelog section, builds and validates the package, then creates a GitHub Release with the ZIP attached and release notes taken from that changelog section. The publishing job alone receives `contents: write`; no manually configured secret is required.
+
+To check results, open the repository's **Actions** tab and select the CI or Release run. Inspect failed job logs for errors; successful CI ZIPs are available under that run's **Artifacts** section for seven days. A successful Release run links to the published GitHub Release and its downloadable asset. Pushing a version tag is the action that triggers publication, so review the tag and release notes before pushing it.
+
 ## Project structure
 
 The tree below lists the tracked project files. Generated build output, restored packages, and local-only configuration are omitted.
 
 ```text
 .
+├── .github/
+│   └── workflows/
+│       ├── ci.yml
+│       └── release.yml
 ├── .vscode/
 │   ├── extensions.json
 │   ├── settings.json
@@ -142,7 +165,8 @@ The tree below lists the tracked project files. Generated build output, restored
 ├── Properties/
 │   └── AssemblyInfo.cs
 ├── scripts/
-│   └── Package-Release.ps1
+│   ├── Package-Release.ps1
+│   └── Validate-ReleasePackage.ps1
 ├── .editorconfig
 ├── .gitignore
 ├── app.config
