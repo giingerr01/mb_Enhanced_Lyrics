@@ -88,10 +88,10 @@ namespace MusicBeePlugin
             Settings = lyricsSettings;
             LoadSettings();
             about.PluginInfoVersion = 1;
-            about.Name = "mb_Enhanced_Lyrics";
+            about.Name = "ELRC Lyrics";
             about.Description = "Enhanced synchronized (ELRC) lyrics panel.";
             about.Author = "giingerr01";
-            about.TargetApplication = "mb_Enhanced_Lyrics";
+            about.TargetApplication = "ELRC Lyrics";
             about.Type = PluginType.PanelView;
             about.VersionMajor = 2;
             about.VersionMinor = 5;
