@@ -41,6 +41,7 @@ namespace MusicBeePlugin.Enhanced_lyrics
 
 
         // TODO: the sweep animation still calls 7 brushers that need to fixed to 3 or 4 brushers to reduce cpu cycles  
+        //for word by word lyrics actually the sweep animation is not working properly for word by word lyrisc it is only working for line by line lyrics so i need to fix that in the future
 
         //brushes tot reduce cpu cyles for painting
         private static readonly float[] DimAmounts = { 0.50f, 0.20f, 0.10f };
@@ -84,6 +85,7 @@ namespace MusicBeePlugin.Enhanced_lyrics
         }
 
 
+        // ALL THE  font nad font size and styles are definded here and the  the ive delebretly capped the font size to 8-72 so 
         public void SetFontSize(int fontSize, string font, FontStyle fontStyle)
         {
             int clampedSize = Math.Max(8, Math.Min(72, fontSize));
@@ -169,6 +171,9 @@ namespace MusicBeePlugin.Enhanced_lyrics
         }
 
         // the thingis my mouse is broken so i am not being able toe test the scrolling mode for the unsycned lyircs i dont know if htis is working🤡
+
+        //date : 2026-12-05
+        //stil didnt got a new mouse🤡
         protected override void OnMouseEnter(EventArgs e)
         {
             base.OnMouseEnter(e);
@@ -191,6 +196,7 @@ namespace MusicBeePlugin.Enhanced_lyrics
             Invalidate();
         }
 
+        //seek mthod for lyrics click is definced here
         protected override void OnMouseClick(MouseEventArgs e)
         {
             base.OnMouseClick(e);
@@ -230,6 +236,7 @@ namespace MusicBeePlugin.Enhanced_lyrics
         }
 
         //a simple binary search taken example from internet
+        //
         private int FindLineIndex(TimeSpan position)
         {
             var lines = _lyrics.Lines;
@@ -429,6 +436,7 @@ namespace MusicBeePlugin.Enhanced_lyrics
             }
             base.Dispose(disposing);
         }
+        //its a miracle that is was able to write this code with out much AI and using a less Ai for my understanding of the code and the logic behind it🤡 some function and specially maths are calcuated by me and some are taken from the internet and modified to my needs and some times Ai is also involved in the code writing process
 
     }
 }
