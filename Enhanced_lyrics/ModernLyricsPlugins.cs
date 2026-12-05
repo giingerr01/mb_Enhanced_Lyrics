@@ -90,7 +90,7 @@ namespace MusicBeePlugin
             about.PluginInfoVersion = 1;
             about.Name = "ELRC Lyrics";
             about.Description = "Enhanced synchronized (ELRC) lyrics panel.";
-            about.Author = "giingerr01";
+            about.Author = "Aditya Sharma (giingerr01)";
             about.TargetApplication = "ELRC Lyrics";
             about.Type = PluginType.PanelView;
             about.VersionMajor = 2;
