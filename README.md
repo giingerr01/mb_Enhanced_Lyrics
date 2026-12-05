@@ -1,6 +1,6 @@
 # mb_Enhanced_Lyrics
 
-mb_Enhanced_Lyrics is a MusicBee plugin that displays synchronized lyrics from the currently playing track. The current assembly release is **v2.5.3**; see the [changelog](CHANGELOG.md) for release history.
+mb_Enhanced_Lyrics is a MusicBee plugin that displays synchronized lyrics from the currently playing track. The project version is **2.5.3**; see the [changelog](CHANGELOG.md) for release notes.
 
 - **Author:** Aditya Sharma (giingerr01)
 - **Project started:** 2026
@@ -20,19 +20,59 @@ mb_Enhanced_Lyrics is a MusicBee plugin that displays synchronized lyrics from t
 - Provides font family, size and style, active-line color, alignment, and verse-based zigzag alignment settings.
 - Adapts the lyrics and settings panels to their corresponding MusicBee skin colors.
 
-## Requirements
+## Installation
 
-- Windows and MusicBee
-- .NET Framework 4.8
-- Visual Studio or another compatible C# build environment
+### Requirements and compatibility
 
-## Build
+- MusicBee running on Windows.
+- The plugin targets **.NET Framework 4.8**.
+- The plugin reports MusicBee API interface version **43** and minimum API revision **57**. The API mapping in `MusicBeeInterface.cs` identifies revision 57 as MusicBee 3.5. This is the declared API floor, not a claim that every MusicBee release or Windows version has been tested. Use a current MusicBee version if possible.
+- The project builds as **Any CPU** by default. An x86 configuration also exists, but is not needed for the default build.
 
-1. Open `MB_Enhanced_Lyrics.sln` in Visual Studio.
-2. Restore the NuGet packages listed in `packages.config`.
-3. Build the solution in Debug or Release mode.
+The repository does not specify a minimum Windows version or provide an application-tested compatibility matrix. MusicBee and .NET Framework 4.8 must both run on the Windows installation.
 
-For local development, the project can copy the built plugin into MusicBee's plugin directory. Create `MusicBee.local.targets` with the directory set to your MusicBee installation:
+### Method A: Install a precompiled release (recommended)
+
+1. Open the project's [GitHub Releases page](https://github.com/giingerr01/mb_Enhanced_Lyrics/releases).
+2. Download the asset named like `mb_Enhanced_Lyrics-v2.5.3-win-anycpu.zip`. Do **not** download GitHub's automatically generated `Source code (zip)` or `Source code (tar.gz)` archives; those contain source, not a ready-to-install plugin.
+3. Extract the ZIP. Copy `mb_Enhanced_Lyrics.dll` into MusicBee's `Plugins` folder.
+   - Find the MusicBee installation folder (the folder containing `MusicBee.exe`) and use its `Plugins` subfolder. The exact location varies by installation; the project's local example is `C:\Program Files\MusicBee\Plugins`.
+   - The release DLL bundles the Newtonsoft.Json dependency. No separate dependency DLL is required.
+4. Restart MusicBee. In MusicBee's plugin manager, confirm **ELRC Lyrics** is enabled. Add/show the **ELRC Lyrics** dockable panel using MusicBee's panel or layout controls.
+5. Play a track with lyrics. The plugin reads lyrics supplied by MusicBee, the track's Lyrics tag, or an available sidecar LRC file.
+
+**Release availability:** no published GitHub Release or downloadable binary was present when this README was updated. Until an asset is published, use Method B to build the DLL. The packaging script below creates the named ZIP for a maintainer to attach to a GitHub Release.
+
+### Method B: Build from source
+
+This method is intended for developers. On Windows, install Visual Studio (or Visual Studio Build Tools) with MSBuild and the **.NET desktop development** workload, the **.NET Framework 4.8 Developer Pack/targeting pack**, and the NuGet CLI. Alternatively, open the solution in Visual Studio and allow it to restore the `packages.config` dependencies.
+
+From PowerShell:
+
+```powershell
+git clone https://github.com/giingerr01/mb_Enhanced_Lyrics.git
+Set-Location .\mb_Enhanced_Lyrics
+nuget restore .\MB_Enhanced_Lyrics.sln
+dotnet msbuild .\MB_Enhanced_Lyrics.csproj /t:Build /p:Configuration=Release /p:Platform=AnyCPU /p:CopyPluginToMusicBee=false /verbosity:minimal
+```
+
+The verified Release output is:
+
+```text
+bin\Release\mb_Enhanced_Lyrics.dll
+```
+
+The `CopyPluginToMusicBee=false` property prevents the optional local deployment target from requiring a developer-specific MusicBee path. The assembly is the installable plugin; the Release build embeds Newtonsoft.Json using Costura. The generated `.pdb` and `.dll.config` files are not needed for a normal plugin installation.
+
+To package the already-built Release assembly and the accompanying project documentation into a binary-only ZIP, run:
+
+```powershell
+.\scripts\Package-Release.ps1
+```
+
+The archive is written to `artifacts\mb_Enhanced_Lyrics-v2.5.3-win-anycpu.zip`. It contains the plugin DLL, this README, `LICENSE`, and `CHANGELOG.md`; it excludes source code, symbols, and build/development files. Review the changelog and artifact version before publishing a release.
+
+For local development only, the project can copy a build into MusicBee's plugin directory. Create `MusicBee.local.targets` with your own installation path:
 
 ```xml
 <Project>
@@ -42,9 +82,21 @@ For local development, the project can copy the built plugin into MusicBee's plu
 </Project>
 ```
 
-## Use
+Do not commit this machine-specific file. The build commands above explicitly disable this copy step.
 
-Build the project, install the resulting plugin assembly in MusicBee's Plugins folder, and enable the plugin. The lyrics panel reads lyrics supplied for the currently playing track and displays line- or word-timed lyrics when timestamps are available.
+### Configure, confirm, and uninstall
+
+- Configure the plugin through MusicBee's plugin configuration UI. Available settings include font and size, highlight color, text alignment, and line-by-line/word-by-word animations; settings are saved automatically.
+- To confirm it loaded, check that **ELRC Lyrics** is listed and enabled in MusicBee's plugin manager, then show its dockable panel while a track is playing.
+- To uninstall, close MusicBee and remove `mb_Enhanced_Lyrics.dll` from the MusicBee `Plugins` folder, then restart MusicBee. Plugin settings are stored under the path MusicBee provides for persistent plugin storage, in the `LrcSettings` subfolder; remove that folder only if you also want to reset the saved settings and log.
+
+### Troubleshooting
+
+- **Plugin is missing from MusicBee:** confirm the DLL is directly inside the correct `Plugins` folder (not nested in the extracted ZIP folder), check that the installed MusicBee meets the declared API requirement, and restart MusicBee after copying.
+- **Plugin fails to load or reports an assembly error:** use the DLL from the packaged Release ZIP, not a Debug or stale build. The Release build embeds Newtonsoft.Json; do not download a separate copy from an unofficial source. Developers should restore NuGet packages and rebuild with the commands above.
+- **Panel appears empty:** the plugin displays lyrics provided by MusicBee, lyrics in the track's Lyrics tag, or a sidecar LRC file; it does not fetch lyrics from an online service. Confirm the track has lyrics and that the panel is open.
+- **Settings or runtime errors:** the plugin writes `LrcSettingsLog.log` inside `LrcSettings` under MusicBee's persistent plugin storage path. The exact parent path is supplied by MusicBee and can vary by installation.
+- **Build reports missing package files:** run `nuget restore .\MB_Enhanced_Lyrics.sln` from the repository root, then retry the Release build.
 
 ## Project structure
 
@@ -89,6 +141,8 @@ The tree below lists the tracked project files. Generated build output, restored
 │   └── SweepLyricsViewControl.cs
 ├── Properties/
 │   └── AssemblyInfo.cs
+├── scripts/
+│   └── Package-Release.ps1
 ├── .editorconfig
 ├── .gitignore
 ├── app.config

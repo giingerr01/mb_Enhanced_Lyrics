@@ -11,6 +11,7 @@ Release/
 build/
 builds/
 TestResults/
+artifacts/
 
 # Restored NuGet packages
 packages/
