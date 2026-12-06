@@ -11,12 +11,14 @@ Release/
 build/
 builds/
 TestResults/
+artifacts/
 
 # Restored NuGet packages
 packages/
 
 # Local deployment configuration
 MusicBee.local.targets
+
 
 # Temporary and generated files
 *.log
