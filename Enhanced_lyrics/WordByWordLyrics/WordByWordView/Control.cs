@@ -34,7 +34,7 @@ namespace MusicBeePlugin.Enhanced_lyrics
 
         // Sweep: soft edge width is 30% of the chunk's width, kept between 4 and 16 px
 
-        private const float FeatherWidthRatio = 0.2f;
+        private const float FeatherWidthRatio = 0.3f;
         private const float MinFeather = 4f;
         private const float MaxFeather = 16f;
 

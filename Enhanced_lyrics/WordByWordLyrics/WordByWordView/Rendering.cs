@@ -27,11 +27,6 @@ namespace MusicBeePlugin.Enhanced_lyrics
 {
     public partial class WordByWordLyricsViewControl
     {
-        private const float LiftHeightRatio = 0.1f;
-        private const float MaxLift = 1f;
-        private const double LiftRiseMs = 120;
-        private const double LiftMinRiseMs = 60;
-        private const double LiftFallMs = 60;
 
         // its finally fucking time to draw tht lyics
 
@@ -195,6 +190,15 @@ namespace MusicBeePlugin.Enhanced_lyrics
                 graphics.DrawString(visual.Word.Text, font, brush, bounds, _textFormat);
             }
         }
+
+
+
+        // all the declarations for thsi functionis here just above it (GetLift)
+        private const float LiftHeightRatio = 0.1f;
+        private const float MaxLift = 1f;
+        private const double LiftRiseMs = 120;
+        private const double LiftMinRiseMs = 60;
+        private const double LiftFallMs = 60;
 
         private float GetLift(LyricWord word, Font font, Graphics graphics)
         {
