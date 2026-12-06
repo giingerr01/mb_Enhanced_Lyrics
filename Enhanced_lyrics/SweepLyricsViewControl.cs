@@ -1,4 +1,4 @@
-/*
+﻿/*
     Copyright (C) 2026 Aditya Sharma (giingerr01)
 
     This file is part of mb_Enhanced_Lyrics.
@@ -57,7 +57,7 @@ namespace MusicBeePlugin.Enhanced_lyrics
         // private static readonly float[] DimAmounts = { 0.90f, 0.75f, 0.60f, 0.45f, 0.30f, 0.15f, 0.10f };
 
 
-        // TODO: the sweep animation still calls 7 brushers that need to fixed to 3 or 4 brushers to reduce cpu cycles  
+        // TODO: the sweep animation still calls 7 brushers that need to fixed to 3 or 4 brushers to reduce cpu cycles
         //for word by word lyrics actually the sweep animation is not working properly for word by word lyrisc it is only working for line by line lyrics so i need to fix that in the future
 
         //brushes tot reduce cpu cyles for painting
@@ -102,7 +102,7 @@ namespace MusicBeePlugin.Enhanced_lyrics
         }
 
 
-        // ALL THE  font nad font size and styles are definded here and the  the ive delebretly capped the font size to 8-72 so 
+        // ALL THE  font nad font size and styles are definded here and the  the ive delebretly capped the font size to 8-72 so
         public void SetFontSize(int fontSize, string font, FontStyle fontStyle)
         {
             int clampedSize = Math.Max(8, Math.Min(72, fontSize));
