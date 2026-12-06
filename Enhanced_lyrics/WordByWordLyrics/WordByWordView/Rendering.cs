@@ -27,6 +27,10 @@ namespace MusicBeePlugin.Enhanced_lyrics
 {
     public partial class WordByWordLyricsViewControl
     {
+        private const float LiftHeightRatio = 0.1f;
+        private const float MaxLift = 3f;
+        private const double LiftMs = 540;
+
         // its finally fucking time to draw tht lyics
 
         protected override void OnPaint(PaintEventArgs e)
@@ -190,6 +194,18 @@ namespace MusicBeePlugin.Enhanced_lyrics
             }
         }
 
+        private float GetLift(LyricWord word, Font font, Graphics graphics)
+        {
+            double t = (_currentPosition - word.StartTime).TotalMilliseconds / LiftMs;
+            if (t <= 0 || t >= 1)
+            {
+                return 0f;
+            }
+
+            float peak = Math.Min(MaxLift, font.GetHeight(graphics) * LiftHeightRatio);
+            return peak * (float)Math.Sin(Math.PI * t);
+        }
+
         private void DrawWord(
             Graphics graphics,
             LyricWord word,
@@ -207,6 +223,8 @@ namespace MusicBeePlugin.Enhanced_lyrics
                 graphics.DrawString(word.Text, font, brush, bounds, _textFormat);
                 return;
             }
+
+            bounds.Y -= GetLift(word, font, graphics);
 
             TimeSpan endTime = word.EndTime ?? word.StartTime;
             double duration = (endTime - word.StartTime).TotalMilliseconds;
