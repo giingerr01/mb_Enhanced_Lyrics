@@ -27,6 +27,12 @@ namespace MusicBeePlugin.Enhanced_lyrics
 {
     public partial class WordByWordLyricsViewControl
     {
+        private const float LiftHeightRatio = 0.1f;
+        private const float MaxLift = 1f;
+        private const double LiftRiseMs = 120;
+        private const double LiftMinRiseMs = 60;
+        private const double LiftFallMs = 60;
+
         // its finally fucking time to draw tht lyics
 
         protected override void OnPaint(PaintEventArgs e)
@@ -190,6 +196,34 @@ namespace MusicBeePlugin.Enhanced_lyrics
             }
         }
 
+        private float GetLift(LyricWord word, Font font, Graphics graphics)
+        {
+            double sinceStart = (_currentPosition - word.StartTime).TotalMilliseconds;
+            if (sinceStart <= 0)
+            {
+                return 0f;
+            }
+            TimeSpan endTime = word.EndTime ?? word.StartTime;
+            double duration = (endTime - word.StartTime).TotalMilliseconds;
+            double sinceEnd = sinceStart - duration;
+            if (sinceEnd >= LiftFallMs)
+            {
+                return 0f;
+            }
+            double riseMs = Math.Max(LiftMinRiseMs, Math.Min(LiftRiseMs, duration));
+            float rise = Smooth(sinceStart / riseMs);
+            float fall = sinceEnd <= 0 ? 1f : 1f - Smooth(sinceEnd / LiftFallMs);
+            float peak = Math.Min(MaxLift, font.GetHeight(graphics) * LiftHeightRatio);
+            return peak * Math.Min(rise, fall);
+        }
+
+        private static float Smooth(double x)
+        {
+            //this mf "x" is every where, since class 6 and it wont get away💀
+            x = Math.Max(0.0, Math.Min(1.0, x));
+            return (float)(x * x * (3.0 - 2.0 * x));
+        }
+
         private void DrawWord(
             Graphics graphics,
             LyricWord word,
@@ -207,6 +241,8 @@ namespace MusicBeePlugin.Enhanced_lyrics
                 graphics.DrawString(word.Text, font, brush, bounds, _textFormat);
                 return;
             }
+
+            bounds.Y -= GetLift(word, font, graphics);
 
             TimeSpan endTime = word.EndTime ?? word.StartTime;
             double duration = (endTime - word.StartTime).TotalMilliseconds;

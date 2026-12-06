@@ -27,7 +27,7 @@ using System.Runtime.InteropServices;
 [assembly: AssemblyTitle("mb_Enhanced_Lyrics")]
 [assembly: AssemblyDescription("A MusicBee plugin for Enhanced lyrics.")]
 [assembly: AssemblyConfiguration("")]
-[assembly: AssemblyCompany("giingerr01")]
+[assembly: AssemblyCompany("Aditya Sharma (giingerr01)")]
 [assembly: AssemblyProduct("mb_Enhanced_Lyrics")]
 [assembly: AssemblyCopyright("Copyright © 2026 Aditya Sharma (giingerr01)")]
 [assembly: AssemblyTrademark("MusicBee")]
