@@ -279,9 +279,11 @@ namespace MusicBeePlugin
             _dockablePanel = panel;
             if (_positionTimer == null)
             {
-                _positionTimer = new System.Timers.Timer();
-                _positionTimer.Interval = 33;
-                _positionTimer.AutoReset = true;
+                _positionTimer = new System.Timers.Timer
+                {
+                    Interval = 33,
+                    AutoReset = true
+                };
                 _positionTimer.Elapsed += PositionTimer_Elapsed;
             }
             _sweepLyricsViewControl?.Dispose();
