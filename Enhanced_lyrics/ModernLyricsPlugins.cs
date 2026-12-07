@@ -1,4 +1,4 @@
-/*
+﻿/*
     Copyright (C) 2026 Aditya Sharma (giingerr01)
 
     This file is part of mb_Enhanced_Lyrics.
@@ -275,7 +275,7 @@ namespace MusicBeePlugin
                 Logger.Log("OnDockablePanel creation Failed: " + ex.Message);
             }
 
-            System.Diagnostics.Debug.WriteLine("<OnDocablePanelCreated()>: thread " + System.Threading.Thread.CurrentThread.ManagedThreadId);
+            // System.Diagnostics.Debug.WriteLine("<OnDocablePanelCreated()>: thread " + System.Threading.Thread.CurrentThread.ManagedThreadId);
             _dockablePanel = panel;
             if (_positionTimer == null)
             {
@@ -295,6 +295,7 @@ namespace MusicBeePlugin
             Color bgColor = GetSkinPanelBackgroundColor();
             Color fgColor = GetSkinForeColor();
 
+            //all intailization
             _sweepLyricsViewControl.BackColor = bgColor;
             _sweepLyricsViewControl.SetFontSize(_fontSize, _font, _fontStyle);
             _sweepLyricsViewControl.SetLyricsAlignment(_lyricsAlignment);
@@ -302,6 +303,9 @@ namespace MusicBeePlugin
             _sweepLyricsViewControl.SetActiveColor(_useCustomColor ? _activeColor : Color.Black);
             _sweepLyricsViewControl.SetInActiveColor(fgColor);
             _sweepLyricsViewControl.SetLyrics(_currentLyrics);
+
+            //all intailization
+            // for the word by word lyrics view
             _wordLyricsViewControl.BackColor = bgColor;
             _wordLyricsViewControl.SetFontSize(_fontSize, _font, _fontStyle);
             _wordLyricsViewControl.SetLyricsAlignment(_lyricsAlignment);
@@ -325,7 +329,7 @@ namespace MusicBeePlugin
             return 0;   // < 0: resizable, fills the space the panel is docked to
         }
 
-        //get skin fore  color for the texts 
+        //get skin fore  color for the texts
         private Color GetSkinPanelBackgroundColor()
         {
             try
@@ -412,8 +416,6 @@ namespace MusicBeePlugin
 
             string rawLyrics = mbApiInterface.NowPlaying_GetLyrics();
 
-            // give the coppy function the current track lyrics so the user can copypy the the lyrics
-            // Copy(rawLyrics);
 
             if (string.IsNullOrWhiteSpace(rawLyrics))
             {
@@ -623,7 +625,7 @@ namespace MusicBeePlugin
         }
 
         // added header menu items for menu using GetMenuItems for this method the Method "GetMenuHeaderItmes()" doesnt work or it seems its been update to the one iam using
-        // for my method dont change this method.The officail api from the boiler plate from officials and the one being used here are different, 
+        // for my method dont change this method.The officail api from the boiler plate from officials and the one being used here are different,
         //or maybe i have downloded an old api boilder plate, do a qick search for this in future!!🙄
         //                            |
         //                           ^
