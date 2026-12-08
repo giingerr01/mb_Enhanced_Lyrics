@@ -1,4 +1,4 @@
-/*
+﻿/*
     Copyright (C) 2026 Aditya Sharma (giingerr01)
 
     This file is part of mb_Enhanced_Lyrics.
@@ -68,34 +68,41 @@ namespace MusicBeePlugin.Enhanced_lyrics
                 _scrollY = ComputeScrollTarget();
                 _snapScroll = false;
             }
-
-            foreach (LineModel line in _lines)
+            try
             {
-                float visibleHeight = line.Folds ? line.Height * line.Reveal : line.Height;
-                if (visibleHeight <= 0.5f)
+                foreach (LineModel line in _lines)
                 {
-                    continue;
-                }
+                    float visibleHeight = line.Folds ? line.Height * line.Reveal : line.Height;
+                    if (visibleHeight <= 0.5f)
+                    {
+                        continue;
+                    }
 
-                float top = line.Top - _scrollY;
-                if (top + visibleHeight < 0 || top > ClientSize.Height)
-                {
-                    continue;
-                }
+                    float top = line.Top - _scrollY;
+                    if (top + visibleHeight < 0 || top > ClientSize.Height)
+                    {
+                        continue;
+                    }
 
-                if (line.IsGap)
-                {
-                    DrawGapLine(graphics, line, top);
-                }
-                else if (line.IsBackground)
-                {
-                    DrawBackgroundLine(graphics, line, top);
-                }
-                else
-                {
-                    DrawMainLine(graphics, line, top);
+                    if (line.IsGap)
+                    {
+                        DrawGapLine(graphics, line, top);
+                    }
+                    else if (line.IsBackground)
+                    {
+                        DrawBackgroundLine(graphics, line, top);
+                    }
+                    else
+                    {
+                        DrawMainLine(graphics, line, top);
+                    }
                 }
             }
+            catch (Exception ex)
+            {
+                Logger.Log("Error while drawing lyrics: " + ex.Message);
+            }
+
         }
 
         private void DrawMainLine(Graphics graphics, LineModel line, float top)
