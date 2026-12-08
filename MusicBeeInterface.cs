@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Runtime.InteropServices;
 using System.Collections.Generic;
 using System.Security.Policy;
@@ -19,57 +19,103 @@ namespace MusicBeePlugin
             {
                 CopyMemory(ref this, apiInterfacePtr, 4);
                 if (MusicBeeVersion == MusicBeeVersion.v2_0)
-                    // MusicBee version 2.0 - Api methods > revision 25 are not available
+                {
                     CopyMemory(ref this, apiInterfacePtr, 456);
+                }
+                // MusicBee version 2.0 - Api methods > revision 25 are not available
                 else if (MusicBeeVersion == MusicBeeVersion.v2_1)
+                {
                     CopyMemory(ref this, apiInterfacePtr, 516);
+                }
                 else if (MusicBeeVersion == MusicBeeVersion.v2_2)
+                {
                     CopyMemory(ref this, apiInterfacePtr, 584);
+                }
                 else if (MusicBeeVersion == MusicBeeVersion.v2_3)
+                {
                     CopyMemory(ref this, apiInterfacePtr, 596);
+                }
                 else if (MusicBeeVersion == MusicBeeVersion.v2_4)
+                {
                     CopyMemory(ref this, apiInterfacePtr, 604);
+                }
                 else if (MusicBeeVersion == MusicBeeVersion.v2_5)
+                {
                     CopyMemory(ref this, apiInterfacePtr, 648);
+                }
                 else if (MusicBeeVersion == MusicBeeVersion.v3_0)
+                {
                     CopyMemory(ref this, apiInterfacePtr, 652);
+                }
                 else if (MusicBeeVersion <= MusicBeeVersion.v3_4)
+                {
                     CopyMemory(ref this, apiInterfacePtr, 692);
+                }
                 else if (MusicBeeVersion == MusicBeeVersion.v3_4_1)
+                {
                     CopyMemory(ref this, apiInterfacePtr, 696);
+                }
                 else if (MusicBeeVersion == MusicBeeVersion.v3_5)
+                {
                     CopyMemory(ref this, apiInterfacePtr, 700);
+                }
                 else
+                {
                     CopyMemory(ref this, apiInterfacePtr, Marshal.SizeOf(this));
+                }
             }
             public MusicBeeVersion MusicBeeVersion
             {
                 get
                 {
                     if (ApiRevision <= 25)
+                    {
                         return MusicBeeVersion.v2_0;
+                    }
                     else if (ApiRevision <= 31)
+                    {
                         return MusicBeeVersion.v2_1;
+                    }
                     else if (ApiRevision <= 33)
+                    {
                         return MusicBeeVersion.v2_2;
+                    }
                     else if (ApiRevision <= 38)
+                    {
                         return MusicBeeVersion.v2_3;
+                    }
                     else if (ApiRevision <= 43)
+                    {
                         return MusicBeeVersion.v2_4;
+                    }
                     else if (ApiRevision <= 47)
+                    {
                         return MusicBeeVersion.v2_5;
+                    }
                     else if (ApiRevision <= 48)
+                    {
                         return MusicBeeVersion.v3_0;
+                    }
                     else if (ApiRevision <= 53)
+                    {
                         return MusicBeeVersion.v3_1;
+                    }
                     else if (ApiRevision < 55)
+                    {
                         return MusicBeeVersion.v3_4;
+                    }
                     else if (ApiRevision < 57)
+                    {
                         return MusicBeeVersion.v3_4_1;
+                    }
                     else if (ApiRevision < 58)
+                    {
                         return MusicBeeVersion.v3_5;
+                    }
                     else
+                    {
                         return MusicBeeVersion.v3_6;
+                    }
                 }
             }
             public short InterfaceVersion;
