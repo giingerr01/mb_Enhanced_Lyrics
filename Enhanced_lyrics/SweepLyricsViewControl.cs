@@ -315,7 +315,9 @@ namespace MusicBeePlugin.Enhanced_lyrics
                 }
 
                 int distance = Math.Abs(i - _currentIndex);
-                int brushIndex = Math.Max(0, Math.Min(distance - 1, _dimBrushes.Length - 1));
+                int brushIndex = i < _currentIndex
+                    ? _dimBrushes.Length - 1
+                    : Math.Max(0, Math.Min(distance - 1, _dimBrushes.Length - 1));
                 bool isActive = _lyrics.IsSynchronized && i == _currentIndex;
                 if (isActive)
                 {
