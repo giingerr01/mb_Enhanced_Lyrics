@@ -8,8 +8,8 @@ mb_Enhanced_Lyrics is a MusicBee plugin that displays synchronized lyrics from t
 
 ## Preview
 
-![mb_Enhanced_Lyrics preview](Assets/Animation.png)
-![mb_Enhanced_Lyrics preview](Assets/Preview1.png)
+![😎](Assets/Animation.png)
+![😄](Assets/Preview1.png)
 
 
 ## Features
