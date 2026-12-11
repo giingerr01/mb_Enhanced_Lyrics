@@ -47,6 +47,7 @@ namespace MusicBeePlugin.Enhanced_lyrics
         public event Action<bool> VerseBasedAlignmentChanged;
         public event Action<bool> AnimationEnabledChanged;
         public event Action<bool> WordAnimationEnabledChanged;
+        public event Action<bool> PanelHeaderVisibilityChanged;
 
         public LRCSettings()
             : this(
@@ -60,7 +61,8 @@ namespace MusicBeePlugin.Enhanced_lyrics
                 StringAlignment.Center,
                 false,
                 true,
-                true)
+                true,
+                false)
         {
         }
 
@@ -75,7 +77,8 @@ namespace MusicBeePlugin.Enhanced_lyrics
             StringAlignment lyricsAlignment,
             bool verseBasedAlignment,
             bool animationEnabled,
-            bool wordAnimationEnabled
+            bool wordAnimationEnabled,
+            bool showPanelHeader = false
             )
         {
             InitializeComponent();
@@ -97,6 +100,7 @@ namespace MusicBeePlugin.Enhanced_lyrics
             alignmentComboBox.SelectedIndex = GetAlignmentIndex(lyricsAlignment, verseBasedAlignment);
             CustomPanelSettingsCheckBox.Checked = useCustomPanelSettings;
             CustomSettingsButton.Enabled = useCustomPanelSettings;
+            headerCheckBox.Checked = !showPanelHeader;
             _initializing = false;
         }
 
@@ -224,6 +228,14 @@ namespace MusicBeePlugin.Enhanced_lyrics
             if (!_initializing)
             {
                 CustomPanelSettingsChanged?.Invoke(useCustomPanelSettings);
+            }
+        }
+
+        private void HeaderCheckBox_CheckedChanged(object sender, EventArgs e)
+        {
+            if (!_initializing)
+            {
+                PanelHeaderVisibilityChanged?.Invoke(!headerCheckBox.Checked);
             }
         }
     }

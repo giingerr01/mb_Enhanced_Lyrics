@@ -129,7 +129,7 @@ namespace MusicBeePlugin.Enhanced_lyrics
             this.headerCheckBox.TabIndex = 7;
             this.headerCheckBox.Text = "Hide Header";
             this.headerCheckBox.UseVisualStyleBackColor = true;
-            this.CustomSettingsButton.Click += new System.EventHandler(this.CustomSettingsButton_Click);
+            this.headerCheckBox.CheckedChanged += new System.EventHandler(this.HeaderCheckBox_CheckedChanged);
             //
             // LRCSettings
             //
