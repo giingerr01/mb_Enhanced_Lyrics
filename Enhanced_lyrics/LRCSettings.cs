@@ -40,6 +40,7 @@ namespace MusicBeePlugin.Enhanced_lyrics
         private bool _initializing;
         public event Action<string, int, FontStyle> FontSelectionChanged;
         public event Action<Color, bool> ActiveColorChanged;
+        public event Action<bool> CustomPanelSettingsChanged;
         public event Action<StringAlignment> LyricsAlignmentChanged;
         public event Action<bool> VerseBasedAlignmentChanged;
         public event Action<bool> AnimationEnabledChanged;
@@ -52,6 +53,7 @@ namespace MusicBeePlugin.Enhanced_lyrics
                 SystemColors.Control,
                 FontStyle.Regular,
                 Color.Black,
+                false,
                 false,
                 StringAlignment.Center,
                 false,
@@ -67,6 +69,7 @@ namespace MusicBeePlugin.Enhanced_lyrics
             FontStyle fontStyle,
             Color activeColor,
             bool useCustomColor,
+            bool useCustomPanelSettings,
             StringAlignment lyricsAlignment,
             bool verseBasedAlignment,
             bool animationEnabled,
@@ -93,6 +96,8 @@ namespace MusicBeePlugin.Enhanced_lyrics
             CustomColorCheckBox.ForeColor = useCustomColor
                 ? activeColor
                 : _defaultCheckBoxForeColor;
+            CustomPanelSettingsCheckBox.Checked = useCustomPanelSettings;
+            CustomColorCheckBox.Enabled = useCustomPanelSettings;
             CheckAnimBox.Checked = animationEnabled;
             CheckWordAnimBox.Checked = wordAnimationEnabled;
             _initializing = false;
@@ -221,6 +226,16 @@ namespace MusicBeePlugin.Enhanced_lyrics
                 ActiveColorChanged?.Invoke(_activeColor, false);
             }
 
+        }
+
+        private void CustomPanelSettingsCheckBox_CheckedChanged(object sender, EventArgs e)
+        {
+            bool useCustomPanelSettings = CustomPanelSettingsCheckBox.Checked;
+            CustomColorCheckBox.Enabled = useCustomPanelSettings;
+            if (!_initializing)
+            {
+                CustomPanelSettingsChanged?.Invoke(useCustomPanelSettings);
+            }
         }
 
         private void CheckAnimBox_CheckedChanged(object sender, EventArgs e)
