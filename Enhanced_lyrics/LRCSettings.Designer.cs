@@ -1,4 +1,4 @@
-/*
+﻿/*
     Copyright (C) 2026 Aditya Sharma (giingerr01)
 
     This file is part of mb_Enhanced_Lyrics.
@@ -97,28 +97,28 @@ namespace MusicBeePlugin.Enhanced_lyrics
             this.alignmentComboBox.SelectedIndexChanged += new System.EventHandler(this.AlignmentComboBox_SelectedIndexChanged);
             // 
             // CustomPanelSettingsCheckBox
-            //
+            // 
             this.CustomPanelSettingsCheckBox.AutoSize = true;
             this.CustomPanelSettingsCheckBox.Font = new System.Drawing.Font("Comic Sans MS", 8.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.CustomPanelSettingsCheckBox.Location = new System.Drawing.Point(267, 5);
+            this.CustomPanelSettingsCheckBox.Location = new System.Drawing.Point(263, 2);
             this.CustomPanelSettingsCheckBox.Margin = new System.Windows.Forms.Padding(2, 3, 2, 3);
             this.CustomPanelSettingsCheckBox.Name = "CustomPanelSettingsCheckBox";
-            this.CustomPanelSettingsCheckBox.Size = new System.Drawing.Size(178, 20);
+            this.CustomPanelSettingsCheckBox.Size = new System.Drawing.Size(165, 20);
             this.CustomPanelSettingsCheckBox.TabIndex = 5;
             this.CustomPanelSettingsCheckBox.Text = "Use custom panel settings";
             this.CustomPanelSettingsCheckBox.UseVisualStyleBackColor = true;
             this.CustomPanelSettingsCheckBox.CheckedChanged += new System.EventHandler(this.CustomPanelSettingsCheckBox_CheckedChanged);
-            //
+            // 
             // CustomSettingsButton
-            //
-            this.CustomSettingsButton.Location = new System.Drawing.Point(267, 34);
+            // 
+            this.CustomSettingsButton.Location = new System.Drawing.Point(262, 28);
             this.CustomSettingsButton.Name = "CustomSettingsButton";
-            this.CustomSettingsButton.Size = new System.Drawing.Size(178, 25);
+            this.CustomSettingsButton.Size = new System.Drawing.Size(158, 20);
             this.CustomSettingsButton.TabIndex = 6;
-            this.CustomSettingsButton.Text = "Custom view settings...";
+            this.CustomSettingsButton.Text = "Edit view";
             this.CustomSettingsButton.UseVisualStyleBackColor = true;
             this.CustomSettingsButton.Click += new System.EventHandler(this.CustomSettingsButton_Click);
-            //
+            // 
             // LRCSettings
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
