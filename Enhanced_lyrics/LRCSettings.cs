@@ -36,8 +36,10 @@ namespace MusicBeePlugin.Enhanced_lyrics
         private int _fontSize = 10;
         private FontStyle _fontStyle = FontStyle.Regular;
         private Color _activeColor = Color.Black;
-        private Color _defaultCheckBoxForeColor;
         private bool _initializing;
+        private bool _useCustomColor;
+        private bool _animationEnabled;
+        private bool _wordAnimationEnabled;
         public event Action<string, int, FontStyle> FontSelectionChanged;
         public event Action<Color, bool> ActiveColorChanged;
         public event Action<bool> CustomPanelSettingsChanged;
@@ -77,29 +79,24 @@ namespace MusicBeePlugin.Enhanced_lyrics
             )
         {
             InitializeComponent();
-            _defaultCheckBoxForeColor = CustomColorCheckBox.ForeColor;
             this.BackColor = bgColor;
             LyricsLabel.BackColor = Color.Transparent;
             fontSizeBox.BackColor = bgColor;
-            CustomColorCheckBox.UseVisualStyleBackColor = false;
-            CustomColorCheckBox.BackColor = bgColor;
+            CustomSettingsButton.BackColor = bgColor;
             _initializing = true;
             _font = font;
             _fontSize = fontSize;
             _fontStyle = fontStyle;
             _activeColor = activeColor;
+            _useCustomColor = useCustomColor;
+            _animationEnabled = animationEnabled;
+            _wordAnimationEnabled = wordAnimationEnabled;
 
             PreviewFontStyle();
 
             alignmentComboBox.SelectedIndex = GetAlignmentIndex(lyricsAlignment, verseBasedAlignment);
-            CustomColorCheckBox.Checked = useCustomColor;
-            CustomColorCheckBox.ForeColor = useCustomColor
-                ? activeColor
-                : _defaultCheckBoxForeColor;
             CustomPanelSettingsCheckBox.Checked = useCustomPanelSettings;
-            CustomColorCheckBox.Enabled = useCustomPanelSettings;
-            CheckAnimBox.Checked = animationEnabled;
-            CheckWordAnimBox.Checked = wordAnimationEnabled;
+            CustomSettingsButton.Enabled = useCustomPanelSettings;
             _initializing = false;
         }
 
@@ -191,71 +188,43 @@ namespace MusicBeePlugin.Enhanced_lyrics
 
         }
 
-        private void CustomColorCheckBox_CheckedChanged(object sender, EventArgs e)
+        private void CustomSettingsButton_Click(object sender, EventArgs e)
         {
-            if (_initializing)
+            if (!CustomPanelSettingsCheckBox.Checked)
             {
                 return;
             }
 
-            if (CustomColorCheckBox.Checked)
+            using (var settingsForm = new CustomViewSettingsForm(
+                _activeColor,
+                _useCustomColor,
+                _animationEnabled,
+                _wordAnimationEnabled))
             {
-                using (ColorDialog colorDialog = new ColorDialog())
+                if (settingsForm.ShowDialog(this) != DialogResult.OK)
                 {
-                    colorDialog.Color = _activeColor;
-                    colorDialog.FullOpen = true;
-
-                    if (colorDialog.ShowDialog() == DialogResult.OK)
-                    {
-                        _activeColor = colorDialog.Color;
-                        CustomColorCheckBox.ForeColor = _activeColor;
-                        ActiveColorChanged?.Invoke(_activeColor, true);
-                    }
-                    else
-                    {
-                        _initializing = true;
-                        CustomColorCheckBox.Checked = false;
-                        CustomColorCheckBox.ForeColor = _defaultCheckBoxForeColor;
-                        _initializing = false;
-                    }
+                    return;
                 }
-            }
-            else
-            {
-                CustomColorCheckBox.ForeColor = _defaultCheckBoxForeColor;
-                ActiveColorChanged?.Invoke(_activeColor, false);
-            }
 
+                _activeColor = settingsForm.ActiveColor;
+                _useCustomColor = settingsForm.UseCustomColor;
+                _animationEnabled = settingsForm.AnimationEnabled;
+                _wordAnimationEnabled = settingsForm.WordAnimationEnabled;
+
+                ActiveColorChanged?.Invoke(_activeColor, _useCustomColor);
+                AnimationEnabledChanged?.Invoke(_animationEnabled);
+                WordAnimationEnabledChanged?.Invoke(_wordAnimationEnabled);
+            }
         }
 
         private void CustomPanelSettingsCheckBox_CheckedChanged(object sender, EventArgs e)
         {
             bool useCustomPanelSettings = CustomPanelSettingsCheckBox.Checked;
-            CustomColorCheckBox.Enabled = useCustomPanelSettings;
+            CustomSettingsButton.Enabled = useCustomPanelSettings;
             if (!_initializing)
             {
                 CustomPanelSettingsChanged?.Invoke(useCustomPanelSettings);
             }
-        }
-
-        private void CheckAnimBox_CheckedChanged(object sender, EventArgs e)
-        {
-            if (_initializing)
-            {
-                return;
-            }
-
-            AnimationEnabledChanged?.Invoke(CheckAnimBox.Checked);
-        }
-
-        private void CheckWordAnimBox_CheckedChanged(object sender, EventArgs e)
-        {
-            if (_initializing)
-            {
-                return;
-            }
-
-            WordAnimationEnabledChanged?.Invoke(CheckWordAnimBox.Checked);
         }
     }
 }
