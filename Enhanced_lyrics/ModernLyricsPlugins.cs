@@ -93,7 +93,7 @@ namespace MusicBeePlugin
             Settings = lyricsSettings;
             LoadSettings();
             about.PluginInfoVersion = 1;
-            about.Name = "ELRC Lyrics";
+            about.Name = "";
             about.Description = "Enhanced synchronized (ELRC) lyrics panel.";
             about.Author = "Aditya Sharma (giingerr01)";
             about.TargetApplication = "ELRC Lyrics";
@@ -452,6 +452,8 @@ namespace MusicBeePlugin
         private void LoadCurrentTrackLyrics()
         {
             Control uiControl = _dockablePanel ?? (Control)_wordLyricsViewControl ?? _sweepLyricsViewControl;
+
+            //these non-presence of these threelines has given me a lot of pain....
             if (uiControl != null && uiControl.InvokeRequired)
             {
                 uiControl.BeginInvoke((Action)LoadCurrentTrackLyrics);
@@ -742,23 +744,24 @@ namespace MusicBeePlugin
         public List<ToolStripItem> GetMenuItems()
         {
             List<ToolStripItem> list = new List<ToolStripItem>();
-            list.Add(new ToolStripMenuItem("Reload Lyrics", null, (s, e) => LoadCurrentTrackLyrics()));
-            list.Add(new ToolStripMenuItem("Refresh panel", null, (s, e) => RefreshLyricsPanel()));
-            list.Add(new ToolStripSeparator());
-            list.Add(new ToolStripMenuItem("Copy Lyrics", null, (s, e) =>
-            {
-                if (!string.IsNullOrWhiteSpace(_currentRawLyrics))
-                {
-                    CopyLyrics(_currentRawLyrics);
-                }
-            }));
-            // list.Add(new ToolStripMenuItem("Paste Lyrics", null, (s, e) =>
+            // TODO: check if the rmeovein the menuitems and setting the name blank hiders the header permanentrly?
+            // list.Add(new ToolStripMenuItem("Reload Lyrics", null, (s, e) => LoadCurrentTrackLyrics()));
+            // list.Add(new ToolStripMenuItem("Refresh panel", null, (s, e) => RefreshLyricsPanel()));
+            // list.Add(new ToolStripSeparator());
+            // list.Add(new ToolStripMenuItem("Copy Lyrics", null, (s, e) =>
             // {
-            //     if (!string.IsNullOrWhiteSpace(_pastedLyrics))
+            //     if (!string.IsNullOrWhiteSpace(_currentRawLyrics))
             //     {
-            //         PasteLyrcis(_pastedLyrics);
+            //         CopyLyrics(_currentRawLyrics);
             //     }
             // }));
+            // // list.Add(new ToolStripMenuItem("Paste Lyrics", null, (s, e) =>
+            // // {
+            // //     if (!string.IsNullOrWhiteSpace(_pastedLyrics))
+            // //     {
+            // //         PasteLyrcis(_pastedLyrics);
+            // //     }
+            // // }));
 
             return list;
         }
