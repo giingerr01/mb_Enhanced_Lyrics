@@ -96,6 +96,7 @@ namespace MusicBeePlugin.Enhanced_lyrics
         private bool _snapScroll = true;
         private bool _animationEnabled = true;
         private bool _distanceDimmingEnabled = true;
+        private bool _artworkBackdropEnabled = true;
         private bool _verseBasedAlignment;
 
         private string _font = "Lucida Sans";
@@ -146,6 +147,17 @@ namespace MusicBeePlugin.Enhanced_lyrics
             Bitmap replacement = image == null ? null : new Bitmap(image);
             _backdropImage?.Dispose();
             _backdropImage = replacement;
+            Invalidate();
+        }
+
+        public void SetArtworkBackdropEnabled(bool enabled)
+        {
+            if (_artworkBackdropEnabled == enabled)
+            {
+                return;
+            }
+
+            _artworkBackdropEnabled = enabled;
             Invalidate();
         }
 

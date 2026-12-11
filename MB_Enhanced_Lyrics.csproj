@@ -125,6 +125,7 @@
     </Compile>
     <Compile Include="Enhanced_lyrics\WordByWordLyrics\Models\WordByWordLyricsModels.cs" />
     <Compile Include="Enhanced_lyrics\LyricsBackdrop.cs" />
+    <Compile Include="Enhanced_lyrics\CustomViewSettingsForm.cs" />
     <Compile Include="Enhanced_lyrics\LRCSettings.cs">
       <SubType>UserControl</SubType>
     </Compile>

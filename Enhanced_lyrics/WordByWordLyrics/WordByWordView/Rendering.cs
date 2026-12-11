@@ -34,7 +34,14 @@ namespace MusicBeePlugin.Enhanced_lyrics
         {
             Graphics graphics = e.Graphics;
             graphics.TextRenderingHint = TextRenderingHint.AntiAliasGridFit;
-            LyricsBackdrop.Draw(graphics, ClientRectangle, _backdropImage, BackColor);
+            if (_artworkBackdropEnabled)
+            {
+                LyricsBackdrop.Draw(graphics, ClientRectangle, _backdropImage, BackColor);
+            }
+            else
+            {
+                graphics.Clear(BackColor);
+            }
 
             if (_lines.Count == 0)
             {
