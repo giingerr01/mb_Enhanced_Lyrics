@@ -1,4 +1,4 @@
-/*
+﻿/*
     Copyright (C) 2026 Aditya Sharma (giingerr01)
 
     This file is part of mb_Enhanced_Lyrics.
@@ -19,14 +19,22 @@
 using System;
 using System.Drawing;
 using System.Drawing.Drawing2D;
+using System.Drawing.Imaging;
 
 namespace MusicBeePlugin.Enhanced_lyrics
 {
     internal static class LyricsBackdrop
     {
-        private const int BlurSourceSize = 128;
+        // Longest side, in pixels, of the shrunk copy of the artwork. This is the blur strength:
+        // the smaller it is, the more detail is thrown away before the picture is stretched back
+        // up to fill the panel. 128 left the picture almost sharp; try 16 (very soft) to 48 (soft).
+        private const int BlurSourceSize = 8;
+
+        // How strongly the panel's background colour is laid over the blurred picture (0-255).
+        // Higher = darker/flatter backdrop and easier-to-read lyrics.
         private const int OverlayAlpha = 145;
 
+        // Reads the artwork file and returns a tiny copy of it. The tiny size IS the blur.
         public static Bitmap CreateBlurredArtwork(string path)
         {
             Uri artworkUri;
@@ -39,14 +47,16 @@ namespace MusicBeePlugin.Enhanced_lyrics
                 float scale = Math.Min(1f, BlurSourceSize / (float)Math.Max(artwork.Width, artwork.Height));
                 int width = Math.Max(1, (int)Math.Round(artwork.Width * scale));
                 int height = Math.Max(1, (int)Math.Round(artwork.Height * scale));
-                var blurredArtwork = new Bitmap(width, height);
+
+                // PArgb is the pixel format GDI+ draws fastest.
+                var blurredArtwork = new Bitmap(width, height, PixelFormat.Format32bppPArgb);
 
                 try
                 {
                     using (Graphics graphics = Graphics.FromImage(blurredArtwork))
                     {
                         graphics.InterpolationMode = InterpolationMode.HighQualityBicubic;
-                        graphics.SmoothingMode = SmoothingMode.HighQuality;
+                        graphics.PixelOffsetMode = PixelOffsetMode.HighQuality;
                         graphics.DrawImage(artwork, new Rectangle(0, 0, width, height));
                     }
 
@@ -60,6 +70,8 @@ namespace MusicBeePlugin.Enhanced_lyrics
             }
         }
 
+        // Draws the backdrop straight onto a Graphics. The bicubic stretch is the expensive part,
+        // so for painting every frame use CreateBackdrop once and draw its result instead.
         public static void Draw(Graphics graphics, Rectangle bounds, Bitmap artwork, Color backgroundColor)
         {
             graphics.Clear(backgroundColor);
@@ -68,6 +80,7 @@ namespace MusicBeePlugin.Enhanced_lyrics
                 return;
             }
 
+            // "Cover" fit: fill the whole area, keep the aspect ratio, crop the overflow evenly.
             float scale = Math.Max(
                 bounds.Width / (float)artwork.Width,
                 bounds.Height / (float)artwork.Height);
@@ -82,8 +95,24 @@ namespace MusicBeePlugin.Enhanced_lyrics
             GraphicsState state = graphics.Save();
             try
             {
+                graphics.SetClip(bounds);
                 graphics.InterpolationMode = InterpolationMode.HighQualityBicubic;
-                graphics.DrawImage(artwork, destination);
+                graphics.PixelOffsetMode = PixelOffsetMode.HighQuality;
+
+                // Mirroring at the edges stops the stretch from fading to a faint border.
+                using (var attributes = new ImageAttributes())
+                {
+                    attributes.SetWrapMode(WrapMode.TileFlipXY);
+                    graphics.DrawImage(
+                        artwork,
+                        Rectangle.Round(destination),
+                        0,
+                        0,
+                        artwork.Width,
+                        artwork.Height,
+                        GraphicsUnit.Pixel,
+                        attributes);
+                }
             }
             finally
             {
@@ -93,6 +122,34 @@ namespace MusicBeePlugin.Enhanced_lyrics
             using (var overlay = new SolidBrush(Color.FromArgb(OverlayAlpha, backgroundColor)))
             {
                 graphics.FillRectangle(overlay, bounds);
+            }
+        }
+
+        // Renders the finished backdrop (blurred picture + tint) once, at the panel's exact size.
+        // Keep the result in a field and draw it 1:1 on every paint; make a new one only when the
+        // artwork, the panel size or the background colour changes. Dispose the old one first.
+        public static Bitmap CreateBackdrop(Bitmap blurredArtwork, Size size, Color backgroundColor)
+        {
+            if (size.Width <= 0 || size.Height <= 0)
+            {
+                return null;
+            }
+
+            var backdrop = new Bitmap(size.Width, size.Height, PixelFormat.Format32bppPArgb);
+
+            try
+            {
+                using (Graphics graphics = Graphics.FromImage(backdrop))
+                {
+                    Draw(graphics, new Rectangle(Point.Empty, size), blurredArtwork, backgroundColor);
+                }
+
+                return backdrop;
+            }
+            catch
+            {
+                backdrop.Dispose();
+                throw;
             }
         }
     }
