@@ -98,7 +98,7 @@ namespace MusicBeePlugin
             about.Name = "ELRC LYRICS";
             about.Description = "Enhanced synchronized (ELRC) lyrics panel.";
             about.Author = "Aditya Sharma (giingerr01)";
-            about.TargetApplication = _showPanelHeader ? "ELRC Lyrics" : "";
+            about.TargetApplication = "";
             about.Type = PluginType.PanelView;
             about.VersionMajor = 2;
             about.VersionMinor = 5;
@@ -147,7 +147,6 @@ namespace MusicBeePlugin
             lyricsSettings["VerseBasedAlignment"] = _verseBasedAlignment;
             lyricsSettings["AnimationEnabled"] = _animationEnabled;
             lyricsSettings["WordAnimationEnabled"] = _wordAnimationEnabled;
-            lyricsSettings["ShowPanelHeader"] = _showPanelHeader;
 
             //attach the root
             settingsJson["Lyrics-Settings"] = lyricsSettings;
@@ -312,6 +311,7 @@ namespace MusicBeePlugin
             _wordLyricsViewControl = new WordByWordLyricsViewControl { Dock = DockStyle.Fill };
             _sweepLyricsViewControl.SeekRequested += SeekToLyricsPosition;
             _wordLyricsViewControl.SeekRequested += SeekToLyricsPosition;
+            CreateLyricsContextMenu();
 
             //ge the skin color for the background panel
             _lyricsPanelBackgroundColor = GetSkinPanelBackgroundColor();
@@ -704,6 +704,8 @@ namespace MusicBeePlugin
             }
             _sweepLyricsViewControl?.Dispose();
             _wordLyricsViewControl?.Dispose();
+            _lyricsContextMenu?.Dispose();
+            _lyricsContextMenu = null;
             _sweepLyricsViewControl = null;
             _wordLyricsViewControl = null;
         }
@@ -751,6 +753,45 @@ namespace MusicBeePlugin
             System.Windows.Forms.Clipboard.GetData(text);
             // System.Windows.Forms.Clipboard.GetText(_pastedLyrics);
         }
+
+        private ContextMenuStrip _lyricsContextMenu;
+
+        private void CreateLyricsContextMenu()
+        {
+            _lyricsContextMenu = new ContextMenuStrip();
+
+            var refreshItem = new ToolStripMenuItem(
+                "Refresh Lyrics",
+                null,
+                (s, e) => RefreshLyricsPanel()
+            );
+
+            var copyItem = new ToolStripMenuItem(
+                "Copy Lyrics",
+                null,
+                (s, e) =>
+                {
+                    if (!string.IsNullOrWhiteSpace(_currentRawLyrics))
+                    {
+                        CopyLyrics(_currentRawLyrics);
+                    }
+                }
+            );
+
+            _lyricsContextMenu.Items.Add(refreshItem);
+            _lyricsContextMenu.Items.Add(copyItem);
+
+            _lyricsContextMenu.Opening += (s, e) =>
+            {
+                copyItem.Enabled =
+                    !string.IsNullOrWhiteSpace(_currentRawLyrics);
+            };
+
+            // Attach to both lyrics views
+            _sweepLyricsViewControl.ContextMenuStrip = _lyricsContextMenu;
+            _wordLyricsViewControl.ContextMenuStrip = _lyricsContextMenu;
+        }
+
         public List<ToolStripItem> GetMenuItems()
         {
             List<ToolStripItem> list = new List<ToolStripItem>();
@@ -789,7 +830,6 @@ namespace MusicBeePlugin
             _animationEnabled = Settings.Value<bool?>("AnimationEnabled") ?? true;
             _wordAnimationEnabled = Settings.Value<bool?>("WordAnimationEnabled") ?? true;
             _verseBasedAlignment = Settings.Value<bool?>("VerseBasedAlignment") ?? false;
-            _showPanelHeader = Settings.Value<bool?>("ShowPanelHeader") ?? false;
 
             string savedAlignment = Settings.Value<string>("LyricsAlignment");
             if (Enum.TryParse(savedAlignment, true, out StringAlignment alignment) &&
