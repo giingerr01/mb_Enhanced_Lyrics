@@ -42,6 +42,7 @@ namespace MusicBeePlugin.Enhanced_lyrics
         private bool _layoutDirty = true;
         private float _scrollY;
         private bool _animationEnabled = true;
+        private bool _distanceDimmingEnabled = true;
         private string _font = "Comic Sans";
         private int _fontSize = 12;
         private FontStyle _fontStyle = FontStyle.Bold;
@@ -155,6 +156,17 @@ namespace MusicBeePlugin.Enhanced_lyrics
             }
 
             _animationEnabled = enabled;
+            Invalidate();
+        }
+
+        public void SetDistanceDimmingEnabled(bool enabled)
+        {
+            if (_distanceDimmingEnabled == enabled)
+            {
+                return;
+            }
+
+            _distanceDimmingEnabled = enabled;
             Invalidate();
         }
 
@@ -323,10 +335,6 @@ namespace MusicBeePlugin.Enhanced_lyrics
                     continue;
                 }
 
-                int distance = Math.Abs(i - _currentIndex);
-                int brushIndex = i < _currentIndex
-                    ? _dimBrushes.Length - 1
-                    : Math.Max(0, Math.Min(distance - 1, _dimBrushes.Length - 1));
                 bool isActive = _lyrics.IsSynchronized && i == _currentIndex;
                 if (isActive)
                 {
@@ -334,7 +342,21 @@ namespace MusicBeePlugin.Enhanced_lyrics
                 }
                 else if (_lyrics.IsSynchronized && _currentIndex >= 0)
                 {
-                    g.DrawString(text, _inactiveFont, _dimBrushes[brushIndex], rect, _lineFormat);
+                    Brush brush;
+                    if (!_distanceDimmingEnabled)
+                    {
+                        brush = _inactiveBrush;
+                    }
+                    else
+                    {
+                        int distance = Math.Abs(i - _currentIndex);
+                        int brushIndex = i < _currentIndex
+                            ? _dimBrushes.Length - 1
+                            : Math.Max(0, Math.Min(distance - 1, _dimBrushes.Length - 1));
+                        brush = _dimBrushes[brushIndex];
+                    }
+
+                    g.DrawString(text, _inactiveFont, brush, rect, _lineFormat);
                 }
                 else
                 {
