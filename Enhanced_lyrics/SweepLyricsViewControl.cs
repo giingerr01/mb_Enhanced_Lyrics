@@ -53,6 +53,7 @@ namespace MusicBeePlugin.Enhanced_lyrics
 
         private SolidBrush _activeBrush = new SolidBrush(Color.DodgerBlue);
         private SolidBrush _inactiveBrush = new SolidBrush(Color.DimGray);
+        private Bitmap _backdropImage;
         //this line below uses up to 6 line index for diming it is set to 3 for now it looks good in the 3 index mode btw!
         // private static readonly float[] DimAmounts = { 0.90f, 0.75f, 0.60f, 0.45f, 0.30f, 0.15f, 0.10f };
 
@@ -82,6 +83,14 @@ namespace MusicBeePlugin.Enhanced_lyrics
         }
 
         public event Action<TimeSpan> SeekRequested;
+
+        public void SetBackdropImage(Image image)
+        {
+            Bitmap replacement = image == null ? null : new Bitmap(image);
+            _backdropImage?.Dispose();
+            _backdropImage = replacement;
+            Invalidate();
+        }
 
         public void SetActiveColor(Color color)
         {
@@ -282,7 +291,7 @@ namespace MusicBeePlugin.Enhanced_lyrics
             g.TextRenderingHint = TextRenderingHint.AntiAliasGridFit;
             // g.SmoothingMode = SmoothingMode.AntiAlias; //smoothing modeis for glyphs and vector texts like star icon and heart icon
             g.InterpolationMode = InterpolationMode.HighQualityBicubic; //high quality bicubic mode as musicbee has docable and resizeable panel
-            g.Clear(BackColor);
+            LyricsBackdrop.Draw(g, ClientRectangle, _backdropImage, BackColor);
 
             if (_layoutDirty)
             {
@@ -447,6 +456,7 @@ namespace MusicBeePlugin.Enhanced_lyrics
                 _activeBrush?.Dispose();
                 _inactiveBrush?.Dispose();
                 _inactiveFont?.Dispose();
+                _backdropImage?.Dispose();
                 _lineFormat?.Dispose();
                 foreach (SolidBrush brush in _dimBrushes)
                 {
