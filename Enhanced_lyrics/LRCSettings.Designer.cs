@@ -52,7 +52,6 @@ namespace MusicBeePlugin.Enhanced_lyrics
             this.alignmentComboBox = new System.Windows.Forms.ComboBox();
             this.CustomPanelSettingsCheckBox = new System.Windows.Forms.CheckBox();
             this.CustomSettingsButton = new System.Windows.Forms.Button();
-            this.headerCheckBox = new System.Windows.Forms.CheckBox();
             this.SuspendLayout();
             //
             // LyricsLabel
@@ -120,24 +119,12 @@ namespace MusicBeePlugin.Enhanced_lyrics
             this.CustomSettingsButton.UseVisualStyleBackColor = true;
             this.CustomSettingsButton.Click += new System.EventHandler(this.CustomSettingsButton_Click);
             //
-            // headerCheckBox
-            //
-            this.headerCheckBox.AutoSize = true;
-            this.headerCheckBox.Location = new System.Drawing.Point(265, 3);
-            this.headerCheckBox.Name = "headerCheckBox";
-            this.headerCheckBox.Size = new System.Drawing.Size(86, 17);
-            this.headerCheckBox.TabIndex = 7;
-            this.headerCheckBox.Text = "Hide Header";
-            this.headerCheckBox.UseVisualStyleBackColor = true;
-            this.headerCheckBox.CheckedChanged += new System.EventHandler(this.HeaderCheckBox_CheckedChanged);
-            //
             // LRCSettings
             //
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.AutoSize = true;
             this.BackColor = System.Drawing.SystemColors.Control;
-            this.Controls.Add(this.headerCheckBox);
             this.Controls.Add(this.CustomSettingsButton);
             this.Controls.Add(this.CustomPanelSettingsCheckBox);
             this.Controls.Add(this.alignmentComboBox);
@@ -159,6 +146,5 @@ namespace MusicBeePlugin.Enhanced_lyrics
         private System.Windows.Forms.ComboBox alignmentComboBox;
         private System.Windows.Forms.CheckBox CustomPanelSettingsCheckBox;
         private System.Windows.Forms.Button CustomSettingsButton;
-        private System.Windows.Forms.CheckBox headerCheckBox;
     }
 }

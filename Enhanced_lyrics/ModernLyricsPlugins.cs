@@ -37,7 +37,6 @@ namespace MusicBeePlugin
         private bool _verseBasedAlignment;
         private string _font = "Lucida Sans";
         private Color _bgColor = Color.White;
-        private bool _showPanelHeader = false;
         private bool _useCustomColor = false;
         private bool _useCustomPanelSettings;
         private bool _animationEnabled = true;
@@ -174,7 +173,7 @@ namespace MusicBeePlugin
             _bgColor = GetSettingsPanelBgColor();
             lrcSettings = new LRCSettings(
                 _font, _fontSize, _bgColor, _fontStyle, _activeColor, _useCustomColor, _useCustomPanelSettings,
-                _lyricsAlignment, _verseBasedAlignment, _animationEnabled, _wordAnimationEnabled, _showPanelHeader)
+                _lyricsAlignment, _verseBasedAlignment, _animationEnabled, _wordAnimationEnabled)
             {
                 Dock = DockStyle.Fill
             };
@@ -259,13 +258,6 @@ namespace MusicBeePlugin
                 {
                     _wordLyricsViewControl?.SetAnimationEnabled(_wordAnimationEnabled);
                 });
-            };
-
-            lrcSettings.PanelHeaderVisibilityChanged += showPanelHeader =>
-            {
-                _showPanelHeader = showPanelHeader;
-                about.TargetApplication = _showPanelHeader ? "ELRC Lyrics" : "";
-                SaveSettings();
             };
 
             configPanel.Controls.Add(lrcSettings);
