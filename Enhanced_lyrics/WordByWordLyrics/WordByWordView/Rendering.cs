@@ -135,7 +135,11 @@ namespace MusicBeePlugin.Enhanced_lyrics
 
             // Sung lines stay at maximum dimming; upcoming lines fade with distance.
             Brush brush;
-            if (_focusOrdinal < 0)
+            if (!_distanceDimmingEnabled)
+            {
+                brush = _inactiveBrush;
+            }
+            else if (_focusOrdinal < 0)
             {
                 brush = _inactiveBrush;
             }
@@ -157,7 +161,19 @@ namespace MusicBeePlugin.Enhanced_lyrics
             float reveal = line.Reveal;
             Color activeColor;
             Color inactiveColor;
-            if (_focusOrdinal >= 0 && line.Ordinal != _focusOrdinal && _currentPosition > line.End)
+            if (!_distanceDimmingEnabled)
+            {
+                bool isInactive = _focusOrdinal >= 0 &&
+                    line.Ordinal != _focusOrdinal &&
+                    _currentPosition > line.End;
+                int activeAlpha = (int)(255f * reveal);
+                int inactiveAlpha = (int)(128f * reveal);
+                activeColor = isInactive
+                    ? Color.FromArgb(inactiveAlpha, Color.White)
+                    : Color.FromArgb(activeAlpha, Color.White);
+                inactiveColor = Color.FromArgb(inactiveAlpha, Color.White);
+            }
+            else if (_focusOrdinal >= 0 && line.Ordinal != _focusOrdinal && _currentPosition > line.End)
             {
                 int distance = Math.Abs(line.Ordinal - _focusOrdinal);
                 int index = line.Ordinal < _focusOrdinal
