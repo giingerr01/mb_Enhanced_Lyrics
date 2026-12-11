@@ -53,9 +53,9 @@ namespace MusicBeePlugin.Enhanced_lyrics
             this.CustomPanelSettingsCheckBox = new System.Windows.Forms.CheckBox();
             this.CustomSettingsButton = new System.Windows.Forms.Button();
             this.SuspendLayout();
-            //
+            // 
             // LyricsLabel
-            //
+            // 
             this.LyricsLabel.AutoSize = true;
             this.LyricsLabel.Font = new System.Drawing.Font("Segoe UI Semibold", 9.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.LyricsLabel.Location = new System.Drawing.Point(-2, 0);
@@ -65,9 +65,9 @@ namespace MusicBeePlugin.Enhanced_lyrics
             this.LyricsLabel.TabIndex = 0;
             this.LyricsLabel.Text = "ELRC Lyrics :";
             this.LyricsLabel.Click += new System.EventHandler(this.LyricsLabel_Click);
-            //
+            // 
             // fontSizeBox
-            //
+            // 
             this.fontSizeBox.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
             this.fontSizeBox.Cursor = System.Windows.Forms.Cursors.Arrow;
             this.fontSizeBox.Location = new System.Drawing.Point(82, 28);
@@ -77,9 +77,9 @@ namespace MusicBeePlugin.Enhanced_lyrics
             this.fontSizeBox.Size = new System.Drawing.Size(178, 20);
             this.fontSizeBox.TabIndex = 1;
             this.fontSizeBox.Click += new System.EventHandler(this.FontSelctor_Click);
-            //
+            // 
             // alignmentComboBox
-            //
+            // 
             this.alignmentComboBox.BackColor = System.Drawing.SystemColors.Control;
             this.alignmentComboBox.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             this.alignmentComboBox.Font = new System.Drawing.Font("Comic Sans MS", 8.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
@@ -95,32 +95,31 @@ namespace MusicBeePlugin.Enhanced_lyrics
             this.alignmentComboBox.Size = new System.Drawing.Size(178, 24);
             this.alignmentComboBox.TabIndex = 4;
             this.alignmentComboBox.SelectedIndexChanged += new System.EventHandler(this.AlignmentComboBox_SelectedIndexChanged);
-            //
+            // 
             // CustomPanelSettingsCheckBox
-            //
+            // 
             this.CustomPanelSettingsCheckBox.AutoSize = true;
             this.CustomPanelSettingsCheckBox.Font = new System.Drawing.Font("Comic Sans MS", 8.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.CustomPanelSettingsCheckBox.Location = new System.Drawing.Point(82, 53);
+            this.CustomPanelSettingsCheckBox.Location = new System.Drawing.Point(82, 52);
             this.CustomPanelSettingsCheckBox.Margin = new System.Windows.Forms.Padding(2, 3, 2, 3);
             this.CustomPanelSettingsCheckBox.Name = "CustomPanelSettingsCheckBox";
-            this.CustomPanelSettingsCheckBox.Size = new System.Drawing.Size(67, 20);
+            this.CustomPanelSettingsCheckBox.Size = new System.Drawing.Size(15, 14);
             this.CustomPanelSettingsCheckBox.TabIndex = 5;
-            this.CustomPanelSettingsCheckBox.Text = "Enabled";
             this.CustomPanelSettingsCheckBox.UseVisualStyleBackColor = true;
             this.CustomPanelSettingsCheckBox.CheckedChanged += new System.EventHandler(this.CustomPanelSettingsCheckBox_CheckedChanged);
-            //
+            // 
             // CustomSettingsButton
-            //
-            this.CustomSettingsButton.Location = new System.Drawing.Point(154, 53);
+            // 
+            this.CustomSettingsButton.Location = new System.Drawing.Point(81, 66);
             this.CustomSettingsButton.Name = "CustomSettingsButton";
-            this.CustomSettingsButton.Size = new System.Drawing.Size(68, 19);
+            this.CustomSettingsButton.Size = new System.Drawing.Size(77, 21);
             this.CustomSettingsButton.TabIndex = 6;
             this.CustomSettingsButton.Text = "Advance";
             this.CustomSettingsButton.UseVisualStyleBackColor = true;
             this.CustomSettingsButton.Click += new System.EventHandler(this.CustomSettingsButton_Click);
-            //
+            // 
             // LRCSettings
-            //
+            // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.AutoSize = true;
