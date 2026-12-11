@@ -16,18 +16,20 @@
     You should have received a copy of the GNU General Public License
     along with mb_Enhanced_Lyrics. If not, see <http://www.gnu.org/licenses/>.
 */
+using System;
 using System.Drawing;
 using System.Windows.Forms;
 
 namespace MusicBeePlugin.Enhanced_lyrics
 {
-    internal sealed class CustomViewSettingsForm : Form
+    internal sealed partial class CustomViewSettingsForm : Form
     {
-        private readonly CheckBox _customColorCheckBox;
-        private readonly Button _colorButton;
-        private readonly CheckBox _lineAnimationCheckBox;
-        private readonly CheckBox _wordAnimationCheckBox;
         private Color _activeColor;
+
+        public CustomViewSettingsForm()
+            : this(Color.Black, false, true, true)
+        {
+        }
 
         public CustomViewSettingsForm(
             Color activeColor,
@@ -36,73 +38,12 @@ namespace MusicBeePlugin.Enhanced_lyrics
             bool wordAnimationEnabled)
         {
             _activeColor = activeColor;
-            Text = "Custom View Settings";
-            FormBorderStyle = FormBorderStyle.FixedDialog;
-            MaximizeBox = false;
-            MinimizeBox = false;
-            ShowInTaskbar = false;
-            StartPosition = FormStartPosition.CenterParent;
-            ClientSize = new Size(360, 176);
+            InitializeComponent();
 
-            _customColorCheckBox = new CheckBox
-            {
-                AutoSize = true,
-                Location = new Point(16, 16),
-                Text = "Use a custom active-line color",
-                Checked = useCustomColor
-            };
-            Controls.Add(_customColorCheckBox);
-
-            _colorButton = new Button
-            {
-                Location = new Point(36, 44),
-                Size = new Size(140, 26),
-                Text = "Choose color...",
-                Enabled = useCustomColor
-            };
-            _colorButton.Click += ChooseColor;
-            Controls.Add(_colorButton);
-
-            _lineAnimationCheckBox = new CheckBox
-            {
-                AutoSize = true,
-                Location = new Point(16, 82),
-                Text = "Enable line-by-line animation",
-                Checked = animationEnabled
-            };
-            Controls.Add(_lineAnimationCheckBox);
-
-            _wordAnimationCheckBox = new CheckBox
-            {
-                AutoSize = true,
-                Location = new Point(16, 108),
-                Text = "Enable word-by-word animation",
-                Checked = wordAnimationEnabled
-            };
-            Controls.Add(_wordAnimationCheckBox);
-
-            _customColorCheckBox.CheckedChanged += (sender, args) =>
-                _colorButton.Enabled = _customColorCheckBox.Checked;
-
-            var okButton = new Button
-            {
-                DialogResult = DialogResult.OK,
-                Location = new Point(188, 140),
-                Size = new Size(72, 26),
-                Text = "OK"
-            };
-            Controls.Add(okButton);
-
-            var cancelButton = new Button
-            {
-                DialogResult = DialogResult.Cancel,
-                Location = new Point(268, 140),
-                Size = new Size(76, 26),
-                Text = "Cancel"
-            };
-            Controls.Add(cancelButton);
-            AcceptButton = okButton;
-            CancelButton = cancelButton;
+            _customColorCheckBox.Checked = useCustomColor;
+            _colorButton.Enabled = useCustomColor;
+            _lineAnimationCheckBox.Checked = animationEnabled;
+            _wordAnimationCheckBox.Checked = wordAnimationEnabled;
         }
 
         public Color ActiveColor { get { return _activeColor; } }
@@ -110,7 +51,7 @@ namespace MusicBeePlugin.Enhanced_lyrics
         public bool AnimationEnabled { get { return _lineAnimationCheckBox.Checked; } }
         public bool WordAnimationEnabled { get { return _wordAnimationCheckBox.Checked; } }
 
-        private void ChooseColor(object sender, System.EventArgs e)
+        private void ChooseColor(object sender, EventArgs e)
         {
             using (var colorDialog = new ColorDialog
             {
@@ -125,17 +66,9 @@ namespace MusicBeePlugin.Enhanced_lyrics
             }
         }
 
-        private void InitializeComponent()
+        private void CustomColorCheckBox_CheckedChanged(object sender, EventArgs e)
         {
-            this.SuspendLayout();
-            // 
-            // CustomViewSettingsForm
-            // 
-            this.BackColor = System.Drawing.SystemColors.InactiveCaption;
-            this.ClientSize = new System.Drawing.Size(523, 183);
-            this.Name = "CustomViewSettingsForm";
-            this.ResumeLayout(false);
-
+            _colorButton.Enabled = _customColorCheckBox.Checked;
         }
     }
 }

@@ -34,15 +34,16 @@ namespace MusicBeePlugin
         private int _fontSize = 10;
         private Control _dockablePanel;
         private LRCSettings lrcSettings;
+        private bool _verseBasedAlignment;
         private string _font = "Lucida Sans";
         private Color _bgColor = Color.White;
+        private bool _showPanelHeader = false;
         private bool _useCustomColor = false;
         private bool _useCustomPanelSettings;
         private bool _animationEnabled = true;
-        private bool _wordAnimationEnabled = true;
-        private bool _verseBasedAlignment;
         private Color _activeColor = Color.Black;
         private Color _inactiveColor = Color.Gray;
+        private bool _wordAnimationEnabled = true;
         private Color _lyricsPanelBackgroundColor = Color.White;
         private Color _lyricsPanelForegroundColor = Color.Black;
         private static readonly Color DefaultLyricsBackgroundColor = Color.FromArgb(24, 24, 24);
@@ -93,10 +94,11 @@ namespace MusicBeePlugin
             Settings = lyricsSettings;
             LoadSettings();
             about.PluginInfoVersion = 1;
-            about.Name = "";
+            //blanck name for testing
+            about.Name = "ELRC LYRICS";
             about.Description = "Enhanced synchronized (ELRC) lyrics panel.";
             about.Author = "Aditya Sharma (giingerr01)";
-            about.TargetApplication = "ELRC Lyrics";
+            about.TargetApplication = _showPanelHeader ? "ELRC Lyrics" : "";
             about.Type = PluginType.PanelView;
             about.VersionMajor = 2;
             about.VersionMinor = 5;
@@ -145,6 +147,7 @@ namespace MusicBeePlugin
             lyricsSettings["VerseBasedAlignment"] = _verseBasedAlignment;
             lyricsSettings["AnimationEnabled"] = _animationEnabled;
             lyricsSettings["WordAnimationEnabled"] = _wordAnimationEnabled;
+            lyricsSettings["ShowPanelHeader"] = _showPanelHeader;
 
             //attach the root
             settingsJson["Lyrics-Settings"] = lyricsSettings;
@@ -779,6 +782,7 @@ namespace MusicBeePlugin
             _animationEnabled = Settings.Value<bool?>("AnimationEnabled") ?? true;
             _wordAnimationEnabled = Settings.Value<bool?>("WordAnimationEnabled") ?? true;
             _verseBasedAlignment = Settings.Value<bool?>("VerseBasedAlignment") ?? false;
+            _showPanelHeader = Settings.Value<bool?>("ShowPanelHeader") ?? false;
 
             string savedAlignment = Settings.Value<string>("LyricsAlignment");
             if (Enum.TryParse(savedAlignment, true, out StringAlignment alignment) &&
