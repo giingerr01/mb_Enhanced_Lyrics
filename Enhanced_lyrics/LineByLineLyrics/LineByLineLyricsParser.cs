@@ -1,4 +1,4 @@
-/*
+﻿/*
     Copyright (C) 2026 Aditya Sharma (giingerr01)
 
     This file is part of mb_Enhanced_Lyrics.
@@ -17,7 +17,7 @@
     along with mb_Enhanced_Lyrics. If not, see <http://www.gnu.org/licenses/>.
 
 */
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
