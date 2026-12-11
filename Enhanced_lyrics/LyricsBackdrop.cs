@@ -30,7 +30,7 @@ namespace MusicBeePlugin.Enhanced_lyrics
         // up to fill the panel. 128 left the picture almost sharp; try 16 (very soft) to 48 (soft).
         private const int BlurSourceSize = 8;
 
-        // How strongly the panel's background colour is laid over the blurred picture (0-255).
+        // hwo much strong the panel color in background is lain over the blurrerd picture it 0 to 255
         // Higher = darker/flatter backdrop and easier-to-read lyrics.
         private const int OverlayAlpha = 145;
 
@@ -62,9 +62,10 @@ namespace MusicBeePlugin.Enhanced_lyrics
 
                     return blurredArtwork;
                 }
-                catch
+                catch (Exception ex)
                 {
                     blurredArtwork.Dispose();
+                    Logger.Log("Draw backdrop erro: " + ex);
                     throw;
                 }
             }
