@@ -60,6 +60,7 @@ namespace MusicBeePlugin.Enhanced_lyrics
                         graphics.DrawImage(artwork, new Rectangle(0, 0, width, height));
                     }
 
+                    blurredArtwork.RotateFlip(RotateFlipType.RotateNoneFlipY);
                     return blurredArtwork;
                 }
                 catch (Exception ex)
