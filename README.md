@@ -90,7 +90,7 @@ Do not commit this machine-specific file. The build commands above explicitly di
 
 ### Configure, confirm, and uninstall
 
-- Configure the plugin through MusicBee's plugin configuration UI. Available settings include font and size, highlight color, text alignment, and line-by-line/word-by-word animations; settings are saved automatically.
+- Configure the plugin through MusicBee's plugin configuration UI. By default, lyrics use a dark, artwork-backed palette with fully opaque white active text and uniformly 50%-opacity white inactive text. Enable **Use custom panel settings** to use MusicBee's skin colors and distance-based dimming. The mode and other settings are saved automatically.
 - To confirm it loaded, check that **ELRC Lyrics** is listed and enabled in MusicBee's plugin manager, then show its dockable panel while a track is playing.
 - To uninstall, close MusicBee and remove `mb_Enhanced_Lyrics.dll` from the MusicBee `Plugins` folder, then restart MusicBee. Plugin settings are stored under the path MusicBee provides for persistent plugin storage, in the `LrcSettings` subfolder; remove that folder only if you also want to reset the saved settings and log.
 
