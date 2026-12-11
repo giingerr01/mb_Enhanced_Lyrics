@@ -70,5 +70,15 @@ namespace MusicBeePlugin.Enhanced_lyrics
         {
             _colorButton.Enabled = _customColorCheckBox.Checked;
         }
+
+        private void CustomViewSettingsForm_Load(object sender, EventArgs e)
+        {
+
+        }
+
+        private void _lineAnimationCheckBox_CheckedChanged(object sender, EventArgs e)
+        {
+
+        }
     }
 }
