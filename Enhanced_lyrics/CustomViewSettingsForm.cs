@@ -1,4 +1,4 @@
-/*
+﻿/*
     Copyright (C) 2026 Aditya Sharma (giingerr01)
 
     This file is part of mb_Enhanced_Lyrics.
@@ -123,6 +123,19 @@ namespace MusicBeePlugin.Enhanced_lyrics
                     _activeColor = colorDialog.Color;
                 }
             }
+        }
+
+        private void InitializeComponent()
+        {
+            this.SuspendLayout();
+            // 
+            // CustomViewSettingsForm
+            // 
+            this.BackColor = System.Drawing.SystemColors.InactiveCaption;
+            this.ClientSize = new System.Drawing.Size(523, 183);
+            this.Name = "CustomViewSettingsForm";
+            this.ResumeLayout(false);
+
         }
     }
 }

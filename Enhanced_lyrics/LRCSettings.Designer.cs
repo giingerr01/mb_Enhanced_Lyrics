@@ -100,20 +100,20 @@ namespace MusicBeePlugin.Enhanced_lyrics
             // 
             this.CustomPanelSettingsCheckBox.AutoSize = true;
             this.CustomPanelSettingsCheckBox.Font = new System.Drawing.Font("Comic Sans MS", 8.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.CustomPanelSettingsCheckBox.Location = new System.Drawing.Point(263, 2);
+            this.CustomPanelSettingsCheckBox.Location = new System.Drawing.Point(263, 6);
             this.CustomPanelSettingsCheckBox.Margin = new System.Windows.Forms.Padding(2, 3, 2, 3);
             this.CustomPanelSettingsCheckBox.Name = "CustomPanelSettingsCheckBox";
-            this.CustomPanelSettingsCheckBox.Size = new System.Drawing.Size(165, 20);
+            this.CustomPanelSettingsCheckBox.Size = new System.Drawing.Size(67, 20);
             this.CustomPanelSettingsCheckBox.TabIndex = 5;
-            this.CustomPanelSettingsCheckBox.Text = "Use custom panel settings";
+            this.CustomPanelSettingsCheckBox.Text = "Enabled";
             this.CustomPanelSettingsCheckBox.UseVisualStyleBackColor = true;
             this.CustomPanelSettingsCheckBox.CheckedChanged += new System.EventHandler(this.CustomPanelSettingsCheckBox_CheckedChanged);
             // 
             // CustomSettingsButton
             // 
-            this.CustomSettingsButton.Location = new System.Drawing.Point(262, 28);
+            this.CustomSettingsButton.Location = new System.Drawing.Point(262, 27);
             this.CustomSettingsButton.Name = "CustomSettingsButton";
-            this.CustomSettingsButton.Size = new System.Drawing.Size(158, 20);
+            this.CustomSettingsButton.Size = new System.Drawing.Size(68, 19);
             this.CustomSettingsButton.TabIndex = 6;
             this.CustomSettingsButton.Text = "Edit view";
             this.CustomSettingsButton.UseVisualStyleBackColor = true;
@@ -132,7 +132,7 @@ namespace MusicBeePlugin.Enhanced_lyrics
             this.Controls.Add(this.LyricsLabel);
             this.Margin = new System.Windows.Forms.Padding(2, 3, 2, 3);
             this.Name = "LRCSettings";
-            this.Size = new System.Drawing.Size(553, 112);
+            this.Size = new System.Drawing.Size(557, 112);
             this.Load += new System.EventHandler(this.LRCSettings_Load);
             this.ResumeLayout(false);
             this.PerformLayout();
