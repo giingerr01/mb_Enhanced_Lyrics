@@ -95,6 +95,7 @@ namespace MusicBeePlugin.Enhanced_lyrics
         private bool _layoutDirty = true;
         private bool _snapScroll = true;
         private bool _animationEnabled = true;
+        private bool _distanceDimmingEnabled = true;
         private bool _verseBasedAlignment;
 
         private string _font = "Lucida Sans";
@@ -227,6 +228,17 @@ namespace MusicBeePlugin.Enhanced_lyrics
             }
 
             _animationEnabled = enabled;
+            Invalidate();
+        }
+
+        public void SetDistanceDimmingEnabled(bool enabled)
+        {
+            if (_distanceDimmingEnabled == enabled)
+            {
+                return;
+            }
+
+            _distanceDimmingEnabled = enabled;
             Invalidate();
         }
 
