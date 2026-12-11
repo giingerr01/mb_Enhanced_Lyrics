@@ -405,6 +405,7 @@ namespace MusicBeePlugin
                 _sweepLyricsViewControl.SetActiveColor(activeColor);
                 _sweepLyricsViewControl.SetInActiveColor(inactiveColor);
                 _sweepLyricsViewControl.SetDistanceDimmingEnabled(_useCustomPanelSettings);
+                _sweepLyricsViewControl.SetArtworkBackdropEnabled(!_useCustomPanelSettings);
             }
 
             if (_wordLyricsViewControl != null && !_wordLyricsViewControl.IsDisposed)
@@ -413,6 +414,7 @@ namespace MusicBeePlugin
                 _wordLyricsViewControl.SetActiveColor(activeColor);
                 _wordLyricsViewControl.SetInActiveColor(inactiveColor);
                 _wordLyricsViewControl.SetDistanceDimmingEnabled(_useCustomPanelSettings);
+                _wordLyricsViewControl.SetArtworkBackdropEnabled(!_useCustomPanelSettings);
             }
         }
 
