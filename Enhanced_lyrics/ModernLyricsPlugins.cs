@@ -37,11 +37,16 @@ namespace MusicBeePlugin
         private string _font = "Lucida Sans";
         private Color _bgColor = Color.White;
         private bool _useCustomColor = false;
+        private bool _useCustomPanelSettings;
         private bool _animationEnabled = true;
         private bool _wordAnimationEnabled = true;
         private bool _verseBasedAlignment;
         private Color _activeColor = Color.Black;
         private Color _inactiveColor = Color.Gray;
+        private Color _lyricsPanelBackgroundColor = Color.White;
+        private Color _lyricsPanelForegroundColor = Color.Black;
+        private static readonly Color DefaultLyricsBackgroundColor = Color.FromArgb(24, 24, 24);
+        private static readonly Color DefaultLyricsInactiveColor = Color.FromArgb(128, 255, 255, 255);
         private System.Timers.Timer _positionTimer;
         private PluginInfo about = new PluginInfo();
         private MusicBeeApiInterface mbApiInterface;
@@ -135,6 +140,7 @@ namespace MusicBeePlugin
             lyricsSettings["ActiveColor"] = ColorTranslator.ToHtml(_activeColor);
             lyricsSettings["FontStyle"] = _fontStyle.ToString();
             lyricsSettings["UseCustomColor"] = _useCustomColor;
+            lyricsSettings["UseCustomPanelSettings"] = _useCustomPanelSettings;
             lyricsSettings["LyricsAlignment"] = _lyricsAlignment.ToString();
             lyricsSettings["VerseBasedAlignment"] = _verseBasedAlignment;
             lyricsSettings["AnimationEnabled"] = _animationEnabled;
@@ -165,7 +171,7 @@ namespace MusicBeePlugin
 
             _bgColor = GetSettingsPanelBgColor();
             lrcSettings = new LRCSettings(
-                _font, _fontSize, _bgColor, _fontStyle, _activeColor, _useCustomColor,
+                _font, _fontSize, _bgColor, _fontStyle, _activeColor, _useCustomColor, _useCustomPanelSettings,
                 _lyricsAlignment, _verseBasedAlignment, _animationEnabled, _wordAnimationEnabled)
             {
                 Dock = DockStyle.Fill
@@ -198,11 +204,15 @@ namespace MusicBeePlugin
 
                 RunOnUiThreadYouMf(() =>
                 {
-                    _sweepLyricsViewControl?.SetActiveColor(
-                        _useCustomColor ? _activeColor : Color.Black);
-                    _wordLyricsViewControl?.SetActiveColor(
-                        _useCustomColor ? _activeColor : Color.Black);
+                    ApplyLyricsPalette();
                 });
+            };
+
+            lrcSettings.CustomPanelSettingsChanged += enabled =>
+            {
+                _useCustomPanelSettings = enabled;
+                SaveSettings();
+                RunOnUiThreadYouMf(ApplyLyricsPalette);
             };
 
             lrcSettings.VerseBasedAlignmentChanged += enabled =>
@@ -294,28 +304,23 @@ namespace MusicBeePlugin
             _wordLyricsViewControl.SeekRequested += SeekToLyricsPosition;
 
             //ge the skin color for the background panel
-            Color bgColor = GetSkinPanelBackgroundColor();
-            Color fgColor = GetSkinForeColor();
+            _lyricsPanelBackgroundColor = GetSkinPanelBackgroundColor();
+            _lyricsPanelForegroundColor = GetSkinForeColor();
 
             //all intailization
-            _sweepLyricsViewControl.BackColor = bgColor;
             _sweepLyricsViewControl.SetFontSize(_fontSize, _font, _fontStyle);
             _sweepLyricsViewControl.SetLyricsAlignment(_lyricsAlignment);
             _sweepLyricsViewControl.SetAnimationEnabled(_animationEnabled);
-            _sweepLyricsViewControl.SetActiveColor(_useCustomColor ? _activeColor : Color.Black);
-            _sweepLyricsViewControl.SetInActiveColor(fgColor);
             _sweepLyricsViewControl.SetLyrics(_currentLyrics);
 
             //all intailization
             // for the word by word lyrics view
-            _wordLyricsViewControl.BackColor = bgColor;
             _wordLyricsViewControl.SetFontSize(_fontSize, _font, _fontStyle);
             _wordLyricsViewControl.SetLyricsAlignment(_lyricsAlignment);
             _wordLyricsViewControl.SetVerseBasedAlignment(_verseBasedAlignment);
             _wordLyricsViewControl.SetAnimationEnabled(_wordAnimationEnabled);
-            _wordLyricsViewControl.SetActiveColor(_useCustomColor ? _activeColor : Color.Black);
-            _wordLyricsViewControl.SetInActiveColor(fgColor);
             _wordLyricsViewControl.SetLyrics(_currentWordLyrics);
+            ApplyLyricsPalette();
             panel.Controls.Add(_sweepLyricsViewControl);
             panel.Controls.Add(_wordLyricsViewControl);
             UpdateLyricsViewVisibility();
@@ -379,6 +384,35 @@ namespace MusicBeePlugin
             {
                 Logger.Log("Error Getting Skin Foreground Color: " + ex.Message);
                 return Color.Black;
+            }
+        }
+
+        private void ApplyLyricsPalette()
+        {
+            Color backgroundColor = _useCustomPanelSettings
+                ? _lyricsPanelBackgroundColor
+                : DefaultLyricsBackgroundColor;
+            Color activeColor = _useCustomPanelSettings
+                ? (_useCustomColor ? _activeColor : Color.Black)
+                : Color.White;
+            Color inactiveColor = _useCustomPanelSettings
+                ? _lyricsPanelForegroundColor
+                : DefaultLyricsInactiveColor;
+
+            if (_sweepLyricsViewControl != null && !_sweepLyricsViewControl.IsDisposed)
+            {
+                _sweepLyricsViewControl.BackColor = backgroundColor;
+                _sweepLyricsViewControl.SetActiveColor(activeColor);
+                _sweepLyricsViewControl.SetInActiveColor(inactiveColor);
+                _sweepLyricsViewControl.SetDistanceDimmingEnabled(_useCustomPanelSettings);
+            }
+
+            if (_wordLyricsViewControl != null && !_wordLyricsViewControl.IsDisposed)
+            {
+                _wordLyricsViewControl.BackColor = backgroundColor;
+                _wordLyricsViewControl.SetActiveColor(activeColor);
+                _wordLyricsViewControl.SetInActiveColor(inactiveColor);
+                _wordLyricsViewControl.SetDistanceDimmingEnabled(_useCustomPanelSettings);
             }
         }
 
@@ -736,6 +770,7 @@ namespace MusicBeePlugin
             _fontSize = Settings.Value<int?>("FontSize") ?? 10;
             _font = Settings.Value<string>("Font") ?? "Lucida sans";
             _useCustomColor = Settings.Value<bool?>("UseCustomColor") ?? false;
+            _useCustomPanelSettings = Settings.Value<bool?>("UseCustomPanelSettings") ?? false;
             _animationEnabled = Settings.Value<bool?>("AnimationEnabled") ?? true;
             _wordAnimationEnabled = Settings.Value<bool?>("WordAnimationEnabled") ?? true;
             _verseBasedAlignment = Settings.Value<bool?>("VerseBasedAlignment") ?? false;
