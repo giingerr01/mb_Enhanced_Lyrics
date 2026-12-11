@@ -43,6 +43,7 @@ namespace MusicBeePlugin.Enhanced_lyrics
         private float _scrollY;
         private bool _animationEnabled = true;
         private bool _distanceDimmingEnabled = true;
+        private bool _artworkBackdropEnabled = true;
         private string _font = "Comic Sans";
         private int _fontSize = 12;
         private FontStyle _fontStyle = FontStyle.Bold;
@@ -90,6 +91,17 @@ namespace MusicBeePlugin.Enhanced_lyrics
             Bitmap replacement = image == null ? null : new Bitmap(image);
             _backdropImage?.Dispose();
             _backdropImage = replacement;
+            Invalidate();
+        }
+
+        public void SetArtworkBackdropEnabled(bool enabled)
+        {
+            if (_artworkBackdropEnabled == enabled)
+            {
+                return;
+            }
+
+            _artworkBackdropEnabled = enabled;
             Invalidate();
         }
 
@@ -303,7 +315,14 @@ namespace MusicBeePlugin.Enhanced_lyrics
             g.TextRenderingHint = TextRenderingHint.AntiAliasGridFit;
             // g.SmoothingMode = SmoothingMode.AntiAlias; //smoothing modeis for glyphs and vector texts like star icon and heart icon
             g.InterpolationMode = InterpolationMode.HighQualityBicubic; //high quality bicubic mode as musicbee has docable and resizeable panel
-            LyricsBackdrop.Draw(g, ClientRectangle, _backdropImage, BackColor);
+            if (_artworkBackdropEnabled)
+            {
+                LyricsBackdrop.Draw(g, ClientRectangle, _backdropImage, BackColor);
+            }
+            else
+            {
+                g.Clear(BackColor);
+            }
 
             if (_layoutDirty)
             {
