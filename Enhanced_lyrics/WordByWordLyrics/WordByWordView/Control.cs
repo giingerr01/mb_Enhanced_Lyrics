@@ -108,6 +108,7 @@ namespace MusicBeePlugin.Enhanced_lyrics
         private Font _backgroundFont = new Font("Lucida Sans", 10 * BackgroundFontScale, FontStyle.Regular);
         private SolidBrush _activeBrush = new SolidBrush(Color.Black);
         private SolidBrush _inactiveBrush = new SolidBrush(Color.Gray);
+        private Bitmap _backdropImage;
         private readonly SolidBrush[] _dimBrushes = new SolidBrush[DimAmounts.Length];
         private StringFormat _textFormat = CreateTextFormat();
 
@@ -132,6 +133,20 @@ namespace MusicBeePlugin.Enhanced_lyrics
         public event Action<TimeSpan> SeekRequested;
 
         // ------------------------------------------------------------------ public API
+
+        public void SetBackdropImage(Image image)
+        {
+            if (InvokeRequired)
+            {
+                Invoke((Action)(() => SetBackdropImage(image)));
+                return;
+            }
+
+            Bitmap replacement = image == null ? null : new Bitmap(image);
+            _backdropImage?.Dispose();
+            _backdropImage = replacement;
+            Invalidate();
+        }
 
         public void SetLyrics(WordByWordParsedLyrics lyrics)
         {
@@ -398,6 +413,7 @@ namespace MusicBeePlugin.Enhanced_lyrics
                 _backgroundFont.Dispose();
                 _activeBrush.Dispose();
                 _inactiveBrush.Dispose();
+                _backdropImage?.Dispose();
                 _textFormat.Dispose();
                 foreach (SolidBrush brush in _dimBrushes)
                 {
