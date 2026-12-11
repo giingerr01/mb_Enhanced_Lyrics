@@ -1,4 +1,4 @@
-/*
+﻿/*
     Copyright (C) 2026 Aditya Sharma (giingerr01)
 
     This file is part of mb_Enhanced_Lyrics.
@@ -40,13 +40,13 @@ namespace MusicBeePlugin.Enhanced_lyrics
         private bool _animationEnabled = true;
         private bool _distanceDimmingEnabled = true;
         private bool _artworkBackdropEnabled = true;
-        private string _font = "Comic Sans";
+        private string _font = "Comic Sans Ms";
         private int _fontSize = 12;
         private FontStyle _fontStyle = FontStyle.Bold;
         private Color _activeColor = Color.DodgerBlue;
         private Color _inactiveColor = Color.DimGray;
-        private Font _activeFont = new Font("Comic Sans", 12, FontStyle.Bold);
-        private Font _inactiveFont = new Font("Comic Sans", 11, FontStyle.Regular);
+        private Font _activeFont = new Font("Comic Sans Ms", 12, FontStyle.Bold);
+        private Font _inactiveFont = new Font("Comic Sans Ms", 11, FontStyle.Regular);
         private SolidBrush _activeBrush = new SolidBrush(Color.DodgerBlue);
         private SolidBrush _inactiveBrush = new SolidBrush(Color.DimGray);
         private readonly SolidBrush[] _dimBrushes = new SolidBrush[DimAmounts.Length];

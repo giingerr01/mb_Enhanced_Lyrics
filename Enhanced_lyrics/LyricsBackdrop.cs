@@ -25,9 +25,9 @@ namespace MusicBeePlugin.Enhanced_lyrics
 {
     internal static class LyricsBackdrop
     {
-        // Longest side, in pixels, of the shrunk copy of the artwork. This is the blur strength:
-        // the smaller it is, the more detail is thrown away before the picture is stretched back
-        // up to fill the panel. 128 left the picture almost sharp; try 16 (very soft) to 48 (soft).
+        // Longest side, in pixelsof the shrink copy of the artwork. This is the blur power
+        // we taking a smaller size picture the more small we take the more detai l it would loose and then we strch it then pass a tint blanket
+        //
         private const int BlurSourceSize = 8;
 
         // hwo much strong the panel color in background is lain over the blurrerd picture it 0 to 255

@@ -1,4 +1,4 @@
-/*
+﻿/*
     Copyright (C) 2026 Aditya Sharma (giingerr01)
 
     This file is part of mb_Enhanced_Lyrics.
@@ -34,7 +34,7 @@ namespace MusicBeePlugin.Enhanced_lyrics
 
         // Sweep: soft edge width is 30% of the chunk's width, kept between 4 and 16 px
 
-        private const float FeatherWidthRatio = 0.3f;
+        private const float FeatherWidthRatio = 0.6f;
         private const float MinFeather = 4f;
         private const float MaxFeather = 16f;
 
