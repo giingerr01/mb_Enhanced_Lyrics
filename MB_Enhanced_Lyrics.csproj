@@ -100,9 +100,12 @@
     <Compile Include="Enhanced_lyrics\LineByLineLyrics\LineByLineView\Rendering.cs" />
     <Compile Include="Enhanced_lyrics\LineByLineLyrics\LineByLineView\Animation.cs" />
     <Compile Include="Enhanced_lyrics\LineByLineLyrics\LineByLineView\Interaction.cs" />
-    <Compile Include="Enhanced_lyrics\SweepLyricsViewControl.cs">
+    <Compile Include="Enhanced_lyrics\SweepView\Control.cs">
       <SubType>UserControl</SubType>
     </Compile>
+    <Compile Include="Enhanced_lyrics\SweepView\Interaction.cs" />
+    <Compile Include="Enhanced_lyrics\SweepView\Rendering.cs" />
+    <Compile Include="Enhanced_lyrics\SweepView\Layout.cs" />
     <Compile Include="Enhanced_lyrics\LineByLineLyrics\Models\LineByLineLyricsModels.cs" />
     <Compile Include="Enhanced_lyrics\WordByWordLyrics\WordByWordLyricsParser.cs" />
     <Compile Include="Enhanced_lyrics\WordByWordLyrics\WordByWordView\Control.cs">

@@ -1,0 +1,178 @@
+/*
+    Copyright (C) 2026 Aditya Sharma (giingerr01)
+
+    This file is part of mb_Enhanced_Lyrics.
+
+    mb_Enhanced_Lyrics is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    mb_Enhanced_Lyrics is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with mb_Enhanced_Lyrics. If not, see <http://www.gnu.org/licenses/>.
+*/
+using System;
+using System.Drawing;
+using System.Windows.Forms;
+
+namespace MusicBeePlugin.Enhanced_lyrics
+{
+    public partial class SweepLyricsViewControl : UserControl
+    {
+        private const int HorizontalPadding = 24;
+        private const int LineGap = 2;
+        private const float WheelStep = 30f;
+        private static readonly float[] DimAmounts = { 0.50f, 0.20f, 0.10f };
+
+        private ParsedLyrics _lyrics = new ParsedLyrics();
+        private int _currentIndex = -1;
+        private TimeSpan _currentPosition;
+        private float[] _tops = new float[0];
+        private float[] _heights = new float[0];
+        private float _totalHeight;
+        private bool _layoutDirty = true;
+        private float _scrollY;
+        private bool _animationEnabled = true;
+        private bool _distanceDimmingEnabled = true;
+        private bool _artworkBackdropEnabled = true;
+        private string _font = "Comic Sans";
+        private int _fontSize = 12;
+        private FontStyle _fontStyle = FontStyle.Bold;
+        private Color _activeColor = Color.DodgerBlue;
+        private Color _inactiveColor = Color.DimGray;
+        private Font _activeFont = new Font("Comic Sans", 12, FontStyle.Bold);
+        private Font _inactiveFont = new Font("Comic Sans", 11, FontStyle.Regular);
+        private SolidBrush _activeBrush = new SolidBrush(Color.DodgerBlue);
+        private SolidBrush _inactiveBrush = new SolidBrush(Color.DimGray);
+        private readonly SolidBrush[] _dimBrushes = new SolidBrush[DimAmounts.Length];
+        private Bitmap _backdropImage;
+
+        private StringFormat _lineFormat = new StringFormat
+        {
+            Alignment = StringAlignment.Center,
+            LineAlignment = StringAlignment.Center,
+            Trimming = StringTrimming.Word
+        };
+
+        public SweepLyricsViewControl()
+        {
+            SetStyle(
+                ControlStyles.AllPaintingInWmPaint |
+                ControlStyles.UserPaint |
+                ControlStyles.OptimizedDoubleBuffer |
+                ControlStyles.ResizeRedraw,
+                true);
+            UpdateStyles();
+            BackColor = Color.FromArgb(30, 30, 30);
+        }
+
+        public event Action<TimeSpan> SeekRequested;
+
+        public void SetBackdropImage(Image image)
+        {
+            Bitmap replacement = image == null ? null : new Bitmap(image);
+            _backdropImage?.Dispose();
+            _backdropImage = replacement;
+            Invalidate();
+        }
+
+        public void SetArtworkBackdropEnabled(bool enabled)
+        {
+            if (_artworkBackdropEnabled == enabled)
+            {
+                return;
+            }
+
+            _artworkBackdropEnabled = enabled;
+            Invalidate();
+        }
+
+        public void SetActiveColor(Color color)
+        {
+            _activeColor = color;
+            _activeBrush.Dispose();
+            _activeBrush = new SolidBrush(_activeColor);
+            Invalidate();
+        }
+
+        public void SetInActiveColor(Color color)
+        {
+            _inactiveColor = color;
+            _inactiveBrush.Dispose();
+            _inactiveBrush = new SolidBrush(_inactiveColor);
+            RebuildDimBrushes();
+            Invalidate();
+        }
+
+        public void SetFontSize(int fontSize, string font, FontStyle fontStyle)
+        {
+            int clampedSize = Math.Max(8, Math.Min(72, fontSize));
+            string fontName = font ?? _font;
+            if (_font == fontName && _fontSize == clampedSize && _fontStyle == fontStyle)
+            {
+                return;
+            }
+
+            var activeFont = new Font(fontName, clampedSize, fontStyle);
+            var inactiveFont = new Font(fontName, Math.Max(9, clampedSize - 1), fontStyle);
+            _activeFont.Dispose();
+            _inactiveFont.Dispose();
+            _activeFont = activeFont;
+            _inactiveFont = inactiveFont;
+            _font = fontName;
+            _fontSize = clampedSize;
+            _fontStyle = fontStyle;
+            _layoutDirty = true;
+            Invalidate();
+        }
+
+        public void SetLyricsAlignment(StringAlignment alignment)
+        {
+            if (alignment != StringAlignment.Near &&
+                alignment != StringAlignment.Center &&
+                alignment != StringAlignment.Far)
+            {
+                throw new ArgumentOutOfRangeException(nameof(alignment));
+            }
+
+            _lineFormat.Alignment = alignment;
+            Invalidate();
+        }
+
+        public void SetAnimationEnabled(bool enabled)
+        {
+            if (_animationEnabled == enabled)
+            {
+                return;
+            }
+
+            _animationEnabled = enabled;
+            Invalidate();
+        }
+
+        public void SetDistanceDimmingEnabled(bool enabled)
+        {
+            if (_distanceDimmingEnabled == enabled)
+            {
+                return;
+            }
+
+            _distanceDimmingEnabled = enabled;
+            Invalidate();
+        }
+
+        public void SetLyrics(ParsedLyrics lyrics)
+        {
+            _lyrics = lyrics ?? new ParsedLyrics();
+            _currentIndex = -1;
+            _scrollY = 0;
+            _layoutDirty = true;
+            Invalidate();
+        }
+    }
+}
