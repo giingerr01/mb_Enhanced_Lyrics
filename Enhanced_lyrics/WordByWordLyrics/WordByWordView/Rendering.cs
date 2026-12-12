@@ -34,9 +34,27 @@ namespace MusicBeePlugin.Enhanced_lyrics
         {
             Graphics graphics = e.Graphics;
             graphics.TextRenderingHint = TextRenderingHint.AntiAliasGridFit;
-            if (_artworkBackdropEnabled)
+            if (_artworkBackdropEnabled && _backdropImage != null)
             {
-                LyricsBackdrop.Draw(graphics, ClientRectangle, _backdropImage, BackColor);
+                if (_backdropCache == null)
+                {
+                    _backdropCache = LyricsBackdrop.CreateBackdrop(_backdropImage, ClientSize, BackColor);
+                }
+
+                if (_backdropCache != null)
+                {
+                    graphics.CompositingMode = CompositingMode.SourceCopy;
+                    graphics.DrawImage(
+                        _backdropCache,
+                        ClientRectangle,
+                        0, 0, _backdropCache.Width, _backdropCache.Height,
+                        GraphicsUnit.Pixel);
+                    graphics.CompositingMode = CompositingMode.SourceOver;
+                }
+                else
+                {
+                    graphics.Clear(BackColor);
+                }
             }
             else
             {
@@ -77,6 +95,7 @@ namespace MusicBeePlugin.Enhanced_lyrics
             }
             try
             {
+                Rectangle clip = e.ClipRectangle;
                 foreach (LineModel line in _lines)
                 {
                     float visibleHeight = line.Folds ? line.Height * line.Reveal : line.Height;
@@ -86,7 +105,7 @@ namespace MusicBeePlugin.Enhanced_lyrics
                     }
 
                     float top = line.Top - _scrollY;
-                    if (top + visibleHeight < 0 || top > ClientSize.Height)
+                    if (top + visibleHeight < clip.Top || top > clip.Bottom)
                     {
                         continue;
                     }
@@ -236,13 +255,12 @@ namespace MusicBeePlugin.Enhanced_lyrics
 
 
         // all the declarations for thsi functionis here just above it (GetLift)
-        private const float LiftHeightRatio = 0.1f;
         private const float MaxLift = 1f;
         private const double LiftRiseMs = 120;
         private const double LiftMinRiseMs = 60;
         private const double LiftFallMs = 60;
 
-        private float GetLift(LyricWord word, Font font, Graphics graphics)
+        private float GetLift(LyricWord word)
         {
             double sinceStart = (_currentPosition - word.StartTime).TotalMilliseconds;
             if (sinceStart <= 0)
@@ -259,8 +277,7 @@ namespace MusicBeePlugin.Enhanced_lyrics
             double riseMs = Math.Max(LiftMinRiseMs, Math.Min(LiftRiseMs, duration));
             float rise = Smooth(sinceStart / riseMs);
             float fall = sinceEnd <= 0 ? 1f : 1f - Smooth(sinceEnd / LiftFallMs);
-            float peak = Math.Min(MaxLift, font.GetHeight(graphics) * LiftHeightRatio);
-            return peak * Math.Min(rise, fall);
+            return MaxLift * Math.Min(rise, fall);
         }
 
         private static float Smooth(double x)
@@ -288,7 +305,7 @@ namespace MusicBeePlugin.Enhanced_lyrics
                 return;
             }
 
-            bounds.Y -= GetLift(word, font, graphics);
+            bounds.Y -= GetLift(word);
 
             TimeSpan endTime = word.EndTime ?? word.StartTime;
             double duration = (endTime - word.StartTime).TotalMilliseconds;

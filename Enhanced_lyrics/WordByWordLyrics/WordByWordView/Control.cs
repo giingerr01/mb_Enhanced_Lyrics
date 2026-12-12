@@ -147,7 +147,16 @@ namespace MusicBeePlugin.Enhanced_lyrics
             Bitmap replacement = image == null ? null : new Bitmap(image);
             _backdropImage?.Dispose();
             _backdropImage = replacement;
+            DisposeBackdropCache();
             Invalidate();
+        }
+
+        private Bitmap _backdropCache;
+
+        private void DisposeBackdropCache()
+        {
+            _backdropCache?.Dispose();
+            _backdropCache = null;
         }
 
         public void SetArtworkBackdropEnabled(bool enabled)
@@ -409,12 +418,14 @@ namespace MusicBeePlugin.Enhanced_lyrics
         protected override void OnResize(EventArgs e)
         {
             base.OnResize(e);
+            DisposeBackdropCache();
             _layoutDirty = true;
         }
 
         protected override void OnBackColorChanged(EventArgs e)
         {
             base.OnBackColorChanged(e);
+            DisposeBackdropCache();
             //on background changne rebult the brushes
             RebuildDimBrushes();
             Invalidate();
@@ -438,6 +449,7 @@ namespace MusicBeePlugin.Enhanced_lyrics
                 _activeBrush.Dispose();
                 _inactiveBrush.Dispose();
                 _backdropImage?.Dispose();
+                DisposeBackdropCache();
                 _textFormat.Dispose();
                 foreach (SolidBrush brush in _dimBrushes)
                 {
