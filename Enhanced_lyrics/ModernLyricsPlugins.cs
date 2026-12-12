@@ -47,7 +47,7 @@ namespace MusicBeePlugin
         private Color _lyricsPanelForegroundColor = Color.Black;
         private static readonly Color DefaultLyricsBackgroundColor = Color.FromArgb(24, 24, 24);
         private static readonly Color DefaultLyricsInactiveColor = Color.FromArgb(128, 255, 255, 255);
-        private System.Timers.Timer _positionTimer;
+        private System.Windows.Forms.Timer _positionTimer;
         private PluginInfo about = new PluginInfo();
         private MusicBeeApiInterface mbApiInterface;
         private SweepLyricsViewControl _sweepLyricsViewControl;
@@ -290,12 +290,12 @@ namespace MusicBeePlugin
             _dockablePanel = panel;
             if (_positionTimer == null)
             {
-                _positionTimer = new System.Timers.Timer
+                _positionTimer = new System.Windows.Forms.Timer
                 {
                     Interval = 33,
-                    AutoReset = true
                 };
-                _positionTimer.Elapsed += PositionTimer_Elapsed;
+
+                _positionTimer.Tick += PositionTimer_Tick;
             }
             _sweepLyricsViewControl?.Dispose();
             _wordLyricsViewControl?.Dispose();
@@ -337,6 +337,13 @@ namespace MusicBeePlugin
             UpdateTimerState();
             SyncPosition();
             return 0;   // < 0: resizable, fills the space the panel is docked to
+        }
+
+        private void PositionTimer_Tick(object sender, EventArgs e)
+        {
+            // 0 free 1 a tick is queued
+            // System.Diagnostics.Debug.WriteLine("<PositionTimer_Elapsed()>: thread " + System.Threading.Thread.CurrentThread.ManagedThreadId);
+            SyncPosition();
         }
 
         //get skin fore  color for the texts
@@ -671,23 +678,6 @@ namespace MusicBeePlugin
             SyncPosition();
         }
 
-        private void PositionTimer_Elapsed(object sender, EventArgs e)
-        {
-            // System.Diagnostics.Debug.WriteLine("<PositionTimer_Elapsed()>: thread " + System.Threading.Thread.CurrentThread.ManagedThreadId);
-            var uiControl = _dockablePanel ?? (Control)_sweepLyricsViewControl;
-            if (uiControl == null || uiControl.IsDisposed || !uiControl.IsHandleCreated)
-            {
-                return;
-            }
-            if (uiControl.InvokeRequired)
-            {
-                uiControl.BeginInvoke((Action)SyncPosition);
-            }
-            else
-            {
-                SyncPosition();
-            }
-        }
         public void Close(PluginCloseReason reason)
         {
             if (_positionTimer != null)
@@ -698,6 +688,7 @@ namespace MusicBeePlugin
             _sweepLyricsViewControl?.Dispose();
             _wordLyricsViewControl?.Dispose();
             _lyricsContextMenu?.Dispose();
+            _positionTimer = null;
             _lyricsContextMenu = null;
             _sweepLyricsViewControl = null;
             _wordLyricsViewControl = null;
