@@ -513,6 +513,7 @@ namespace MusicBeePlugin
             _wordLyricsViewControl?.SetLyrics(_currentWordLyrics);
             UpdateLyricsViewVisibility();
             SyncPosition();
+            UpdateTimerState();
         }
 
         private string _lastArtworkPath;
@@ -582,6 +583,11 @@ namespace MusicBeePlugin
         private void UpdateLyricsViewVisibility()
         {
             bool hasWordByWordLyrics = _currentWordLyrics.Words.Count > 0;
+            if (_positionTimer != null)
+            {
+                _positionTimer.Interval = hasWordByWordLyrics ? 33 : 100;
+            }
+
             if (_sweepLyricsViewControl != null && !_sweepLyricsViewControl.IsDisposed)
             {
                 _sweepLyricsViewControl.Visible = !hasWordByWordLyrics;
@@ -622,7 +628,9 @@ namespace MusicBeePlugin
                 return;
             }
 
-            if (mbApiInterface.Player_GetPlayState() == PlayState.Playing)
+            bool playing = mbApiInterface.Player_GetPlayState() == PlayState.Playing;
+
+            if (playing && HasCurrentLyrics())
             {
                 _positionTimer.Start();
             }
@@ -630,6 +638,15 @@ namespace MusicBeePlugin
             {
                 _positionTimer.Stop();
             }
+
+            // if (mbApiInterface.Player_GetPlayState() == PlayState.Playing)
+            // {
+            //     _positionTimer.Start();
+            // }
+            // else
+            // {
+            //     _positionTimer.Stop();
+            // }
         }
 
         private void SyncPosition()
