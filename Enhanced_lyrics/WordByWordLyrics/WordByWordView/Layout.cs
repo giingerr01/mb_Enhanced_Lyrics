@@ -33,6 +33,21 @@ namespace MusicBeePlugin.Enhanced_lyrics
         // line positions are re-stacked every frame by RecomputeTops.
         private void EnsureLayout(Graphics graphics)
         {
+            List<LyricWord> words = _lyrics.Words;
+            int wordCount = words == null ? 0 : words.Count;
+            if (_wordWidths == null ||
+                _wordWidths.Length != wordCount ||
+                _wordVisibleWidths == null ||
+                _wordVisibleWidths.Length != wordCount)
+            {
+                _wordWidths = new float[wordCount];
+                _wordVisibleWidths = new float[wordCount];
+                for (int k = 0; k < wordCount; k++)
+                {
+                    _wordWidths[k] = -1f;
+                }
+            }
+
             float availableWidth = Math.Max(1, ClientSize.Width - HorizontalPadding * 2);
             float mainLineHeight = _lyricsFont.GetHeight(graphics) + 2;
             float backgroundLineHeight = _backgroundFont.GetHeight(graphics) + 2;
@@ -54,6 +69,7 @@ namespace MusicBeePlugin.Enhanced_lyrics
                 line.LineHeight = lineHeight;
 
                 var row = new List<WordVisual>();
+                var chunks = new List<WordVisual>();
                 float rowWidth = 0;
                 int rowIndex = 0;
                 int i = line.FirstWord;
@@ -62,18 +78,29 @@ namespace MusicBeePlugin.Enhanced_lyrics
                 {
                     // Syllable chunks al + ways must stay togetherd gather chunks up to and
                     // this style of rendeirn is also i am copying from mornye application it wont look exactly as their cuz fo lang diff
-                    var chunks = new List<WordVisual>();
+                    chunks.Clear();
                     float chunkWidth = 0;
                     int j = i;
                     while (j < line.EndWord)
                     {
                         LyricWord word = _lyrics.Words[j];
-                        float width = MeasureWord(graphics, word.Text, font);
+                        if (_wordWidths[j] < 0f)
+                        {
+                            string text = word.Text;
+                            string trimmed = text.TrimEnd();
+                            float full = MeasureWord(graphics, text, font);
+                            _wordWidths[j] = full;
+                            _wordVisibleWidths[j] = trimmed.Length == text.Length
+                                ? full
+                                : MeasureWord(graphics, trimmed, font);
+                        }
+
+                        float width = _wordWidths[j];
                         chunks.Add(new WordVisual
                         {
                             Word = word,
                             Width = width,
-                            VisibleWidth = MeasureWord(graphics, word.Text.TrimEnd(), font)
+                            VisibleWidth = _wordVisibleWidths[j]
                         });
                         chunkWidth += width;
                         j++;
@@ -87,7 +114,7 @@ namespace MusicBeePlugin.Enhanced_lyrics
                     if (row.Count > 0 && rowWidth + chunkWidth > availableWidth)
                     {
                         CommitRow(line, row, rowWidth, availableWidth);
-                        row = new List<WordVisual>();
+                        row.Clear();
                         rowWidth = 0;
                         rowIndex++;
                     }

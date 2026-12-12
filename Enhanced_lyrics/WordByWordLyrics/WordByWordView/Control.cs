@@ -84,6 +84,8 @@ namespace MusicBeePlugin.Enhanced_lyrics
 
         private WordByWordParsedLyrics _lyrics = new WordByWordParsedLyrics();
         private readonly List<LineModel> _lines = new List<LineModel>();
+        private float[] _wordWidths;
+        private float[] _wordVisibleWidths;
         private TimeSpan _currentPosition;
         private int _focusLine = -1;       // index into _lines of the line the view scrolls to
         private int _focusOrdinal = -1;    // its main-line ordinal, used for the distance fade
@@ -184,6 +186,8 @@ namespace MusicBeePlugin.Enhanced_lyrics
             _focusOrdinal = -1;
             _scrollY = 0;
             _layoutDirty = true;
+            _wordWidths = null;
+            _wordVisibleWidths = null;
             _snapScroll = true;
             _animTimer.Stop();
             Invalidate();
@@ -282,6 +286,8 @@ namespace MusicBeePlugin.Enhanced_lyrics
             _fontSize = clampedSize;
             _fontStyle = fontStyle;
             _layoutDirty = true;
+            _wordWidths = null;
+            _wordVisibleWidths = null;
             Invalidate();
         }
 
@@ -349,6 +355,8 @@ namespace MusicBeePlugin.Enhanced_lyrics
             }
 
             int previousFocus = _focusLine;
+            Rectangle before = _layoutDirty ? Rectangle.Empty : ActiveLinesRect();
+            bool hadVisibleFoldingLine = HasVisibleFoldingLine();
             UpdateActivity(position);
 
             bool animating = false;
@@ -382,7 +390,68 @@ namespace MusicBeePlugin.Enhanced_lyrics
                 StartAnimation();
             }
 
-            Invalidate();
+            if (animating ||
+                _layoutDirty ||
+                _snapScroll ||
+                hadVisibleFoldingLine ||
+                HasVisibleFoldingLine())
+            {
+                Invalidate();
+            }
+            else
+            {
+                Rectangle dirty = UnionNonEmpty(before, ActiveLinesRect());
+                if (!dirty.IsEmpty)
+                {
+                    Invalidate(dirty);
+                }
+            }
+        }
+
+        private Rectangle ActiveLinesRect()
+        {
+            float minY = float.MaxValue;
+            float maxY = float.MinValue;
+            foreach (LineModel line in _lines)
+            {
+                if (!line.IsActive)
+                {
+                    continue;
+                }
+
+                float top = line.Top - _scrollY;
+                minY = Math.Min(minY, top);
+                maxY = Math.Max(maxY, top + line.Height);
+            }
+
+            if (minY > maxY)
+            {
+                return Rectangle.Empty;
+            }
+
+            return new Rectangle(
+                0,
+                (int)Math.Floor(minY) - 3,
+                ClientSize.Width,
+                (int)Math.Ceiling(maxY - minY) + 6);
+        }
+
+        private static Rectangle UnionNonEmpty(Rectangle a, Rectangle b)
+        {
+            return a.IsEmpty ? b : b.IsEmpty ? a : Rectangle.Union(a, b);
+        }
+
+        private bool HasVisibleFoldingLine()
+        {
+            foreach (LineModel line in _lines)
+            {
+                if (line.Folds && line.Reveal > 0.005f)
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         //          bruses for dimmingj
