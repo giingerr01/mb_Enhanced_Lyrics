@@ -508,60 +508,61 @@ namespace MusicBeePlugin
             SyncPosition();
         }
 
+        private string _lastArtworkPath;
         private void RefreshLyricsBackdrop()
         {
-            string[] artworkPaths;
-            try
+            var getters = new Func<string>[]
             {
-                artworkPaths = new[]
-                {
-                    mbApiInterface.NowPlaying_GetArtworkUrl(),
-                    mbApiInterface.NowPlaying_GetDownloadedArtworkUrl(),
-                    mbApiInterface.NowPlaying_GetArtwork(),
-                    mbApiInterface.NowPlaying_GetDownloadedArtwork()
-                };
-            }
-            catch (Exception ex)
-            {
-                Logger.Log("Error getting artwork for lyrics backdrop: " + ex.Message);
-                _sweepLyricsViewControl?.SetBackdropImage(null);
-                _wordLyricsViewControl?.SetBackdropImage(null);
-                return;
-            }
+                () => mbApiInterface.NowPlaying_GetArtworkUrl(),
+                () => mbApiInterface.NowPlaying_GetDownloadedArtwork(),
+                () => mbApiInterface.NowPlaying_GetArtwork(),
+                () => mbApiInterface.NowPlaying_GetDownloadedArtwork(),
+
+            };
 
             Bitmap artwork = null;
-            foreach (string artworkPath in artworkPaths)
+            string usedPath = null;
+
+            foreach (Func<string> getPath in getters)
             {
-                if (string.IsNullOrWhiteSpace(artworkPath))
+                string path;
+                try { path = getPath(); }
+                catch (Exception ex)
+                {
+                    Logger.Log("Error getting artwork for lyics backdrop: " + ex);
+                    continue;
+                }
+
+                if (string.IsNullOrWhiteSpace(path))
                 {
                     continue;
                 }
 
+                if (path == _lastArtworkPath)
+                {
+                    return;
+                }
+
                 try
                 {
-                    artwork = LyricsBackdrop.CreateBlurredArtwork(artworkPath);
+                    artwork = LyricsBackdrop.CreateBlurredArtwork(path);
+                    usedPath = path;
                     break;
                 }
                 catch (Exception ex)
                 {
-                    Logger.Log("Error creating lyrics artwork backdrop: " + ex.Message);
+                    Logger.Log("Error gettng lyrics for artwork backdrop; " + ex);
+
                 }
             }
-
-            if (artwork == null)
-            {
-                Logger.Log("MusicBee did not provide a usable artwork file for the lyrics backdrop.");
-            }
-            else
-            {
-                Logger.Log("Loaded artwork for the lyrics backdrop.");
-            }
+            _lastArtworkPath = usedPath;
 
             using (artwork)
             {
                 _sweepLyricsViewControl?.SetBackdropImage(artwork);
                 _wordLyricsViewControl?.SetBackdropImage(artwork);
             }
+
         }
 
 
