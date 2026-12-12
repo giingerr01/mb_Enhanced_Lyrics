@@ -1,4 +1,4 @@
-/*
+﻿/*
     Copyright (C) 2026 Aditya Sharma (giingerr01)
 
     This file is part of mb_Enhanced_Lyrics.
@@ -99,9 +99,9 @@ namespace MusicBeePlugin
             about.Author = "Aditya Sharma (giingerr01)";
             about.TargetApplication = "";
             about.Type = PluginType.PanelView;
-            about.VersionMajor = 2;
-            about.VersionMinor = 5;
-            about.Revision = 3;
+            about.VersionMajor = 3;
+            about.VersionMinor = 0;
+            about.Revision = 0;
             about.MinInterfaceVersion = MinInterfaceVersion;
             about.MinApiRevision = MinApiRevision;
             about.ReceiveNotifications = (ReceiveNotificationFlags.PlayerEvents | ReceiveNotificationFlags.TagEvents);
