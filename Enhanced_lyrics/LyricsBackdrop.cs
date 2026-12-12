@@ -32,7 +32,7 @@ namespace MusicBeePlugin.Enhanced_lyrics
 
         // hwo much strong the panel color in background is lain over the blurrerd picture it 0 to 255
         // Higher = darker/flatter backdrop and easier-to-read lyrics.
-        private const int OverlayAlpha = 145;
+        private const int OverlayAlpha = 185;
 
         // Reads the artwork file and returns a tiny copy of it. The tiny size IS the blur.
         public static Bitmap CreateBlurredArtwork(string path)
