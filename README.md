@@ -13,7 +13,11 @@ mb_Enhanced_Lyrics is a MusicBee plugin that displays synchronized lyrics from t
   <img src="Assets/PreviewShort2.gif" alt="Word-by-word lyrics animation" width="320">
 </p>
 
+---
+
 ![Full Screen1](Assets/PreviewFullScreen1.gif)
+
+---
 
 ![Full screen1](Assets/PreviewFullScreen2.gif)
 
@@ -127,7 +131,8 @@ To check results, open the repository's **Actions** tab and select the CI or Rel
 
 ## Project structure
 
-The tree below lists the tracked project files. Generated build output, restored packages, and local-only configuration are omitted.
+The tree below lists the tracked project files. Generated build output, restored packages, and local-only configuration are
+don't get creeped out why this tree view is here it just for, someone want to contribute they can have a broad idea where everything is.
 
 ```text
 .
