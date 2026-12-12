@@ -141,7 +141,10 @@
     <Compile Include="Enhanced_lyrics\LRCSettings.Designer.cs">
       <DependentUpon>LRCSettings.cs</DependentUpon>
     </Compile>
-    <Compile Include="Enhanced_lyrics\ModernLyricsPlugins.cs" />
+    <Compile Include="Enhanced_lyrics\Plugin\Plugin.Configuration.cs" />
+    <Compile Include="Enhanced_lyrics\Plugin\Plugin.ContextMenu.cs" />
+    <Compile Include="Enhanced_lyrics\Plugin\Plugin.Panel.cs" />
+    <Compile Include="Enhanced_lyrics\Plugin\Plugin.Playback.cs" />
     <Compile Include="Enhanced_lyrics\Logger.cs" />
     <Compile Include="MusicBeeInterface.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
