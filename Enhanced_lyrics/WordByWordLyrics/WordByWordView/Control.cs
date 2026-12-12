@@ -101,6 +101,10 @@ namespace MusicBeePlugin.Enhanced_lyrics
         private bool _artworkBackdropEnabled = true;
         private bool _verseBasedAlignment;
 
+        private const int EdgeFadeHeight = 100;
+        private Bitmap _fadeTop;
+        private Bitmap _fadeBottom;
+
         private string _font = "Lucida Sans";
         private int _fontSize = 10;
         private FontStyle _fontStyle = FontStyle.Regular;
@@ -159,6 +163,10 @@ namespace MusicBeePlugin.Enhanced_lyrics
         {
             _backdropCache?.Dispose();
             _backdropCache = null;
+            _fadeBottom?.Dispose();
+            _fadeBottom = null;
+            _fadeTop?.Dispose();
+            _fadeTop = null;
         }
 
         public void SetArtworkBackdropEnabled(bool enabled)
@@ -169,6 +177,7 @@ namespace MusicBeePlugin.Enhanced_lyrics
             }
 
             _artworkBackdropEnabled = enabled;
+            DisposeBackdropCache();
             Invalidate();
         }
 

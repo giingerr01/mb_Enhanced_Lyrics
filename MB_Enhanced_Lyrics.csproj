@@ -120,6 +120,7 @@
     <Compile Include="Enhanced_lyrics\WordByWordLyrics\WordByWordView\Rendering.cs">
       <SubType>UserControl</SubType>
     </Compile>
+    <Compile Include="Enhanced_lyrics\WordByWordLyrics\WordByWordView\EdgeFade.cs" />
     <Compile Include="Enhanced_lyrics\WordByWordLyrics\WordByWordView\Layout.cs">
       <SubType>UserControl</SubType>
     </Compile>

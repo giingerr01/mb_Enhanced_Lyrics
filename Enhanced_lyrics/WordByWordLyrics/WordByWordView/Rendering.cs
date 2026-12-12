@@ -129,6 +129,7 @@ namespace MusicBeePlugin.Enhanced_lyrics
                 Logger.Log("Error while drawing lyrics: " + ex.Message);
             }
 
+            DrawEdgeFades(graphics);
         }
 
         private void DrawMainLine(Graphics graphics, LineModel line, float top)
