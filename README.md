@@ -108,7 +108,7 @@ The CI workflow runs on pushes to `main` and pull requests targeting `main`. It 
 
 To publish a release:
 
-1. Update `AssemblyVersion` and `AssemblyFileVersion` in `Properties/AssemblyInfo.cs`, and keep the plugin version in `Enhanced_lyrics/ModernLyricsPlugins.cs` consistent.
+1. Update `AssemblyVersion` and `AssemblyFileVersion` in `Properties/AssemblyInfo.cs`, and keep the plugin version in `Enhanced_lyrics/Plugin/Plugin.Configuration.cs` consistent.
 2. Add a matching `## [MAJOR.MINOR.PATCH] - YYYY-MM-DD` entry to `CHANGELOG.md`.
 3. Merge the changes into `main`, then create and push a matching semantic-version tag. For example:
 
@@ -161,7 +161,11 @@ The tree below lists the tracked project files. Generated build output, restored
 │   ├── LRCSettings.resx
 │   ├── Logger.cs
 │   ├── LyricsBackdrop.cs
-│   ├── ModernLyricsPlugins.cs
+│   ├── Plugin/
+│   │   ├── Plugin.Configuration.cs
+│   │   ├── Plugin.ContextMenu.cs
+│   │   ├── Plugin.Panel.cs
+│   │   └── Plugin.Playback.cs
 │   ├── SweepView/
 │   │   ├── Control.cs
 │   │   ├── Interaction.cs
