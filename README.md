@@ -136,36 +136,48 @@ The tree below lists the tracked project files. Generated build output, restored
 │   ├── settings.json
 │   └── tasks.json
 ├── Assets/
-│   └── Enhanced_lyrics_preview_fast.gif
+│   ├── Animation.gif
+│   ├── Animation2.gif
+│   ├── Preview.png
+│   └── Preview1.png
 ├── Enhanced_lyrics/
+│   ├── AdvanceSettings.Designer.cs
+│   ├── AdvanceSettings.cs
+│   ├── AdvanceSettings.resx
 │   ├── LineByLineLyrics/
-│   │   ├── Models/
-│   │   │   └── LineByLineLyricsModels.cs
 │   │   ├── LineByLineView/
 │   │   │   ├── Animation.cs
 │   │   │   ├── Control.cs
+│   │   │   ├── Gap.cs
 │   │   │   ├── Interaction.cs
 │   │   │   ├── Layout.cs
 │   │   │   ├── Model.cs
 │   │   │   └── Rendering.cs
-│   │   └── LineByLineLyricsParser.cs
-│   ├── WordByWordLyrics/
 │   │   ├── Models/
-│   │   │   └── WordByWordLyricsModels.cs
-│   │   ├── WordByWordView/
-│   │   │   ├── Animation.cs
-│   │   │   ├── Control.cs
-│   │   │   ├── Gap.cs
-│   │   │   ├── Layout.cs
-│   │   │   ├── Model.cs
-│   │   │   └── Rendering.cs
-│   │   └── WordByWordLyricsParser.cs
+│   │   │   └── LineByLineLyricsModels.cs
+│   │   └── LineByLineLyricsParser.cs
 │   ├── LRCSettings.Designer.cs
 │   ├── LRCSettings.cs
 │   ├── LRCSettings.resx
 │   ├── Logger.cs
+│   ├── LyricsBackdrop.cs
 │   ├── ModernLyricsPlugins.cs
-│   └── SweepLyricsViewControl.cs
+│   ├── SweepView/
+│   │   ├── Control.cs
+│   │   ├── Interaction.cs
+│   │   ├── Layout.cs
+│   │   └── Rendering.cs
+│   └── WordByWordLyrics/
+│       ├── Models/
+│       │   └── WordByWordLyricsModels.cs
+│       ├── WordByWordView/
+│       │   ├── Animation.cs
+│       │   ├── Control.cs
+│       │   ├── Gap.cs
+│       │   ├── Layout.cs
+│       │   ├── Model.cs
+│       │   └── Rendering.cs
+│       └── WordByWordLyricsParser.cs
 ├── Properties/
 │   └── AssemblyInfo.cs
 ├── scripts/
