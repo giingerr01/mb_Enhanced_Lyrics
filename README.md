@@ -1,6 +1,6 @@
 # mb_Enhanced_Lyrics
 
-mb_Enhanced_Lyrics is a MusicBee plugin that displays synchronized lyrics from the currently playing track. The project version is **2.5.3**; see the [changelog](CHANGELOG.md) for release notes.
+mb_Enhanced_Lyrics is a MusicBee plugin that displays synchronized lyrics from the currently playing track. The project version is **3.0.0**; see the [changelog](CHANGELOG.md) for release notes.
 
 - **Author:** Aditya Sharma (giingerr01)
 - **Project started:** 2026
@@ -117,8 +117,8 @@ To publish a release:
 3. Merge the changes into `main`, then create and push a matching semantic-version tag. For example:
 
    ```powershell
-   git tag v2.5.4
-   git push origin v2.5.4
+   git tag v3.0.0
+   git push origin v3.0.0
    ```
 
 The release workflow runs only for `v*` tags. It checks that the tag matches the compiled assembly version and a changelog section, builds and validates the package, then creates a GitHub Release with the ZIP attached and release notes taken from that changelog section. The publishing job alone receives `contents: write`; no manually configured secret is required.

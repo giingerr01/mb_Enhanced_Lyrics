@@ -51,7 +51,7 @@ if (-not (Test-Path -LiteralPath $assemblyPath -PathType Leaf)) {
 
 $version = [System.Reflection.AssemblyName]::GetAssemblyName($assemblyPath).Version
 $versionString = '{0}.{1}.{2}' -f $version.Major, $version.Minor, $version.Build
-$pluginSource = Get-Content -LiteralPath (Join-Path $repositoryRoot 'Enhanced_lyrics\ModernLyricsPlugins.cs') -Raw
+$pluginSource = Get-Content -LiteralPath (Join-Path $repositoryRoot 'Enhanced_lyrics\Plugin\Plugin.Configuration.cs') -Raw
 $pluginVersionValues = @(
     [regex]::Matches($pluginSource, 'about\.(?:VersionMajor|VersionMinor|Revision)\s*=\s*(\d+)\s*;') |
         ForEach-Object { $_.Groups[1].Value }
