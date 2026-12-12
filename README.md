@@ -4,18 +4,18 @@ mb_Enhanced_Lyrics is a MusicBee plugin that displays synchronized lyrics from t
 
 - **Author:** Aditya Sharma (giingerr01)
 - **Project started:** 2026
-- **GitHub:** https://github.com/giingerr01/mb_Enhanced_Lyrics
+<!-- - **GitHub:** https://github.com/giingerr01/mb_Enhanced_Lyrics -->
 
 ## Preview
 
 <p align="center">
-  <img src="Assets/Animation.gif" alt="Lyrics line animation" width="320">
-  <img src="Assets/Animation2.gif" alt="Word-by-word lyrics animation" width="320">
+  <img src="Assets/PreviewShort1.gif" alt="Lyrics line animation" width="320">
+  <img src="Assets/PreviewShort2.gif" alt="Word-by-word lyrics animation" width="320">
 </p>
 
-![Plugin preview](Assets/Preview.png)
+![Full Screen1](Assets/PreviewFullScreen1.gif)
 
-![Additional plugin preview](Assets/Preview1.png)
+![Full screen1](Assets/PreviewFullScreen2.gif)
 
 ## Features
 
