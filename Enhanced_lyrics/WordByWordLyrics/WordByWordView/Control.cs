@@ -101,7 +101,10 @@ namespace MusicBeePlugin.Enhanced_lyrics
         private bool _artworkBackdropEnabled = true;
         private bool _verseBasedAlignment;
 
-        private const int EdgeFadeHeight = 100;
+        private const int EdgeFadeHeight = 50;
+        //                                  ^
+        //bttom and top fade height value   |
+        //
         private Bitmap _fadeTop;
         private Bitmap _fadeBottom;
 
@@ -140,7 +143,7 @@ namespace MusicBeePlugin.Enhanced_lyrics
 
         public event Action<TimeSpan> SeekRequested;
 
-        // ------------------------------------------------------------------ public API
+        // public API
 
         public void SetBackdropImage(Image image)
         {
@@ -150,6 +153,7 @@ namespace MusicBeePlugin.Enhanced_lyrics
                 return;
             }
 
+            //TODO: add a exception safety for curroption images
             Bitmap replacement = image == null ? null : new Bitmap(image);
             _backdropImage?.Dispose();
             _backdropImage = replacement;

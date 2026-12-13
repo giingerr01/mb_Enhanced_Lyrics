@@ -190,7 +190,7 @@ namespace MusicBeePlugin
                 //it detects if it has word by word lyrics as the standard .lrc is more (i dont know how ot say it )  it doesnt need so much
                 // refreshes so we adapting to that
 
-                // NOTE; well it is a good convention but i think we hav eot to mak eit more defensive
+                // NOTE: well it is a good convention but i think we hav eot to mak eit more defensive
                 //33 is not gurantedd to give 33 fps
                 _positionTimer.Interval = hasWordByWordLyrics ? 33 : 100;
             }
@@ -256,7 +256,7 @@ namespace MusicBeePlugin
             // }
         }
 
-        //TODO(note): null-refrence condition doent protect against disposed control ivn found a way to do it bcz using some staackoverflow method it is breaking the wholeplugin
+        //TODO: null-refrence condition doent protect against disposed control ivn found a way to do it bcz using some staackoverflow method it is breaking the wholeplugin
         //be caregull
         // inthis method function
         private void SyncPosition()
