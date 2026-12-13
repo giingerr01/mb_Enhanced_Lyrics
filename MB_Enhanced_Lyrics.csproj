@@ -91,12 +91,6 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
-    <Analyzer Include="packages\Roslynator.Analyzers.5.0.1\analyzers\dotnet\roslyn4.7\cs\*.dll" />
-    <Analyzer Include="packages\Roslynator.CodeFixes.5.0.1\analyzers\dotnet\roslyn4.7\cs\*.dll" />
-    <Analyzer Include="packages\Roslynator.Formatting.Analyzers.5.0.1\analyzers\dotnet\roslyn4.7\cs\*.dll" />
-    <Analyzer Include="packages\Roslynator.Refactorings.5.0.1\analyzers\dotnet\roslyn4.7\cs\*.dll" />
-  </ItemGroup>
-  <ItemGroup>
     <Compile Include="Enhanced_lyrics\LineByLineLyrics\LineByLineLyricsParser.cs" />
     <Compile Include="Enhanced_lyrics\LineByLineLyrics\LineByLineView\Control.cs">
       <SubType>UserControl</SubType>
