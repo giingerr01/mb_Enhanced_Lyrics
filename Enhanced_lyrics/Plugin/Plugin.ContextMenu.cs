@@ -36,8 +36,7 @@ namespace MusicBeePlugin
         {
             RunOnUiThreadYouMf(() =>
             {
-                // NOTE:
-                // gotta fix some stale paint and syncronuous force paint event its not here chaing oder here breaks things so some thing unknown is happening that i havent found out!!
+                //NOTE: gotta fix some stale paint and syncronuous force paint event its not here chaing oder here breaks things so some thing unknown is happening that i havent found out!!
                 _sweepLyricsViewControl?.Invalidate();
                 _sweepLyricsViewControl?.Refresh();
                 _wordLyricsViewControl?.Invalidate();
@@ -89,7 +88,6 @@ namespace MusicBeePlugin
         {
             _lyricsContextMenu = new ContextMenuStrip();
             // NOTE: as it is now it has a real bug
-            // // for
             // Order of taks in RefreshLyricsPanel() Calling Refresh() does a
             // force an immediate synchronous paint using the old lyrics/position before updates the first and drawing stale state on that forced repaint.
 
