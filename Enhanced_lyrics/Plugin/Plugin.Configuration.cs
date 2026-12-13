@@ -219,7 +219,7 @@ namespace MusicBeePlugin
             lrcSettings.VerseBasedAlignmentChanged += enabled =>
             {
                 _verseBasedAlignment = enabled;
-
+                SaveSettings();
                 RunOnUiThreadYouMf(() =>
                 {
                     _wordLyricsViewControl?.SetVerseBasedAlignment(_verseBasedAlignment);

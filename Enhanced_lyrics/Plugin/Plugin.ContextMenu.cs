@@ -1,4 +1,4 @@
-/*
+﻿/*
     Copyright (C) 2026 Aditya Sharma (giingerr01)
 
     This file is part of mb_Enhanced_Lyrics.
@@ -54,18 +54,42 @@ namespace MusicBeePlugin
 
         public static void CopyLyrics(string text)
         {
-            System.Windows.Forms.Clipboard.SetText(text);
+            try
+            {
+                System.Windows.Forms.Clipboard.SetText(text);
+            }
+            catch (Exception ex)
+            {
+                Logger.Log("Failed to copy Lyrics From panel: " + ex);
+            }
         }
+        //paste lyrics is not implementd!!!
         public static void PasteLyrcis(string text)
         {
+            //TODO: remember to use try catch method here tooo
             System.Windows.Forms.Clipboard.GetData(text);
             // System.Windows.Forms.Clipboard.GetText(_pastedLyrics);
         }
+
+        // inthis plugin i am removing the header menu completely and make my own right click menu
+        //the thign is the when placing the panel beneatch the track info panel the header menu adds a thich seprator that break seprates them to solve that i ve removed it completery so we can resize the panel and make the top
+        //touch the bottom of the arwork so it feel like one whole element, i am thinking about making it toggleable
+        //but problem is the header menu is a runtime component and icant jsutt add a toggle
+        // for it wil try someting in future
+
+
+
+        //i did trired to save a bool value of  headermenu toggle and untoggle header menu and with limitation it need to restart bcz the
+        // header amneu created on startup so changing making it dynamic showes some glitches and of course it need to restart on every change
 
 
         private void CreateLyricsContextMenu()
         {
             _lyricsContextMenu = new ContextMenuStrip();
+            // NOTE: as it is now it has a real bug
+            // // for
+            // Order of taks in RefreshLyricsPanel() Calling Refresh() does a
+            // force an immediate synchronous paint using the old lyrics/position before updates the first and drawing stale state on that forced repaint.
 
             var refreshItem = new ToolStripMenuItem(
                 "Refresh Lyrics",
