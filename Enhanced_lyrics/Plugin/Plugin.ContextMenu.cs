@@ -36,6 +36,8 @@ namespace MusicBeePlugin
         {
             RunOnUiThreadYouMf(() =>
             {
+                // NOTE:
+                // gotta fix some stale paint and syncronuous force paint event its not here chaing oder here breaks things so some thing unknown is happening that i havent found out!!
                 _sweepLyricsViewControl?.Invalidate();
                 _sweepLyricsViewControl?.Refresh();
                 _wordLyricsViewControl?.Invalidate();

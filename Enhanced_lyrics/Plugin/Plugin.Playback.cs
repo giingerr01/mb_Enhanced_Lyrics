@@ -1,4 +1,4 @@
-/*
+﻿/*
     Copyright (C) 2026 Aditya Sharma (giingerr01)
 
     This file is part of mb_Enhanced_Lyrics.
@@ -96,6 +96,7 @@ namespace MusicBeePlugin
                 catch (Exception ex)
                 {
                     Logger.Log("Reading Embeded Lyrics failed: " + ex.Message);
+                    return;
                 }
             }
 
@@ -127,8 +128,6 @@ namespace MusicBeePlugin
                 () => mbApiInterface.NowPlaying_GetArtworkUrl(),
                 () => mbApiInterface.NowPlaying_GetDownloadedArtwork(),
                 () => mbApiInterface.NowPlaying_GetArtwork(),
-                () => mbApiInterface.NowPlaying_GetDownloadedArtwork(),
-
             };
 
             Bitmap artwork = null;
@@ -188,6 +187,11 @@ namespace MusicBeePlugin
             bool hasWordByWordLyrics = _currentWordLyrics.Words.Count > 0;
             if (_positionTimer != null)
             {
+                //it detects if it has word by word lyrics as the standard .lrc is more (i dont know how ot say it )  it doesnt need so much
+                // refreshes so we adapting to that
+
+                // NOTE; well it is a good convention but i think we hav eot to mak eit more defensive
+                //33 is not gurantedd to give 33 fps
                 _positionTimer.Interval = hasWordByWordLyrics ? 33 : 100;
             }
 
@@ -252,6 +256,9 @@ namespace MusicBeePlugin
             // }
         }
 
+        //TODO(note): null-refrence condition doent protect against disposed control ivn found a way to do it bcz using some staackoverflow method it is breaking the wholeplugin
+        //be caregull
+        // inthis method function
         private void SyncPosition()
         {
             if (_sweepLyricsViewControl == null || _sweepLyricsViewControl.IsDisposed)

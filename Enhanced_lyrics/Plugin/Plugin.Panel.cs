@@ -1,4 +1,4 @@
-/*
+﻿/*
     Copyright (C) 2026 Aditya Sharma (giingerr01)
 
     This file is part of mb_Enhanced_Lyrics.
@@ -48,6 +48,7 @@ namespace MusicBeePlugin
             catch (Exception ex)
             {
                 Logger.Log("OnDockablePanel creation Failed: " + ex.Message);
+                return 0;
             }
 
             // System.Diagnostics.Debug.WriteLine("<OnDocablePanelCreated()>: thread " + System.Threading.Thread.CurrentThread.ManagedThreadId);
@@ -187,6 +188,7 @@ namespace MusicBeePlugin
             _wordLyricsViewControl?.Dispose();
             _lyricsContextMenu?.Dispose();
             _positionTimer = null;
+            _dockablePanel = null;
             _lyricsContextMenu = null;
             _sweepLyricsViewControl = null;
             _wordLyricsViewControl = null;
@@ -194,15 +196,52 @@ namespace MusicBeePlugin
 
         private void RunOnUiThreadYouMf(Action action)
         {
-            Control uiControl = _dockablePanel ?? (Control)_sweepLyricsViewControl;
-            if (uiControl != null && uiControl.InvokeRequired)
+
+            Control uiControl = _dockablePanel;
+
+            //NOTE: if dockable panel exsists but it is already disposed our lyris contorl wont Fallback to control
+
+            //DONE: Make sure to review it! banty and clean up the comments before meging
+            if (uiControl == null || uiControl.IsDisposed)
+
             {
-                uiControl.BeginInvoke(action);
+                uiControl = _sweepLyricsViewControl;
             }
-            else
+
+            if (uiControl == null || uiControl.IsDisposed)
             {
-                action();
+                return;
             }
+
+            try
+            {
+                if (uiControl.InvokeRequired)
+                {
+                    uiControl.BeginInvoke(action);
+                }
+                else
+                {
+                    action();
+                }
+            }
+            catch (InvalidOperationException ex)
+            {
+                Logger.Log("Ui dispatch failed: " + ex.Message);
+            }
+
+
+
+
+
+            // Control uiControl = _dockablePanel ?? (Control)_sweepLyricsViewControl;
+            // if (uiControl != null && uiControl.InvokeRequired)
+            // {
+            //     uiControl.BeginInvoke(action);
+            // }
+            // else
+            // {
+            //     action();
+            // }
         }
 
         // refresh handler for menu item in header

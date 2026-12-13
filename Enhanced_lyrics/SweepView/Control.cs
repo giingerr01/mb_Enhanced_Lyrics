@@ -18,6 +18,7 @@
 */
 using System;
 using System.Drawing;
+using System.Runtime.Serialization.Formatters;
 using System.Windows.Forms;
 
 namespace MusicBeePlugin.Enhanced_lyrics
@@ -75,9 +76,14 @@ namespace MusicBeePlugin.Enhanced_lyrics
 
         public void SetBackdropImage(Image image)
         {
+            // Note: that the
+            //we are! iamge owner ship is improtand here new Bit map creates  a seprate supplied image
             Bitmap replacement = image == null ? null : new Bitmap(image);
+            //then dispose the previous one
             _backdropImage?.Dispose();
+            //assign the new one again
             _backdropImage = replacement;
+            //kabooom!!
             Invalidate();
         }
 
@@ -91,7 +97,8 @@ namespace MusicBeePlugin.Enhanced_lyrics
             _artworkBackdropEnabled = enabled;
             Invalidate();
         }
-
+        // theese are some helper funcions i tried to seprate them but it raises some impost and plugin class problem
+        //again its not too big of a file
         public void SetActiveColor(Color color)
         {
             _activeColor = color;
@@ -111,7 +118,11 @@ namespace MusicBeePlugin.Enhanced_lyrics
 
         public void SetFontSize(int fontSize, string font, FontStyle fontStyle)
         {
+            //limit the size to 8-72
             int clampedSize = Math.Max(8, Math.Min(72, fontSize));
+            // TODO; insted of hardcoding a default
+            // font
+            // make it it use the muscibee'\s default font
             string fontName = font ?? _font;
             if (_font == fontName && _fontSize == clampedSize && _fontStyle == fontStyle)
             {
