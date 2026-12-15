@@ -1,6 +1,10 @@
 {
     "dotnet.server.useOmnisharp": true,
     "omnisharp.useModernNet": true,
+    "explorer.fileNesting.enabled": true,
+    "explorer.fileNesting.patterns": {
+        "*.cs": "${capture}.Designer.cs, ${capture}.resx"
+    },
     "[csharp]": {
         "editor.defaultFormatter": "ms-dotnettools.csharp",
         "editor.formatOnSave": true
