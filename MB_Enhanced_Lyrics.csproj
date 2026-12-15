@@ -91,6 +91,7 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Enhanced_lyrics\Shared\LyricsViewStyle.cs" />
     <Compile Include="Enhanced_lyrics\LineByLineLyrics\LineByLineLyricsParser.cs" />
     <Compile Include="Enhanced_lyrics\LineByLineLyrics\LineByLineView\Control.cs">
       <SubType>UserControl</SubType>
