@@ -1,6 +1,5 @@
 {
-    "dotnet.server.useOmnisharp": true,
-    "omnisharp.useModernNet": true,
+    "dotnet.server.useOmnisharp": false,
     "explorer.fileNesting.enabled": true,
     "explorer.fileNesting.patterns": {
         "*.cs": "${capture}.Designer.cs, ${capture}.resx"
