@@ -149,11 +149,11 @@ namespace MusicBeePlugin.Enhanced_lyrics
                     {
                         float fill = Math.Max(0f, Math.Min(1f, progress * 3f - i));
                         float visibility = 0.25f + 0.75f * fill;
-                        brush.Color = BlendColors(_activeColor, BackColor, visibility * reveal);
+                        brush.Color = LyricsViewStyle.BlendColors(_activeColor, BackColor, visibility * reveal);
                     }
                     else
                     {
-                        brush.Color = BlendColors(_inactiveColor, BackColor, 0.3f * reveal);
+                        brush.Color = LyricsViewStyle.BlendColors(_inactiveColor, BackColor, 0.3f * reveal);
                     }
 
                     float size = GapDotSize * scale;

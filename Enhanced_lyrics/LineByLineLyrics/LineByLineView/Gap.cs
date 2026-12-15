@@ -38,7 +38,7 @@ namespace MusicBeePlugin.Enhanced_lyrics
         private readonly Stopwatch _pulseClock = Stopwatch.StartNew();
 
 
-        private void InserGaps()
+        private void InsertGaps()
         {
             var result = new List<LineModel>(_lines.Count + 4);
             TimeSpan? gapStart = null;

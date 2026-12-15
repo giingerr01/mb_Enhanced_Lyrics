@@ -206,15 +206,15 @@ namespace MusicBeePlugin.Enhanced_lyrics
                 int index = line.Ordinal < _focusOrdinal
                     ? DimAmounts.Length - 1
                     : Math.Max(0, Math.Min(distance - 1, DimAmounts.Length - 1));
-                activeColor = inactiveColor = BlendColors(
+                activeColor = inactiveColor = LyricsViewStyle.BlendColors(
                     _inactiveColor,
                     BackColor,
                     DimAmounts[index] * BackgroundInactiveVisibility * reveal);
             }
             else
             {
-                activeColor = BlendColors(_activeColor, BackColor, BackgroundActiveVisibility * reveal);
-                inactiveColor = BlendColors(_inactiveColor, BackColor, BackgroundInactiveVisibility * reveal);
+                activeColor = LyricsViewStyle.BlendColors(_activeColor, BackColor, BackgroundActiveVisibility * reveal);
+                inactiveColor = LyricsViewStyle.BlendColors(_inactiveColor, BackColor, BackgroundInactiveVisibility * reveal);
             }
 
             using (var activeBrush = new SolidBrush(activeColor))
