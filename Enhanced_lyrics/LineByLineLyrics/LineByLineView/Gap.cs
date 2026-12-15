@@ -28,7 +28,7 @@ using System.Windows.Forms;
 
 namespace MusicBeePlugin.Enhanced_lyrics
 {
-    public partial class LineByLineLyricsViewControl
+    public partial class LyricsViewControl
     {
         private static readonly TimeSpan MinimubGap = TimeSpan.FromSeconds(3);
         private const float GapDotSize = 10f;
