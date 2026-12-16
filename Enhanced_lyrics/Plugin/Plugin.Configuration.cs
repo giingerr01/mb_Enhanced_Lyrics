@@ -18,7 +18,6 @@
 
 */
 using System;
-using System.Collections.Generic;
 using System.Drawing;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
@@ -40,6 +39,7 @@ namespace MusicBeePlugin
         private bool _useCustomColor = false;
         private bool _useCustomPanelSettings;
         private bool _animationEnabled = true;
+        private bool _dimmingEnabled = true;
         private Color _activeColor = Color.Black;
         private Color _inactiveColor = Color.Gray;
         private bool _wordAnimationEnabled = true;
@@ -136,16 +136,17 @@ namespace MusicBeePlugin
             JObject lyricsSettings = settingsJson["Lyrics-Settings"] as JObject ?? new JObject();
 
             // property to be saved
-            lyricsSettings["FontSize"] = _fontSize;
             lyricsSettings["Font"] = _font;
-            lyricsSettings["ActiveColor"] = ColorTranslator.ToHtml(_activeColor);
+            lyricsSettings["FontSize"] = _fontSize;
             lyricsSettings["FontStyle"] = _fontStyle.ToString();
+            lyricsSettings["ActiveColor"] = ColorTranslator.ToHtml(_activeColor);
+            lyricsSettings["DimmingEnabled"] = _dimmingEnabled;
             lyricsSettings["UseCustomColor"] = _useCustomColor;
-            lyricsSettings["UseCustomPanelSettings"] = _useCustomPanelSettings;
             lyricsSettings["LyricsAlignment"] = _lyricsAlignment.ToString();
-            lyricsSettings["VerseBasedAlignment"] = _verseBasedAlignment;
             lyricsSettings["AnimationEnabled"] = _animationEnabled;
+            lyricsSettings["VerseBasedAlignment"] = _verseBasedAlignment;
             lyricsSettings["WordAnimationEnabled"] = _wordAnimationEnabled;
+            lyricsSettings["UseCustomPanelSettings"] = _useCustomPanelSettings;
 
             //attach the root
             settingsJson["Lyrics-Settings"] = lyricsSettings;
@@ -292,6 +293,7 @@ namespace MusicBeePlugin
             _animationEnabled = Settings.Value<bool?>("AnimationEnabled") ?? true;
             _wordAnimationEnabled = Settings.Value<bool?>("WordAnimationEnabled") ?? true;
             _verseBasedAlignment = Settings.Value<bool?>("VerseBasedAlignment") ?? false;
+            _dimmingEnabled = Settings.Value<bool?>("EnableDimming") ?? false;
 
             string savedAlignment = Settings.Value<string>("LyricsAlignment");
             if (Enum.TryParse(savedAlignment, true, out StringAlignment alignment) &&
