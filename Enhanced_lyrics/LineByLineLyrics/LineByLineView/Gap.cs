@@ -28,7 +28,7 @@ using System.Windows.Forms;
 
 namespace MusicBeePlugin.Enhanced_lyrics
 {
-    public partial class LineByLineLyricsViewControl
+    public partial class LyricsViewControl
     {
         private static readonly TimeSpan MinimubGap = TimeSpan.FromSeconds(3);
         private const float GapDotSize = 10f;
@@ -38,7 +38,7 @@ namespace MusicBeePlugin.Enhanced_lyrics
         private readonly Stopwatch _pulseClock = Stopwatch.StartNew();
 
 
-        private void InserGaps()
+        private void InsertGaps()
         {
             var result = new List<LineModel>(_lines.Count + 4);
             TimeSpan? gapStart = null;

@@ -30,6 +30,7 @@
         private void InitializeComponent()
         {
             this.components = new System.ComponentModel.Container();
+            System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(CustomViewSettingsForm));
             this._customColorCheckBox = new System.Windows.Forms.CheckBox();
             this._colorButton = new System.Windows.Forms.Button();
             this._lineAnimationCheckBox = new System.Windows.Forms.CheckBox();
@@ -38,7 +39,7 @@
             this._cancelButton = new System.Windows.Forms.Button();
             this.label1 = new System.Windows.Forms.Label();
             this.label2 = new System.Windows.Forms.Label();
-            this.checkBox1 = new System.Windows.Forms.CheckBox();
+            this.dimmingCheckBox = new System.Windows.Forms.CheckBox();
             this.infoToolTip = new System.Windows.Forms.ToolTip(this.components);
             this.SuspendLayout();
             // 
@@ -71,6 +72,7 @@
             this._lineAnimationCheckBox.Size = new System.Drawing.Size(146, 17);
             this._lineAnimationCheckBox.TabIndex = 2;
             this._lineAnimationCheckBox.Text = "Enable Pseudo animation";
+            this.infoToolTip.SetToolTip(this._lineAnimationCheckBox, resources.GetString("_lineAnimationCheckBox.ToolTip"));
             this._lineAnimationCheckBox.UseVisualStyleBackColor = true;
             this._lineAnimationCheckBox.CheckedChanged += new System.EventHandler(this._lineAnimationCheckBox_CheckedChanged);
             // 
@@ -122,19 +124,19 @@
             this.label2.TabIndex = 7;
             this.label2.Text = "ELRC";
             // 
-            // checkBox1
+            // dimmingCheckBox
             // 
-            this.checkBox1.AutoSize = true;
-            this.checkBox1.Location = new System.Drawing.Point(213, 42);
-            this.checkBox1.Name = "checkBox1";
-            this.checkBox1.Size = new System.Drawing.Size(100, 17);
-            this.checkBox1.TabIndex = 8;
-            this.checkBox1.Text = "Enable dimming";
-            this.checkBox1.UseVisualStyleBackColor = true;
+            this.dimmingCheckBox.AutoSize = true;
+            this.dimmingCheckBox.Location = new System.Drawing.Point(213, 42);
+            this.dimmingCheckBox.Name = "dimmingCheckBox";
+            this.dimmingCheckBox.Size = new System.Drawing.Size(100, 17);
+            this.dimmingCheckBox.TabIndex = 8;
+            this.dimmingCheckBox.Text = "Enable dimming";
+            this.dimmingCheckBox.UseVisualStyleBackColor = true;
+            this.dimmingCheckBox.CheckedChanged += new System.EventHandler(this.checkBox1_CheckedChanged);
             // 
             // infoToolTip
             // 
-            this.infoToolTip.SetToolTip(this._lineAnimationCheckBox, "LRC lyrics do not contain word-level timing. This creates a pseudo sweep across the active line based on its duration; it is not true word-by-word synchronization. Uncheck this to show the active line without the sweep.");
             this.infoToolTip.ToolTipTitle = "Line-by-line animation";
             // 
             // CustomViewSettingsForm
@@ -145,7 +147,7 @@
             this.BackColor = System.Drawing.SystemColors.GradientInactiveCaption;
             this.CancelButton = this._cancelButton;
             this.ClientSize = new System.Drawing.Size(446, 176);
-            this.Controls.Add(this.checkBox1);
+            this.Controls.Add(this.dimmingCheckBox);
             this.Controls.Add(this.label2);
             this.Controls.Add(this.label1);
             this.Controls.Add(this._cancelButton);
@@ -177,7 +179,7 @@
         private System.Windows.Forms.Button _cancelButton;
         private System.Windows.Forms.Label label1;
         private System.Windows.Forms.Label label2;
-        private System.Windows.Forms.CheckBox checkBox1;
+        private System.Windows.Forms.CheckBox dimmingCheckBox;
         private System.Windows.Forms.ToolTip infoToolTip;
     }
 }

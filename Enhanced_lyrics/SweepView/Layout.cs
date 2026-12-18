@@ -60,20 +60,7 @@ namespace MusicBeePlugin.Enhanced_lyrics
 
         private void RebuildDimBrushes()
         {
-            for (int i = 0; i < DimAmounts.Length; i++)
-            {
-                _dimBrushes[i]?.Dispose();
-                _dimBrushes[i] = new SolidBrush(BlendColors(_inactiveColor, BackColor, DimAmounts[i]));
-            }
-        }
-
-        private static Color BlendColors(Color foreground, Color background, float visibility)
-        {
-            visibility = Math.Max(0f, Math.Min(1f, visibility));
-            int r = (int)(background.R + (foreground.R - background.R) * visibility);
-            int g = (int)(background.G + (foreground.G - background.G) * visibility);
-            int b = (int)(background.B + (foreground.B - background.B) * visibility);
-            return Color.FromArgb(r, g, b);
+            LyricsViewStyle.RebuildDimBrushes(_dimBrushes, DimAmounts, _inactiveColor, BackColor);
         }
 
         protected override void OnBackColorChanged(EventArgs e)

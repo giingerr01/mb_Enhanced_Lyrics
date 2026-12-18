@@ -19,25 +19,18 @@
 */
 using System;
 using System.Collections.Generic;
-using System.Drawing;
-using Newtonsoft.Json;
-using Newtonsoft.Json.Linq;
-using System.IO;
 using System.Windows.Forms;
-using MusicBeePlugin.Enhanced_lyrics;
 
 namespace MusicBeePlugin
 {
     public partial class Plugin
     {
-        private ContextMenuStrip _lyricsContextMenu;
 
         private void RefreshLyricsPanel()
         {
             RunOnUiThreadYouMf(() =>
             {
-                // NOTE:
-                // gotta fix some stale paint and syncronuous force paint event its not here chaing oder here breaks things so some thing unknown is happening that i havent found out!!
+                //NOTE: gotta fix some stale paint and syncronuous force paint event its not here chaing oder here breaks things so some thing unknown is happening that i havent found out!!
                 _sweepLyricsViewControl?.Invalidate();
                 _sweepLyricsViewControl?.Refresh();
                 _wordLyricsViewControl?.Invalidate();
@@ -47,12 +40,6 @@ namespace MusicBeePlugin
                 SyncPosition();
             });
         }
-
-        // added header menu items for menu using GetMenuItems for this method the Method "GetMenuHeaderItmes()" doesnt work or it seems its been update to the one iam using
-        // for my method dont change this method.The officail api from the boiler plate from officials and the one being used here are different,
-        //or maybe i have downloded an old api boilder plate, do a qick search for this in future!!🙄
-        //                            |
-        //                           ^
 
         public static void CopyLyrics(string text)
         {
@@ -68,7 +55,7 @@ namespace MusicBeePlugin
         //paste lyrics is not implementd!!!
         public static void PasteLyrcis(string text)
         {
-            //TODO: remember to use try catch method here tooo
+            //TODO: Complete this and,remember to use try catch method here tooo
             System.Windows.Forms.Clipboard.GetData(text);
             // System.Windows.Forms.Clipboard.GetText(_pastedLyrics);
         }
@@ -85,11 +72,11 @@ namespace MusicBeePlugin
         // header amneu created on startup so changing making it dynamic showes some glitches and of course it need to restart on every change
 
 
+        private ContextMenuStrip _lyricsContextMenu;
         private void CreateLyricsContextMenu()
         {
             _lyricsContextMenu = new ContextMenuStrip();
-            // NOTE: as it is now it has a real bug
-            // // for
+            // FIXME: as it is now it has a real bug
             // Order of taks in RefreshLyricsPanel() Calling Refresh() does a
             // force an immediate synchronous paint using the old lyrics/position before updates the first and drawing stale state on that forced repaint.
 
@@ -125,6 +112,10 @@ namespace MusicBeePlugin
             _wordLyricsViewControl.ContextMenuStrip = _lyricsContextMenu;
         }
 
+        // added header menu items for menu using GetMenuItems for this method the Method "GetMenuHeaderItmes()" doesnt work or it seems its been update to the one iam using // for my method dont change this method.The officail api from the boiler plate from officials and the one being used here are different,
+        //or maybe i have downloded an old api boilder plate, do a qick search for this in future!!🙄
+        //                            |
+        //                            |
         public List<ToolStripItem> GetMenuItems()
         {
             List<ToolStripItem> list = new List<ToolStripItem>();

@@ -338,16 +338,14 @@ namespace MusicBeePlugin.Enhanced_lyrics
         public void SetActiveColor(Color color)
         {
             _activeColor = color;
-            _activeBrush.Dispose();
-            _activeBrush = new SolidBrush(color);
+            _activeBrush = LyricsViewStyle.ReplaceBrush(_activeBrush, color);
             Invalidate();
         }
 
         public void SetInActiveColor(Color color)
         {
             _inactiveColor = color;
-            _inactiveBrush.Dispose();
-            _inactiveBrush = new SolidBrush(color);
+            _inactiveBrush = LyricsViewStyle.ReplaceBrush(_inactiveBrush, color);
             RebuildDimBrushes();
             Invalidate();
         }
@@ -478,22 +476,7 @@ namespace MusicBeePlugin.Enhanced_lyrics
 
         private void RebuildDimBrushes()
         {
-            for (int i = 0; i < DimAmounts.Length; i++)
-            {
-                _dimBrushes[i]?.Dispose();
-                _dimBrushes[i] = new SolidBrush(BlendColors(_inactiveColor, BackColor, DimAmounts[i]));
-            }
-        }
-
-        private static Color BlendColors(Color foreground, Color background, float visibility)
-        {
-            visibility = Math.Max(0f, Math.Min(1f, visibility));
-
-            int r = (int)(background.R + (foreground.R - background.R) * visibility);
-            int g = (int)(background.G + (foreground.G - background.G) * visibility);
-            int b = (int)(background.B + (foreground.B - background.B) * visibility);
-
-            return Color.FromArgb(r, g, b);
+            LyricsViewStyle.RebuildDimBrushes(_dimBrushes, DimAmounts, _inactiveColor, BackColor);
         }
 
 

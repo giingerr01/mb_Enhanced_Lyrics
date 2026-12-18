@@ -102,16 +102,14 @@ namespace MusicBeePlugin.Enhanced_lyrics
         public void SetActiveColor(Color color)
         {
             _activeColor = color;
-            _activeBrush.Dispose();
-            _activeBrush = new SolidBrush(_activeColor);
+            _activeBrush = LyricsViewStyle.ReplaceBrush(_activeBrush, _activeColor);
             Invalidate();
         }
 
         public void SetInActiveColor(Color color)
         {
             _inactiveColor = color;
-            _inactiveBrush.Dispose();
-            _inactiveBrush = new SolidBrush(_inactiveColor);
+            _inactiveBrush = LyricsViewStyle.ReplaceBrush(_inactiveBrush, _inactiveColor);
             RebuildDimBrushes();
             Invalidate();
         }
