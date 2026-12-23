@@ -25,6 +25,11 @@ namespace MusicBeePlugin.Enhanced_lyrics
     {
         //  wwanimation
 
+        private const double LineActiveTransitionMs = 330;
+        private const double LineInactiveTransitionMs = 500;
+        private const double WordBounceStaggerMs = 40;
+        private const double WordBounceDurationMs = 500;
+
         private void StartAnimation()
         {
             if (!_animTimer.Enabled)
@@ -88,11 +93,167 @@ namespace MusicBeePlugin.Enhanced_lyrics
                 }
             }
 
+            if (_animationEnabled && HasPendingVisualAnimations(_animationTimeline.Elapsed.TotalMilliseconds))
+            {
+                busy = true;
+            }
+
             Invalidate();
             if (!busy)
             {
                 _animTimer.Stop();
             }
+        }
+
+        private bool UpdateLineVisualTargets(double nowMs)
+        {
+            bool changed = false;
+            foreach (LineModel line in _lines)
+            {
+                if (line.IsGap)
+                {
+                    continue;
+                }
+
+                int distance = _focusOrdinal < 0
+                    ? int.MaxValue
+                    : Math.Abs(line.Ordinal - _focusOrdinal);
+                bool focused = distance == 0;
+                float targetScale = focused ? 1f : 0.95f;
+                float targetAlpha = GetLineAlpha(distance);
+                float targetBlur = GetLineBlur(distance);
+
+                if (!_animationEnabled)
+                {
+                    line.ScaleFrom = line.ScaleTarget = targetScale;
+                    line.AlphaFrom = line.AlphaTarget = targetAlpha;
+                    line.BlurFrom = line.BlurTarget = targetBlur;
+                    line.VisualTransitionStartedMs = nowMs;
+                    line.VisualTransitionDurationMs = 0;
+                    continue;
+                }
+
+                if (Math.Abs(line.ScaleTarget - targetScale) < 0.001f &&
+                    Math.Abs(line.AlphaTarget - targetAlpha) < 0.001f &&
+                    Math.Abs(line.BlurTarget - targetBlur) < 0.001f)
+                {
+                    continue;
+                }
+
+                LineVisualState current = GetLineVisualState(line, nowMs);
+                line.ScaleFrom = current.Scale;
+                line.AlphaFrom = current.Alpha;
+                line.BlurFrom = current.Blur;
+                line.ScaleTarget = targetScale;
+                line.AlphaTarget = targetAlpha;
+                line.BlurTarget = targetBlur;
+                line.VisualTransitionStartedMs = nowMs;
+                line.VisualTransitionDurationMs = focused
+                    ? LineActiveTransitionMs
+                    : LineInactiveTransitionMs;
+                changed = true;
+            }
+
+            return changed;
+        }
+
+        private float GetLineAlpha(int distance)
+        {
+            if (!_lyrics.IsSynchronized || distance == int.MaxValue)
+            {
+                return 0.92f;
+            }
+
+            if (!_distanceDimmingEnabled || distance == 0)
+            {
+                return 1f;
+            }
+
+            float sourceAlpha = distance == 1 ? 0.52f
+                : distance == 2 ? 0.30f
+                : distance == 3 ? 0.18f
+                : 0.10f;
+            float dimVisibility = distance == 1 ? DimAmounts[0]
+                : distance == 2 ? DimAmounts[1]
+                : DimAmounts[DimAmounts.Length - 1];
+            return Math.Min(1f, sourceAlpha / dimVisibility);
+        }
+
+        private float GetLineBlur(int distance)
+        {
+            if (!_lyrics.IsSynchronized || !_distanceDimmingEnabled || distance == 0 ||
+                distance == int.MaxValue)
+            {
+                return 0f;
+            }
+
+            return distance == 1 ? 2f : distance == 2 ? 5f : 12f;
+        }
+
+        private LineVisualState GetLineVisualState(LineModel line, double nowMs)
+        {
+            if (!_animationEnabled)
+            {
+                return new LineVisualState { Scale = 1f, Alpha = 1f, Blur = 0f };
+            }
+
+            double elapsed = nowMs - line.VisualTransitionStartedMs;
+            float progress = line.VisualTransitionDurationMs <= 0
+                ? 1f
+                : (float)Math.Max(0d, Math.Min(1d, elapsed / line.VisualTransitionDurationMs));
+            progress = progress * progress * (3f - 2f * progress);
+
+            return new LineVisualState
+            {
+                Scale = Lerp(line.ScaleFrom, line.ScaleTarget, progress),
+                Alpha = Lerp(line.AlphaFrom, line.AlphaTarget, progress),
+                Blur = Lerp(line.BlurFrom, line.BlurTarget, progress)
+            };
+        }
+
+        private bool HasPendingVisualAnimations(double nowMs)
+        {
+            foreach (LineModel line in _lines)
+            {
+                if ((Math.Abs(line.ScaleFrom - line.ScaleTarget) > 0.001f ||
+                     Math.Abs(line.AlphaFrom - line.AlphaTarget) > 0.001f ||
+                     Math.Abs(line.BlurFrom - line.BlurTarget) > 0.001f) &&
+                    nowMs - line.VisualTransitionStartedMs < line.VisualTransitionDurationMs)
+                {
+                    return true;
+                }
+
+                if (line.HasBounceStarted &&
+                    nowMs - line.BounceStartedMs <
+                    (line.EndWord - line.FirstWord - 1) * WordBounceStaggerMs + WordBounceDurationMs)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        private float GetWordBounce(LineModel line, int wordIndex, double nowMs)
+        {
+            if (!_animationEnabled || !line.HasBounceStarted)
+            {
+                return 0f;
+            }
+
+            double elapsed = nowMs - line.BounceStartedMs - wordIndex * WordBounceStaggerMs;
+            if (elapsed < 0 || elapsed >= WordBounceDurationMs)
+            {
+                return 0f;
+            }
+
+            double response = Math.Exp(-elapsed / 130d) * Math.Sin(elapsed / 27d) / 0.74d;
+            return (float)Math.Max(-1d, Math.Min(1d, response));
+        }
+
+        private static float Lerp(float from, float to, float amount)
+        {
+            return from + (to - from) * amount;
         }
 
         // Cheap perframe fpasss stak the lines using their current  amount amount fo view
