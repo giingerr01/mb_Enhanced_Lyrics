@@ -105,8 +105,9 @@ namespace MusicBeePlugin.Enhanced_lyrics
             InsertGaps();
         }
 
-        private void UpdateActivity(TimeSpan position)
+        private bool UpdateActivity(TimeSpan position)
         {
+            int previousFocus = _focusLine;
             bool jumped = Math.Abs((position - _lastActivityPosition).TotalMilliseconds) > SeekJumpMs;
             _lastActivityPosition = position;
             int sticky = -1;
@@ -168,6 +169,21 @@ namespace MusicBeePlugin.Enhanced_lyrics
 
             _focusLine = focus;
             _focusOrdinal = focus >= 0 ? _lines[focus].Ordinal : -1;
+
+            double nowMs = _animationTimeline.Elapsed.TotalMilliseconds;
+            bool animationChanged = UpdateLineVisualTargets(nowMs);
+            if (_animationEnabled && focus >= 0 && focus != previousFocus)
+            {
+                LineModel focusedLine = _lines[focus];
+                if (!focusedLine.IsGap && !focusedLine.IsBackground)
+                {
+                    focusedLine.BounceStartedMs = nowMs;
+                    focusedLine.HasBounceStarted = true;
+                    animationChanged = true;
+                }
+            }
+
+            return animationChanged;
         }
 
     }
