@@ -60,6 +60,13 @@ namespace MusicBeePlugin.Enhanced_lyrics
             public float VisibleWidth; // width without the trailing space; the sweep runs across this
         }
 
+        private struct LineVisualState
+        {
+            public float Scale;
+            public float Alpha;
+            public float Blur;
+        }
+
         private sealed class LineModel
         {
             public int FirstWord;
@@ -75,6 +82,16 @@ namespace MusicBeePlugin.Enhanced_lyrics
             public bool IsActive;             // main lines: lit and sweeping
             public float Reveal = 1f;         // background lines: 0 folded .. 1 fully shown
             public float RevealTarget = 1f;
+            public float ScaleFrom = 1f;
+            public float ScaleTarget = 1f;
+            public float AlphaFrom = 1f;
+            public float AlphaTarget = 1f;
+            public float BlurFrom;
+            public float BlurTarget;
+            public double VisualTransitionStartedMs;
+            public double VisualTransitionDurationMs;
+            public double BounceStartedMs;
+            public bool HasBounceStarted;
             public float LineHeight;          // height of one row
             public float Height;              // full height (all rows) at Reveal = 1
             public float Top;                 // current top in content coordinates
@@ -125,6 +142,7 @@ namespace MusicBeePlugin.Enhanced_lyrics
 
         private readonly Timer _animTimer;
         private readonly Stopwatch _clock = new Stopwatch();
+        private readonly Stopwatch _animationTimeline = Stopwatch.StartNew();
 
         public WordByWordLyricsViewControl()
         {
@@ -203,6 +221,10 @@ namespace MusicBeePlugin.Enhanced_lyrics
             _wordVisibleWidths = null;
             _snapScroll = true;
             _animTimer.Stop();
+            if (UpdateLineVisualTargets(_animationTimeline.Elapsed.TotalMilliseconds))
+            {
+                StartAnimation();
+            }
             Invalidate();
         }
 
@@ -266,6 +288,31 @@ namespace MusicBeePlugin.Enhanced_lyrics
             }
 
             _animationEnabled = enabled;
+            bool animationChanged = false;
+            if (enabled)
+            {
+                foreach (LineModel line in _lines)
+                {
+                    line.ScaleFrom = line.ScaleTarget = 1f;
+                    line.AlphaFrom = line.AlphaTarget = 1f;
+                    line.BlurFrom = line.BlurTarget = 0f;
+                }
+            }
+
+            if (_lyrics.IsSynchronized && _lines.Count > 0)
+            {
+                animationChanged = UpdateActivity(_currentPosition);
+            }
+            else if (_lines.Count > 0)
+            {
+                animationChanged = UpdateLineVisualTargets(_animationTimeline.Elapsed.TotalMilliseconds);
+            }
+
+            if (enabled && animationChanged)
+            {
+                StartAnimation();
+            }
+
             Invalidate();
         }
 
@@ -277,6 +324,10 @@ namespace MusicBeePlugin.Enhanced_lyrics
             }
 
             _distanceDimmingEnabled = enabled;
+            if (_lyrics.IsSynchronized && _lines.Count > 0 && UpdateActivity(_currentPosition))
+            {
+                StartAnimation();
+            }
             Invalidate();
         }
 
@@ -368,9 +419,9 @@ namespace MusicBeePlugin.Enhanced_lyrics
             int previousFocus = _focusLine;
             Rectangle before = _layoutDirty ? Rectangle.Empty : ActiveLinesRect();
             bool hadVisibleFoldingLine = HasVisibleFoldingLine();
-            UpdateActivity(position);
+            bool visualAnimationChanged = UpdateActivity(position);
 
-            bool animating = false;
+            bool animating = visualAnimationChanged;
             foreach (LineModel line in _lines)
             {
                 if (line.Folds && Math.Abs(line.Reveal - line.RevealTarget) > 0.005f)
