@@ -134,113 +134,173 @@ namespace MusicBeePlugin.Enhanced_lyrics
 
         private void DrawMainLine(Graphics graphics, LineModel line, float top)
         {
-            if (!_lyrics.IsSynchronized)
-            {
-                DrawPlain(graphics, line, top, _lyricsFont, _inactiveBrush);
-                return;
-            }
+            double nowMs = _animationTimeline.Elapsed.TotalMilliseconds;
+            LineVisualState visualState = GetLineVisualState(line, nowMs);
+            GraphicsState state = graphics.Save();
+            ApplyLineScale(graphics, visualState.Scale, top, line.Height);
 
-            if (line.IsActive)
+            try
             {
-                foreach (WordVisual visual in line.Visuals)
+                if (!_lyrics.IsSynchronized)
                 {
-                    var bounds = new RectangleF(visual.X, top + visual.Y, visual.Width, line.LineHeight);
-                    DrawWord(
+                    DrawPlainStyled(
                         graphics,
-                        visual.Word,
-                        bounds,
-                        visual.VisibleWidth,
+                        line,
+                        top,
                         _lyricsFont,
-                        _activeBrush,
-                        _inactiveBrush,
-                        _activeColor,
-                        _inactiveColor);
+                        _inactiveColor,
+                        visualState.Alpha,
+                        visualState.Blur);
+                    return;
                 }
 
-                return;
-            }
+                if (line.IsActive)
+                {
+                    using (var activeBrush = new SolidBrush(ApplyOpacity(_activeColor, visualState.Alpha)))
+                    using (var inactiveBrush = new SolidBrush(ApplyOpacity(_inactiveColor, visualState.Alpha)))
+                    {
+                        for (int i = 0; i < line.Visuals.Count; i++)
+                        {
+                            WordVisual visual = line.Visuals[i];
+                            var bounds = new RectangleF(visual.X, top + visual.Y, visual.Width, line.LineHeight);
+                            DrawWord(
+                                graphics,
+                                line,
+                                i,
+                                visual.Word,
+                                bounds,
+                                visual.VisibleWidth,
+                                _lyricsFont,
+                                activeBrush,
+                                inactiveBrush,
+                                activeBrush.Color,
+                                inactiveBrush.Color);
+                        }
+                    }
 
-            // Sung lines stay at maximum dimming; upcoming lines fade with distance.
-            Brush brush;
-            if (!_distanceDimmingEnabled)
-            {
-                brush = _inactiveBrush;
+                    return;
+                }
+
+                // Sung lines stay at maximum dimming; upcoming lines fade with distance.
+                Brush brush;
+                if (!_distanceDimmingEnabled)
+                {
+                    brush = _inactiveBrush;
+                }
+                else if (_focusOrdinal < 0)
+                {
+                    brush = _inactiveBrush;
+                }
+                else if (line.Ordinal < _focusOrdinal)
+                {
+                    brush = _dimBrushes[_dimBrushes.Length - 1];
+                }
+                else
+                {
+                    brush = GetDimBrush(Math.Abs(line.Ordinal - _focusOrdinal));
+                }
+                DrawPlainStyled(
+                    graphics,
+                    line,
+                    top,
+                    _lyricsFont,
+                    ((SolidBrush)brush).Color,
+                    visualState.Alpha,
+                    visualState.Blur);
             }
-            else if (_focusOrdinal < 0)
+            finally
             {
-                brush = _inactiveBrush;
+                graphics.Restore(state);
             }
-            else if (line.Ordinal < _focusOrdinal)
-            {
-                brush = _dimBrushes[_dimBrushes.Length - 1];
-            }
-            else
-            {
-                brush = GetDimBrush(Math.Abs(line.Ordinal - _focusOrdinal));
-            }
-            DrawPlain(graphics, line, top, _lyricsFont, brush);
         }
 
         // Background vocals: smaller and dimmer, unfolded from the top while Reveal goes 0 -> 1,
         // fading in with it. They sweep with their own timings like any other line.
         private void DrawBackgroundLine(Graphics graphics, LineModel line, float top)
         {
-            float reveal = line.Reveal;
-            Color activeColor;
-            Color inactiveColor;
-            if (!_distanceDimmingEnabled)
-            {
-                bool isInactive = _focusOrdinal >= 0 &&
-                    line.Ordinal != _focusOrdinal &&
-                    _currentPosition > line.End;
-                int activeAlpha = (int)(255f * reveal);
-                int inactiveAlpha = (int)(128f * reveal);
-                activeColor = isInactive
-                    ? Color.FromArgb(inactiveAlpha, Color.White)
-                    : Color.FromArgb(activeAlpha, Color.White);
-                inactiveColor = Color.FromArgb(inactiveAlpha, Color.White);
-            }
-            else if (_focusOrdinal >= 0 && line.Ordinal != _focusOrdinal && _currentPosition > line.End)
-            {
-                int distance = Math.Abs(line.Ordinal - _focusOrdinal);
-                int index = line.Ordinal < _focusOrdinal
-                    ? DimAmounts.Length - 1
-                    : Math.Max(0, Math.Min(distance - 1, DimAmounts.Length - 1));
-                activeColor = inactiveColor = LyricsViewStyle.BlendColors(
-                    _inactiveColor,
-                    BackColor,
-                    DimAmounts[index] * BackgroundInactiveVisibility * reveal);
-            }
-            else
-            {
-                activeColor = LyricsViewStyle.BlendColors(_activeColor, BackColor, BackgroundActiveVisibility * reveal);
-                inactiveColor = LyricsViewStyle.BlendColors(_inactiveColor, BackColor, BackgroundInactiveVisibility * reveal);
-            }
+            double nowMs = _animationTimeline.Elapsed.TotalMilliseconds;
+            LineVisualState visualState = GetLineVisualState(line, nowMs);
+            GraphicsState lineState = graphics.Save();
+            ApplyLineScale(graphics, visualState.Scale, top, line.Height);
 
-            using (var activeBrush = new SolidBrush(activeColor))
-            using (var inactiveBrush = new SolidBrush(inactiveColor))
+            try
             {
-                GraphicsState state = graphics.Save();
-                graphics.SetClip(
-                    new RectangleF(0, top, ClientSize.Width, line.Height * reveal),
-                    CombineMode.Intersect);
-
-                foreach (WordVisual visual in line.Visuals)
+                float reveal = line.Reveal;
+                Color activeColor;
+                Color inactiveColor;
+                if (!_distanceDimmingEnabled)
                 {
-                    var bounds = new RectangleF(visual.X, top + visual.Y, visual.Width, line.LineHeight);
-                    DrawWord(
-                        graphics,
-                        visual.Word,
-                        bounds,
-                        visual.VisibleWidth,
-                        _backgroundFont,
-                        activeBrush,
-                        inactiveBrush,
-                        activeColor,
-                        inactiveColor);
+                    bool isInactive = _focusOrdinal >= 0 &&
+                        line.Ordinal != _focusOrdinal &&
+                        _currentPosition > line.End;
+                    int activeAlpha = (int)(255f * reveal);
+                    int inactiveAlpha = (int)(128f * reveal);
+                    activeColor = isInactive
+                        ? Color.FromArgb(inactiveAlpha, Color.White)
+                        : Color.FromArgb(activeAlpha, Color.White);
+                    inactiveColor = Color.FromArgb(inactiveAlpha, Color.White);
+                }
+                else if (_focusOrdinal >= 0 && line.Ordinal != _focusOrdinal && _currentPosition > line.End)
+                {
+                    int distance = Math.Abs(line.Ordinal - _focusOrdinal);
+                    int index = line.Ordinal < _focusOrdinal
+                        ? DimAmounts.Length - 1
+                        : Math.Max(0, Math.Min(distance - 1, DimAmounts.Length - 1));
+                    activeColor = inactiveColor = LyricsViewStyle.BlendColors(
+                        _inactiveColor,
+                        BackColor,
+                        DimAmounts[index] * BackgroundInactiveVisibility * reveal);
+                }
+                else
+                {
+                    activeColor = LyricsViewStyle.BlendColors(_activeColor, BackColor, BackgroundActiveVisibility * reveal);
+                    inactiveColor = LyricsViewStyle.BlendColors(_inactiveColor, BackColor, BackgroundInactiveVisibility * reveal);
                 }
 
-                graphics.Restore(state);
+                activeColor = ApplyOpacity(activeColor, visualState.Alpha);
+                inactiveColor = ApplyOpacity(inactiveColor, visualState.Alpha);
+                using (var activeBrush = new SolidBrush(activeColor))
+                using (var inactiveBrush = new SolidBrush(inactiveColor))
+                {
+                    GraphicsState state = graphics.Save();
+                    try
+                    {
+                        graphics.SetClip(
+                            new RectangleF(0, top, ClientSize.Width, line.Height * reveal),
+                            CombineMode.Intersect);
+
+                        for (int i = 0; i < line.Visuals.Count; i++)
+                        {
+                            WordVisual visual = line.Visuals[i];
+                            var bounds = new RectangleF(visual.X, top + visual.Y, visual.Width, line.LineHeight);
+                            if (visualState.Blur > 0f)
+                            {
+                                DrawBlurredWord(graphics, visual.Word.Text, _backgroundFont, bounds, inactiveColor, visualState.Blur);
+                            }
+
+                            DrawWord(
+                                graphics,
+                                line,
+                                i,
+                                visual.Word,
+                                bounds,
+                                visual.VisibleWidth,
+                                _backgroundFont,
+                                activeBrush,
+                                inactiveBrush,
+                                activeColor,
+                                inactiveColor);
+                        }
+                    }
+                    finally
+                    {
+                        graphics.Restore(state);
+                    }
+                }
+            }
+            finally
+            {
+                graphics.Restore(lineState);
             }
         }
 
@@ -251,6 +311,69 @@ namespace MusicBeePlugin.Enhanced_lyrics
                 var bounds = new RectangleF(visual.X, top + visual.Y, visual.Width, line.LineHeight);
                 graphics.DrawString(visual.Word.Text, font, brush, bounds, _textFormat);
             }
+        }
+
+        private void DrawPlainStyled(
+            Graphics graphics,
+            LineModel line,
+            float top,
+            Font font,
+            Color color,
+            float alpha,
+            float blur)
+        {
+            if (blur > 0f)
+            {
+                Color blurColor = LyricsViewStyle.BlendColors(color, BackColor, 0.12f * alpha);
+                foreach (WordVisual visual in line.Visuals)
+                {
+                    var bounds = new RectangleF(visual.X, top + visual.Y, visual.Width, line.LineHeight);
+                    DrawBlurredWord(graphics, visual.Word.Text, font, bounds, blurColor, blur);
+                }
+            }
+
+            using (var brush = new SolidBrush(ApplyOpacity(color, alpha)))
+            {
+                DrawPlain(graphics, line, top, font, brush);
+            }
+        }
+
+        private void DrawBlurredWord(
+            Graphics graphics,
+            string text,
+            Font font,
+            RectangleF bounds,
+            Color color,
+            float radius)
+        {
+            float offset = Math.Max(0.75f, radius * 0.45f);
+            using (var brush = new SolidBrush(color))
+            {
+                graphics.DrawString(text, font, brush, new RectangleF(bounds.X - offset, bounds.Y - offset, bounds.Width, bounds.Height), _textFormat);
+                graphics.DrawString(text, font, brush, new RectangleF(bounds.X + offset, bounds.Y - offset, bounds.Width, bounds.Height), _textFormat);
+                graphics.DrawString(text, font, brush, new RectangleF(bounds.X - offset, bounds.Y + offset, bounds.Width, bounds.Height), _textFormat);
+                graphics.DrawString(text, font, brush, new RectangleF(bounds.X + offset, bounds.Y + offset, bounds.Width, bounds.Height), _textFormat);
+            }
+        }
+
+        private static Color ApplyOpacity(Color color, float opacity)
+        {
+            int alpha = (int)Math.Round(color.A * Math.Max(0f, Math.Min(1f, opacity)));
+            return Color.FromArgb(alpha, color.R, color.G, color.B);
+        }
+
+        private void ApplyLineScale(Graphics graphics, float scale, float top, float height)
+        {
+            if (Math.Abs(scale - 1f) < 0.001f)
+            {
+                return;
+            }
+
+            float centerX = ClientSize.Width / 2f;
+            float centerY = top + height / 2f;
+            graphics.TranslateTransform(centerX, centerY);
+            graphics.ScaleTransform(scale, scale);
+            graphics.TranslateTransform(-centerX, -centerY);
         }
 
 
@@ -290,6 +413,8 @@ namespace MusicBeePlugin.Enhanced_lyrics
 
         private void DrawWord(
             Graphics graphics,
+            LineModel line,
+            int wordIndex,
             LyricWord word,
             RectangleF bounds,
             float visibleWidth,
@@ -306,8 +431,49 @@ namespace MusicBeePlugin.Enhanced_lyrics
                 return;
             }
 
-            bounds.Y -= GetLift(word);
+            float bounce = GetWordBounce(line, wordIndex, _animationTimeline.Elapsed.TotalMilliseconds);
+            GraphicsState state = graphics.Save();
+            try
+            {
+                if (Math.Abs(bounce) > 0.001f)
+                {
+                    float centerX = bounds.X + bounds.Width / 2f;
+                    float centerY = bounds.Y + bounds.Height / 2f;
+                    float scale = 1f + 0.045f * bounce;
+                    graphics.TranslateTransform(centerX, centerY - 5f * bounce);
+                    graphics.ScaleTransform(scale, scale);
+                    graphics.TranslateTransform(-centerX, -centerY);
+                }
 
+                bounds.Y -= GetLift(word);
+                DrawWordContent(
+                    graphics,
+                    word,
+                    bounds,
+                    visibleWidth,
+                    font,
+                    activeBrush,
+                    inactiveBrush,
+                    activeColor,
+                    inactiveColor);
+            }
+            finally
+            {
+                graphics.Restore(state);
+            }
+        }
+
+        private void DrawWordContent(
+            Graphics graphics,
+            LyricWord word,
+            RectangleF bounds,
+            float visibleWidth,
+            Font font,
+            Brush activeBrush,
+            Brush inactiveBrush,
+            Color activeColor,
+            Color inactiveColor)
+        {
             TimeSpan endTime = word.EndTime ?? word.StartTime;
             double duration = (endTime - word.StartTime).TotalMilliseconds;
             float progress;
