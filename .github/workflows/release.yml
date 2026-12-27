@@ -12,6 +12,9 @@ jobs:
     runs-on: windows-latest
     permissions:
       contents: read
+      id-token: write
+      attestations: write
+      artifact-metadata: write
 
     steps:
       - name: Check out source
@@ -57,6 +60,14 @@ jobs:
         env:
           RELEASE_TAG: ${{ github.ref_name }}
         run: .\scripts\Validate-ReleasePackage.ps1 -ExpectedTag $env:RELEASE_TAG
+
+      - name: Attest release DLL and ZIP
+        # actions/attest v4.2.2
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6
+        with:
+          subject-path: |
+            bin/Release/mb_Enhanced_Lyrics.dll
+            artifacts/*.zip
 
       - name: Generate release notes from CHANGELOG
         shell: pwsh
@@ -121,7 +132,13 @@ jobs:
             throw 'Generated release notes were not found.'
           }
 
-          gh release create $env:RELEASE_TAG $archives[0].FullName --repo $env:REPOSITORY --verify-tag --title "mb_Enhanced_Lyrics $env:RELEASE_TAG" --notes-file $notesPath
+          $archive = $archives[0]
+          $checksumPath = "$($archive.FullName).sha256"
+          $archiveHash = (Get-FileHash -LiteralPath $archive.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+          $checksumContents = "$archiveHash  $($archive.Name)`n"
+          [System.IO.File]::WriteAllText($checksumPath, $checksumContents, [System.Text.UTF8Encoding]::new($false))
+
+          gh release create $env:RELEASE_TAG $archive.FullName $checksumPath --repo $env:REPOSITORY --verify-tag --title "mb_Enhanced_Lyrics $env:RELEASE_TAG" --notes-file $notesPath
           if ($LASTEXITCODE -ne 0) {
             throw "GitHub Release creation failed for $env:RELEASE_TAG."
           }
