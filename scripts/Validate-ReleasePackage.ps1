@@ -91,13 +91,14 @@ if ($archives[0].Name -ne $expectedArchiveName) {
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 $archive = [System.IO.Compression.ZipFile]::OpenRead($archives[0].FullName)
 try {
-    $expectedEntries = @("$assemblyName.dll", 'README.md', 'LICENSE', 'CHANGELOG.md') | Sort-Object
+    $expectedEntries = @("$assemblyName.dll", 'README.md', 'LICENSE', 'CHANGELOG.md', 'SHA256SUMS.txt') | Sort-Object
     $actualEntries = @($archive.Entries | ForEach-Object FullName | Sort-Object)
     if (Compare-Object -ReferenceObject $expectedEntries -DifferenceObject $actualEntries) {
         throw "Unexpected ZIP contents. Expected: $($expectedEntries -join ', '); found: $($actualEntries -join ', ')."
     }
 
     $assemblyEntry = $archive.GetEntry("$assemblyName.dll")
+    $checksumEntry = $archive.GetEntry('SHA256SUMS.txt')
     $assemblyStream = $assemblyEntry.Open()
     $sha256 = [System.Security.Cryptography.SHA256]::Create()
     try {
@@ -106,6 +107,21 @@ try {
     finally {
         $assemblyStream.Dispose()
         $sha256.Dispose()
+    }
+
+    $checksumStream = $checksumEntry.Open()
+    $checksumReader = [System.IO.StreamReader]::new($checksumStream)
+    try {
+        $checksumContents = $checksumReader.ReadToEnd().Trim()
+    }
+    finally {
+        $checksumReader.Dispose()
+        $checksumStream.Dispose()
+    }
+
+    $expectedChecksumContents = '{0}  {1}' -f $packagedHash.ToLowerInvariant(), "$assemblyName.dll"
+    if ($checksumContents -ne $expectedChecksumContents) {
+        throw "The checksum manifest does not match the packaged '$assemblyName.dll'."
     }
 }
 finally {
