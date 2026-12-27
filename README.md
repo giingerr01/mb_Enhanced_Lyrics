@@ -77,7 +77,33 @@ To package the already-built Release assembly and the accompanying project docum
 .\scripts\Package-Release.ps1
 ```
 
-The archive is written to `artifacts\mb_Enhanced_Lyrics-v3.0.0-win-anycpu.zip`. It contains the plugin DLL, this README, `LICENSE`, and `CHANGELOG.md`; it excludes source code, symbols, and build/development files.
+The archive is written to `artifacts\mb_Enhanced_Lyrics-v3.0.0-win-anycpu.zip`. It contains the plugin DLL, a `SHA256SUMS.txt` checksum for the DLL, this README, `LICENSE`, and `CHANGELOG.md`; it excludes source code, symbols, and build/development files. The GitHub release also provides a `.sha256` checksum for the ZIP, and GitHub Actions publishes a signed build-provenance attestation for both the ZIP and DLL.
+
+#### Verify a GitHub release
+
+Download the ZIP and its matching `.sha256` asset from the GitHub release. Check the ZIP checksum in PowerShell:
+
+```powershell
+$expectedZipHash = ((Get-Content .\mb_Enhanced_Lyrics-v3.0.0-win-anycpu.zip.sha256 -Raw).Trim() -split '\s+')[0]
+$actualZipHash = (Get-FileHash .\mb_Enhanced_Lyrics-v3.0.0-win-anycpu.zip -Algorithm SHA256).Hash.ToLowerInvariant()
+if ($actualZipHash -ne $expectedZipHash) { throw 'The ZIP checksum does not match.' }
+```
+
+Then verify that the ZIP was built by this repository's GitHub Actions workflow. Install or update the [GitHub CLI](https://cli.github.com/) and run:
+
+```powershell
+gh attestation verify .\mb_Enhanced_Lyrics-v3.0.0-win-anycpu.zip --repo giingerr01/mb_Enhanced_Lyrics --signer-workflow giingerr01/mb_Enhanced_Lyrics/.github/workflows/release.yml
+```
+
+After extracting the ZIP, verify the DLL hash against `SHA256SUMS.txt`:
+
+```powershell
+$expectedDllHash = ((Get-Content .\SHA256SUMS.txt -Raw).Trim() -split '\s+')[0]
+$actualDllHash = (Get-FileHash .\mb_Enhanced_Lyrics.dll -Algorithm SHA256).Hash.ToLowerInvariant()
+if ($actualDllHash -ne $expectedDllHash) { throw 'The DLL checksum does not match.' }
+```
+
+An attestation verifies the artifact's integrity and records which repository workflow produced it; it does not prove that the software is free of bugs or malicious behavior. The checksum detects accidental or unauthorized changes only when compared with a trusted checksum or verified attestation.
 
 For local development only, the project can copy a build into MusicBee's plugin directory. Create `MusicBee.local.targets` with your own installation path:
 
