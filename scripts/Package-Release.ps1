@@ -30,6 +30,8 @@ $assemblyVersion = [System.Reflection.AssemblyName]::GetAssemblyName($assemblyPa
 $version = '{0}.{1}.{2}' -f $assemblyVersion.Major, $assemblyVersion.Minor, $assemblyVersion.Build
 $artifactDirectory = Join-Path $repositoryRoot 'artifacts'
 $archivePath = Join-Path $artifactDirectory "mb_Enhanced_Lyrics-v$version-win-anycpu.zip"
+$checksumDirectory = Join-Path $artifactDirectory ('.release-package-' + [guid]::NewGuid().ToString('N'))
+$checksumPath = Join-Path $checksumDirectory 'SHA256SUMS.txt'
 
 $files = @(
     $assemblyPath
@@ -45,6 +47,16 @@ foreach ($file in $files) {
 }
 
 New-Item -ItemType Directory -Path $artifactDirectory -Force | Out-Null
-Compress-Archive -LiteralPath $files -DestinationPath $archivePath -CompressionLevel Optimal -Force
+New-Item -ItemType Directory -Path $checksumDirectory | Out-Null
+try {
+    $assemblyHash = (Get-FileHash -LiteralPath $assemblyPath -Algorithm SHA256).Hash.ToLowerInvariant()
+    $checksumContents = "$assemblyHash  mb_Enhanced_Lyrics.dll`n"
+    [System.IO.File]::WriteAllText($checksumPath, $checksumContents, [System.Text.UTF8Encoding]::new($false))
+
+    Compress-Archive -LiteralPath ($files + $checksumPath) -DestinationPath $archivePath -CompressionLevel Optimal -Force
+}
+finally {
+    Remove-Item -LiteralPath $checksumDirectory -Recurse -Force
+}
 
 Write-Output "Created $archivePath"
