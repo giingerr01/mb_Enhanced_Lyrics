@@ -1,5 +1,7 @@
 # mb_Enhanced_Lyrics
 
+[![CI](https://github.com/giingerr01/mb_Enhanced_Lyrics/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/giingerr01/mb_Enhanced_Lyrics/actions/workflows/ci.yml) [![Release](https://github.com/giingerr01/mb_Enhanced_Lyrics/actions/workflows/release.yml/badge.svg?branch=main)](https://github.com/giingerr01/mb_Enhanced_Lyrics/actions/workflows/release.yml) [![Latest Release](https://img.shields.io/github/v/release/giingerr01/mb_Enhanced_Lyrics)](https://github.com/giingerr01/mb_Enhanced_Lyrics/releases)
+
 mb_Enhanced_Lyrics is a MusicBee plugin that displays synchronized lyrics from the currently playing track. The project version is **3.0.1**; see the [changelog](CHANGELOG.md) for release notes.
 
 - **Author:** Aditya Sharma (giingerr01)
