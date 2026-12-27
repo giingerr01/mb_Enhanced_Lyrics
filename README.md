@@ -4,6 +4,93 @@ mb_Enhanced_Lyrics is a MusicBee plugin that displays synchronized lyrics from t
 
 - **Author:** Aditya Sharma (giingerr01)
 
+## Repository Structure
+
+<details>
+<summary>Full source tree</summary>
+
+```text
+.
+├── .editorconfig
+├── .github
+│   └── workflows
+│       ├── ci.yml
+│       └── release.yml
+├── .gitignore
+├── .vscode
+│   ├── extensions.json
+│   ├── settings.json
+│   └── tasks.json
+├── Assets
+│   ├── PreviewFullScreen1.gif
+│   ├── PreviewFullScreen2.gif
+│   ├── PreviewShort.gif
+│   ├── PreviewShort1.gif
+│   └── PreviewShort2.gif
+├── CHANGELOG.md
+├── Enhanced_lyrics
+│   ├── AdvanceSettings.Designer.cs
+│   ├── AdvanceSettings.cs
+│   ├── AdvanceSettings.resx
+│   ├── LRCSettings.Designer.cs
+│   ├── LRCSettings.cs
+│   ├── LRCSettings.resx
+│   ├── LineByLineLyrics
+│   │   ├── LineByLineLyricsParser.cs
+│   │   ├── LineByLineView
+│   │   │   ├── Animation.cs
+│   │   │   ├── Control.cs
+│   │   │   ├── Gap.cs
+│   │   │   ├── Interaction.cs
+│   │   │   ├── Layout.cs
+│   │   │   ├── Model.cs
+│   │   │   └── Rendering.cs
+│   │   └── Models
+│   │       └── LineByLineLyricsModels.cs
+│   ├── Logger.cs
+│   ├── LyricsBackdrop.cs
+│   ├── Plugin
+│   │   ├── Plugin.Configuration.cs
+│   │   ├── Plugin.ContextMenu.cs
+│   │   ├── Plugin.Panel.cs
+│   │   └── Plugin.Playback.cs
+│   ├── Shared
+│   │   └── LyricsViewStyle.cs
+│   ├── SweepView
+│   │   ├── Control.cs
+│   │   ├── Interaction.cs
+│   │   ├── Layout.cs
+│   │   └── Rendering.cs
+│   └── WordByWordLyrics
+│       ├── Models
+│       │   └── WordByWordLyricsModels.cs
+│       ├── WordByWordLyricsParser.cs
+│       └── WordByWordView
+│           ├── Animation.cs
+│           ├── Control.cs
+│           ├── EdgeFade.cs
+│           ├── Gap.cs
+│           ├── Layout.cs
+│           ├── Model.cs
+│           └── Rendering.cs
+├── FodyWeavers.xml
+├── FodyWeavers.xsd
+├── LICENSE
+├── MB_Enhanced_Lyrics.csproj
+├── MB_Enhanced_Lyrics.sln
+├── MusicBeeInterface.cs
+├── Properties
+│   └── AssemblyInfo.cs
+├── README.md
+├── app.config
+├── packages.config
+└── scripts
+    ├── Package-Release.ps1
+    └── Validate-ReleasePackage.ps1
+```
+
+</details>
+
 ## Preview
 
 <p align="center">
