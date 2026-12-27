@@ -1,6 +1,6 @@
 # mb_Enhanced_Lyrics
 
-mb_Enhanced_Lyrics is a MusicBee plugin that displays synchronized lyrics from the currently playing track. The project version is **3.0.0**; see the [changelog](CHANGELOG.md) for release notes.
+mb_Enhanced_Lyrics is a MusicBee plugin that displays synchronized lyrics from the currently playing track. The project version is **3.0.1**; see the [changelog](CHANGELOG.md) for release notes.
 
 - **Author:** Aditya Sharma (giingerr01)
 
@@ -130,7 +130,7 @@ The repository does not specify a minimum Windows version or provide an applicat
 
 ### Method A: Install a precompiled release (recommended)
 
-1. Download [`mb_Enhanced_Lyrics-v3.0.0-win-anycpu.zip`](https://github.com/giingerr01/mb_Enhanced_Lyrics/releases/download/v3.0.0/mb_Enhanced_Lyrics-v3.0.0-win-anycpu.zip) from the [v3.0.0 GitHub release](https://github.com/giingerr01/mb_Enhanced_Lyrics/releases/tag/v3.0.0). Do **not** download GitHub's automatically generated source-code archives; those are not ready-to-install plugins.
+1. Download [`mb_Enhanced_Lyrics-v3.0.1-win-anycpu.zip`](https://github.com/giingerr01/mb_Enhanced_Lyrics/releases/download/v3.0.1/mb_Enhanced_Lyrics-v3.0.1-win-anycpu.zip) from the [v3.0.1 GitHub release](https://github.com/giingerr01/mb_Enhanced_Lyrics/releases/tag/v3.0.1). Do **not** download GitHub's automatically generated source-code archives; those are not ready-to-install plugins.
 2. Extract the ZIP. Copy `mb_Enhanced_Lyrics.dll` into MusicBee's `Plugins` folder.
    - Find the MusicBee installation folder (the folder containing `MusicBee.exe`) and use its `Plugins` subfolder. The exact location varies by installation; the project's local example is `C:\Program Files\MusicBee\Plugins`.
    - The release DLL bundles the Newtonsoft.Json dependency. No separate dependency DLL is required.
@@ -164,22 +164,22 @@ To package the already-built Release assembly and the accompanying project docum
 .\scripts\Package-Release.ps1
 ```
 
-The archive is written to `artifacts\mb_Enhanced_Lyrics-v3.0.0-win-anycpu.zip`. It contains the plugin DLL, a `SHA256SUMS.txt` checksum for the DLL, this README, `LICENSE`, and `CHANGELOG.md`; it excludes source code, symbols, and build/development files. The GitHub release also provides a `.sha256` checksum for the ZIP, and GitHub Actions publishes a signed build-provenance attestation for both the ZIP and DLL.
+The archive is written to `artifacts\mb_Enhanced_Lyrics-v3.0.1-win-anycpu.zip`. It contains the plugin DLL, a `SHA256SUMS.txt` checksum for the DLL, this README, `LICENSE`, and `CHANGELOG.md`; it excludes source code, symbols, and build/development files. The GitHub release also provides a `.sha256` checksum for the ZIP, and GitHub Actions publishes a signed build-provenance attestation for both the ZIP and DLL.
 
 #### Verify a GitHub release
 
 Download the ZIP and its matching `.sha256` asset from the GitHub release. Check the ZIP checksum in PowerShell:
 
 ```powershell
-$expectedZipHash = ((Get-Content .\mb_Enhanced_Lyrics-v3.0.0-win-anycpu.zip.sha256 -Raw).Trim() -split '\s+')[0]
-$actualZipHash = (Get-FileHash .\mb_Enhanced_Lyrics-v3.0.0-win-anycpu.zip -Algorithm SHA256).Hash.ToLowerInvariant()
+$expectedZipHash = ((Get-Content .\mb_Enhanced_Lyrics-v3.0.1-win-anycpu.zip.sha256 -Raw).Trim() -split '\s+')[0]
+$actualZipHash = (Get-FileHash .\mb_Enhanced_Lyrics-v3.0.1-win-anycpu.zip -Algorithm SHA256).Hash.ToLowerInvariant()
 if ($actualZipHash -ne $expectedZipHash) { throw 'The ZIP checksum does not match.' }
 ```
 
 Then verify that the ZIP was built by this repository's GitHub Actions workflow. Install or update the [GitHub CLI](https://cli.github.com/) and run:
 
 ```powershell
-gh attestation verify .\mb_Enhanced_Lyrics-v3.0.0-win-anycpu.zip --repo giingerr01/mb_Enhanced_Lyrics --signer-workflow giingerr01/mb_Enhanced_Lyrics/.github/workflows/release.yml
+gh attestation verify .\mb_Enhanced_Lyrics-v3.0.1-win-anycpu.zip --repo giingerr01/mb_Enhanced_Lyrics --signer-workflow giingerr01/mb_Enhanced_Lyrics/.github/workflows/release.yml
 ```
 
 After extracting the ZIP, verify the DLL hash against `SHA256SUMS.txt`:
