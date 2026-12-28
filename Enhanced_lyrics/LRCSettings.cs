@@ -208,7 +208,6 @@ namespace MusicBeePlugin.Enhanced_lyrics
                 _activeColor = settingsForm.ActiveColor;
                 _useCustomColor = settingsForm.UseCustomColor;
                 _animationEnabled = settingsForm.AnimationEnabled;
-                _wordAnimationEnabled = settingsForm.WordAnimationEnabled;
 
                 ActiveColorChanged?.Invoke(_activeColor, _useCustomColor);
                 AnimationEnabledChanged?.Invoke(_animationEnabled);
