@@ -43,13 +43,11 @@ namespace MusicBeePlugin.Enhanced_lyrics
             _customColorCheckBox.Checked = useCustomColor;
             _colorButton.Enabled = useCustomColor;
             _lineAnimationCheckBox.Checked = animationEnabled;
-            _wordAnimationCheckBox.Checked = wordAnimationEnabled;
         }
 
         public Color ActiveColor { get { return _activeColor; } }
         public bool UseCustomColor { get { return _customColorCheckBox.Checked; } }
         public bool AnimationEnabled { get { return _lineAnimationCheckBox.Checked; } }
-        public bool WordAnimationEnabled { get { return _wordAnimationCheckBox.Checked; } }
 
         private void ChooseColor(object sender, EventArgs e)
         {
