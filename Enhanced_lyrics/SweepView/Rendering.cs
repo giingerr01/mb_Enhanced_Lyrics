@@ -58,6 +58,13 @@ namespace MusicBeePlugin.Enhanced_lyrics
                 _layoutDirty = false;
             }
 
+            if (_scrollTargetDirty)
+            {
+                _scrollTargetDirty = false;
+                StartScrollAnimation(ComputeScrollTarget(), _animateScrollTarget);
+                _animateScrollTarget = false;
+            }
+
             if (_lyrics.Lines.Count == 0)
             {
                 graphics.DrawString("No Lyrics Available", _activeFont, _activeBrush, ClientRectangle, _lineFormat);

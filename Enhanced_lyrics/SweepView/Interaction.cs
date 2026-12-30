@@ -35,7 +35,8 @@ namespace MusicBeePlugin.Enhanced_lyrics
             if (newIndex != _currentIndex)
             {
                 _currentIndex = newIndex;
-                _layoutDirty = true;
+                _scrollTargetDirty = true;
+                _animateScrollTarget = true;
                 Invalidate();
             }
         }
@@ -45,6 +46,8 @@ namespace MusicBeePlugin.Enhanced_lyrics
             base.OnResize(e);
             DisposeBackdropCache();
             _layoutDirty = true;
+            _scrollTargetDirty = true;
+            _animateScrollTarget = false;
         }
 
         protected override void OnMouseEnter(EventArgs e)

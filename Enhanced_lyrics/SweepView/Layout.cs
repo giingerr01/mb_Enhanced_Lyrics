@@ -41,16 +41,18 @@ namespace MusicBeePlugin.Enhanced_lyrics
             }
 
             _totalHeight = Math.Max(0, y - LineGap);
-            if (_currentIndex >= 0 && _currentIndex < count)
+            _scrollY = ClampScroll(_scrollY);
+        }
+
+        private float ComputeScrollTarget()
+        {
+            if (!_lyrics.IsSynchronized || _currentIndex < 0 || _currentIndex >= _tops.Length)
             {
-                _scrollY = Math.Max(
-                    0,
-                    _tops[_currentIndex] + _heights[_currentIndex] / 2f - ClientSize.Height / 2f);
+                return ClampScroll(_scrollY);
             }
-            else
-            {
-                _scrollY = ClampScroll(_scrollY);
-            }
+
+            return ClampScroll(
+                _tops[_currentIndex] + _heights[_currentIndex] / 2f - ClientSize.Height / 2f);
         }
 
         private float ClampScroll(float value)
@@ -77,6 +79,8 @@ namespace MusicBeePlugin.Enhanced_lyrics
         {
             if (disposing)
             {
+                _scrollTimer.Stop();
+                _scrollTimer.Dispose();
                 _activeFont?.Dispose();
                 _activeBrush?.Dispose();
                 _inactiveBrush?.Dispose();
