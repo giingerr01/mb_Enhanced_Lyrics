@@ -19,7 +19,6 @@
 */
 using System;
 using System.Drawing;
-using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using System.IO;
 using System.Windows.Forms;
@@ -150,7 +149,7 @@ namespace MusicBeePlugin
             //attach the root
             settingsJson["Lyrics-Settings"] = lyricsSettings;
 
-            File.WriteAllText(jsonFilePath, settingsJson.ToString(Formatting.Indented));
+            File.WriteAllText(jsonFilePath, settingsJson.ToString());
 
             //log success
             Logger.Log("Settings Saved!! IN Settings FIle");
