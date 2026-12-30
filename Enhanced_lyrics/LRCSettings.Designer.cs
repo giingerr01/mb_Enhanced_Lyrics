@@ -51,7 +51,8 @@ namespace MusicBeePlugin.Enhanced_lyrics
             this.fontSizeBox = new System.Windows.Forms.TextBox();
             this.alignmentComboBox = new System.Windows.Forms.ComboBox();
             this.CustomPanelSettingsCheckBox = new System.Windows.Forms.CheckBox();
-            this.CustomSettingsButton = new System.Windows.Forms.Button();
+            this._customColorCheckBox = new System.Windows.Forms.CheckBox();
+            this._colorButton = new System.Windows.Forms.Button();
             this.SuspendLayout();
             // 
             // LyricsLabel
@@ -98,25 +99,38 @@ namespace MusicBeePlugin.Enhanced_lyrics
             // 
             // CustomPanelSettingsCheckBox
             // 
+            this.CustomPanelSettingsCheckBox.AccessibleRole = System.Windows.Forms.AccessibleRole.None;
             this.CustomPanelSettingsCheckBox.AutoSize = true;
-            this.CustomPanelSettingsCheckBox.Font = new System.Drawing.Font("Comic Sans MS", 8.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.CustomPanelSettingsCheckBox.Location = new System.Drawing.Point(82, 52);
+            this.CustomPanelSettingsCheckBox.Font = new System.Drawing.Font("Arial", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.CustomPanelSettingsCheckBox.Location = new System.Drawing.Point(82, 48);
             this.CustomPanelSettingsCheckBox.Margin = new System.Windows.Forms.Padding(2, 3, 2, 3);
             this.CustomPanelSettingsCheckBox.Name = "CustomPanelSettingsCheckBox";
-            this.CustomPanelSettingsCheckBox.Size = new System.Drawing.Size(15, 14);
+            this.CustomPanelSettingsCheckBox.Size = new System.Drawing.Size(157, 18);
             this.CustomPanelSettingsCheckBox.TabIndex = 5;
+            this.CustomPanelSettingsCheckBox.Text = "Use skin color  background";
             this.CustomPanelSettingsCheckBox.UseVisualStyleBackColor = true;
             this.CustomPanelSettingsCheckBox.CheckedChanged += new System.EventHandler(this.CustomPanelSettingsCheckBox_CheckedChanged);
             // 
-            // CustomSettingsButton
+            // _customColorCheckBox
             // 
-            this.CustomSettingsButton.Location = new System.Drawing.Point(81, 66);
-            this.CustomSettingsButton.Name = "CustomSettingsButton";
-            this.CustomSettingsButton.Size = new System.Drawing.Size(77, 21);
-            this.CustomSettingsButton.TabIndex = 6;
-            this.CustomSettingsButton.Text = "Advance";
-            this.CustomSettingsButton.UseVisualStyleBackColor = true;
-            this.CustomSettingsButton.Click += new System.EventHandler(this.CustomSettingsButton_Click);
+            this._customColorCheckBox.AutoSize = true;
+            this._customColorCheckBox.Location = new System.Drawing.Point(82, 66);
+            this._customColorCheckBox.Name = "_customColorCheckBox";
+            this._customColorCheckBox.Size = new System.Drawing.Size(159, 17);
+            this._customColorCheckBox.TabIndex = 6;
+            this._customColorCheckBox.Text = "Use custom active-line color";
+            this._customColorCheckBox.UseVisualStyleBackColor = true;
+            this._customColorCheckBox.CheckedChanged += new System.EventHandler(this.CustomColorCheckBox_CheckedChanged);
+            // 
+            // _colorButton
+            // 
+            this._colorButton.Location = new System.Drawing.Point(81, 82);
+            this._colorButton.Name = "_colorButton";
+            this._colorButton.Size = new System.Drawing.Size(66, 19);
+            this._colorButton.TabIndex = 7;
+            this._colorButton.Text = "Color...";
+            this._colorButton.UseVisualStyleBackColor = true;
+            this._colorButton.Click += new System.EventHandler(this.ChooseActiveColor);
             // 
             // LRCSettings
             // 
@@ -124,7 +138,8 @@ namespace MusicBeePlugin.Enhanced_lyrics
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.AutoSize = true;
             this.BackColor = System.Drawing.SystemColors.Control;
-            this.Controls.Add(this.CustomSettingsButton);
+            this.Controls.Add(this._colorButton);
+            this.Controls.Add(this._customColorCheckBox);
             this.Controls.Add(this.CustomPanelSettingsCheckBox);
             this.Controls.Add(this.alignmentComboBox);
             this.Controls.Add(this.fontSizeBox);
@@ -144,6 +159,7 @@ namespace MusicBeePlugin.Enhanced_lyrics
         private System.Windows.Forms.TextBox fontSizeBox;
         private System.Windows.Forms.ComboBox alignmentComboBox;
         private System.Windows.Forms.CheckBox CustomPanelSettingsCheckBox;
-        private System.Windows.Forms.Button CustomSettingsButton;
+        private System.Windows.Forms.CheckBox _customColorCheckBox;
+        private System.Windows.Forms.Button _colorButton;
     }
 }

@@ -18,13 +18,7 @@
 
 */
 using System;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.Data;
 using System.Drawing;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using System.Windows.Forms;
 
 namespace MusicBeePlugin.Enhanced_lyrics
@@ -38,13 +32,11 @@ namespace MusicBeePlugin.Enhanced_lyrics
         private Color _activeColor = Color.Black;
         private bool _initializing;
         private bool _useCustomColor;
-        private bool _wordAnimationEnabled;
         public event Action<string, int, FontStyle> FontSelectionChanged;
         public event Action<Color, bool> ActiveColorChanged;
         public event Action<bool> CustomPanelSettingsChanged;
         public event Action<StringAlignment> LyricsAlignmentChanged;
         public event Action<bool> VerseBasedAlignmentChanged;
-        public event Action<bool> WordAnimationEnabledChanged;
 
         public LRCSettings()
             : this(
@@ -56,8 +48,7 @@ namespace MusicBeePlugin.Enhanced_lyrics
                 false,
                 false,
                 StringAlignment.Center,
-                false,
-                true)
+                false)
         {
         }
 
@@ -70,27 +61,25 @@ namespace MusicBeePlugin.Enhanced_lyrics
             bool useCustomColor,
             bool useCustomPanelSettings,
             StringAlignment lyricsAlignment,
-            bool verseBasedAlignment,
-            bool wordAnimationEnabled)
+            bool verseBasedAlignment)
         {
             InitializeComponent();
             this.BackColor = bgColor;
             LyricsLabel.BackColor = Color.Transparent;
             fontSizeBox.BackColor = bgColor;
-            CustomSettingsButton.BackColor = bgColor;
             _initializing = true;
             _font = font;
             _fontSize = fontSize;
             _fontStyle = fontStyle;
             _activeColor = activeColor;
             _useCustomColor = useCustomColor;
-            _wordAnimationEnabled = wordAnimationEnabled;
 
             PreviewFontStyle();
 
             alignmentComboBox.SelectedIndex = GetAlignmentIndex(lyricsAlignment, verseBasedAlignment);
             CustomPanelSettingsCheckBox.Checked = useCustomPanelSettings;
-            CustomSettingsButton.Enabled = useCustomPanelSettings;
+            _customColorCheckBox.Checked = useCustomColor;
+            UpdateCustomColorControlState();
             _initializing = false;
         }
 
@@ -182,34 +171,52 @@ namespace MusicBeePlugin.Enhanced_lyrics
 
         }
 
-        private void CustomSettingsButton_Click(object sender, EventArgs e)
+        private void ChooseActiveColor(object sender, EventArgs e)
         {
-            if (!CustomPanelSettingsCheckBox.Checked)
+            if (!_colorButton.Enabled)
             {
                 return;
             }
 
-            using (var settingsForm = new CustomViewSettingsForm(_activeColor, _useCustomColor))
+            using (var colorDialog = new ColorDialog
             {
-                if (settingsForm.ShowDialog(this) != DialogResult.OK)
+                Color = _activeColor,
+                FullOpen = true
+            })
+            {
+                if (colorDialog.ShowDialog(this) != DialogResult.OK)
                 {
                     return;
                 }
 
-                _activeColor = settingsForm.ActiveColor;
-                _useCustomColor = settingsForm.UseCustomColor;
+                _activeColor = colorDialog.Color;
                 ActiveColorChanged?.Invoke(_activeColor, _useCustomColor);
-                WordAnimationEnabledChanged?.Invoke(_wordAnimationEnabled);
             }
         }
 
         private void CustomPanelSettingsCheckBox_CheckedChanged(object sender, EventArgs e)
         {
             bool useCustomPanelSettings = CustomPanelSettingsCheckBox.Checked;
-            CustomSettingsButton.Enabled = useCustomPanelSettings;
+            UpdateCustomColorControlState();
             if (!_initializing)
             {
                 CustomPanelSettingsChanged?.Invoke(useCustomPanelSettings);
+            }
+        }
+
+        private void UpdateCustomColorControlState()
+        {
+            _customColorCheckBox.Enabled = CustomPanelSettingsCheckBox.Checked;
+            _colorButton.Enabled = _customColorCheckBox.Enabled && _customColorCheckBox.Checked;
+        }
+
+        private void CustomColorCheckBox_CheckedChanged(object sender, EventArgs e)
+        {
+            _useCustomColor = _customColorCheckBox.Checked;
+            UpdateCustomColorControlState();
+            if (!_initializing)
+            {
+                ActiveColorChanged?.Invoke(_activeColor, _useCustomColor);
             }
         }
     }

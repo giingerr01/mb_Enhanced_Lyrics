@@ -173,7 +173,7 @@ namespace MusicBeePlugin
             _bgColor = GetSettingsPanelBgColor();
             lrcSettings = new LRCSettings(
                 _font, _fontSize, _bgColor, _fontStyle, _activeColor, _useCustomColor, _useCustomPanelSettings,
-                _lyricsAlignment, _verseBasedAlignment, _wordAnimationEnabled)
+                _lyricsAlignment, _verseBasedAlignment)
             {
                 Dock = DockStyle.Fill
             };
@@ -235,17 +235,6 @@ namespace MusicBeePlugin
                 {
                     _sweepLyricsViewControl?.SetLyricsAlignment(_lyricsAlignment);
                     _wordLyricsViewControl?.SetLyricsAlignment(_lyricsAlignment);
-                });
-            };
-
-            lrcSettings.WordAnimationEnabledChanged += enabled =>
-            {
-                _wordAnimationEnabled = enabled;
-                SaveSettings();
-
-                RunOnUiThreadYouMf(() =>
-                {
-                    _wordLyricsViewControl?.SetAnimationEnabled(_wordAnimationEnabled);
                 });
             };
 
