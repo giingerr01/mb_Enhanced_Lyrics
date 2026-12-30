@@ -88,6 +88,61 @@ namespace MusicBeePlugin
                     g.DrawString(text, _inactiveFont, _inactiveBrush, rect, _lineFormat);
                 }
             }
+
+            DrawEdgeFades(g);
+        }
+
+        private void DrawEdgeFades(Graphics graphics)
+        {
+            int fadeHeight = Math.Min(50, ClientSize.Height / 4);
+            if (fadeHeight < 4 || ClientSize.Width <= 0)
+            {
+                return;
+            }
+
+            float topAmount = Math.Max(0f, Math.Min(1f, _scrollY / fadeHeight));
+            float bottomAmount = Math.Max(
+                0f,
+                Math.Min(1f, (_totalHeight - ClientSize.Height - _scrollY) / fadeHeight));
+
+            DrawEdgeFade(graphics, new Rectangle(0, 0, ClientSize.Width, fadeHeight), topAmount, true);
+            DrawEdgeFade(
+                graphics,
+                new Rectangle(0, ClientSize.Height - fadeHeight, ClientSize.Width, fadeHeight),
+                bottomAmount,
+                false);
+        }
+
+        private void DrawEdgeFade(Graphics graphics, Rectangle bounds, float amount, bool top)
+        {
+            if (amount <= 0.01f)
+            {
+                return;
+            }
+
+            int middleAlpha = (int)(66f * amount);
+            int innerAlpha = (int)(189f * amount);
+            int fullAlpha = (int)(255f * amount);
+            Color transparent = Color.FromArgb(0, BackColor);
+            Color middle = Color.FromArgb(middleAlpha, BackColor);
+            Color inner = Color.FromArgb(innerAlpha, BackColor);
+            Color opaque = Color.FromArgb(fullAlpha, BackColor);
+
+            using (var brush = new LinearGradientBrush(
+                bounds,
+                top ? transparent : opaque,
+                top ? opaque : transparent,
+                LinearGradientMode.Vertical))
+            {
+                brush.InterpolationColors = new ColorBlend(4)
+                {
+                    Colors = top
+                        ? new[] { transparent, middle, inner, opaque }
+                        : new[] { opaque, inner, middle, transparent },
+                    Positions = new[] { 0f, 1f / 3f, 2f / 3f, 1f }
+                };
+                graphics.FillRectangle(brush, bounds);
+            }
         }
     }
 }
