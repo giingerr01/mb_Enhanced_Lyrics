@@ -5,6 +5,8 @@ mb_Enhanced_Lyrics is a MusicBee plugin that displays synchronized lyrics from t
 
 - **Author:** Aditya Sharma (giingerr01)
 
+`LyricsScraper` is a standalone .NET Framework 4.8 class library. Building it produces its own `LyricsScraper.dll` under `LyricsScraper/bin`.
+
 ## Repository Structure
 
 <details>
@@ -74,6 +76,11 @@ mb_Enhanced_Lyrics is a MusicBee plugin that displays synchronized lyrics from t
 ├── FodyWeavers.xml
 ├── FodyWeavers.xsd
 ├── LICENSE
+├── LyricsScraper
+│   ├── LyricsScraper.cs
+│   ├── LyricsScraper.csproj
+│   └── Properties
+│       └── AssemblyInfo.cs
 ├── MB_Enhanced_Lyrics.csproj
 ├── MB_Enhanced_Lyrics.sln
 ├── MusicBeeInterface.cs
