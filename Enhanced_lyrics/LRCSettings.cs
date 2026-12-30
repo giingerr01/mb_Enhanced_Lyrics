@@ -38,14 +38,12 @@ namespace MusicBeePlugin.Enhanced_lyrics
         private Color _activeColor = Color.Black;
         private bool _initializing;
         private bool _useCustomColor;
-        private bool _animationEnabled;
         private bool _wordAnimationEnabled;
         public event Action<string, int, FontStyle> FontSelectionChanged;
         public event Action<Color, bool> ActiveColorChanged;
         public event Action<bool> CustomPanelSettingsChanged;
         public event Action<StringAlignment> LyricsAlignmentChanged;
         public event Action<bool> VerseBasedAlignmentChanged;
-        public event Action<bool> AnimationEnabledChanged;
         public event Action<bool> WordAnimationEnabledChanged;
 
         public LRCSettings()
@@ -59,7 +57,6 @@ namespace MusicBeePlugin.Enhanced_lyrics
                 false,
                 StringAlignment.Center,
                 false,
-                true,
                 true)
         {
         }
@@ -74,7 +71,6 @@ namespace MusicBeePlugin.Enhanced_lyrics
             bool useCustomPanelSettings,
             StringAlignment lyricsAlignment,
             bool verseBasedAlignment,
-            bool animationEnabled,
             bool wordAnimationEnabled)
         {
             InitializeComponent();
@@ -88,7 +84,6 @@ namespace MusicBeePlugin.Enhanced_lyrics
             _fontStyle = fontStyle;
             _activeColor = activeColor;
             _useCustomColor = useCustomColor;
-            _animationEnabled = animationEnabled;
             _wordAnimationEnabled = wordAnimationEnabled;
 
             PreviewFontStyle();
@@ -194,11 +189,7 @@ namespace MusicBeePlugin.Enhanced_lyrics
                 return;
             }
 
-            using (var settingsForm = new CustomViewSettingsForm(
-                _activeColor,
-                _useCustomColor,
-                _animationEnabled,
-                _wordAnimationEnabled))
+            using (var settingsForm = new CustomViewSettingsForm(_activeColor, _useCustomColor))
             {
                 if (settingsForm.ShowDialog(this) != DialogResult.OK)
                 {
@@ -207,10 +198,7 @@ namespace MusicBeePlugin.Enhanced_lyrics
 
                 _activeColor = settingsForm.ActiveColor;
                 _useCustomColor = settingsForm.UseCustomColor;
-                _animationEnabled = settingsForm.AnimationEnabled;
-
                 ActiveColorChanged?.Invoke(_activeColor, _useCustomColor);
-                AnimationEnabledChanged?.Invoke(_animationEnabled);
                 WordAnimationEnabledChanged?.Invoke(_wordAnimationEnabled);
             }
         }
