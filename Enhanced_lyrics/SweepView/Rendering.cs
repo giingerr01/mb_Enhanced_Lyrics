@@ -33,7 +33,19 @@ namespace MusicBeePlugin.Enhanced_lyrics
             graphics.InterpolationMode = InterpolationMode.HighQualityBicubic;
             if (_artworkBackdropEnabled)
             {
-                LyricsBackdrop.Draw(graphics, ClientRectangle, _backdropImage, BackColor);
+                if (_backdropCache == null)
+                {
+                    _backdropCache = LyricsBackdrop.CreateBackdrop(_backdropImage, ClientSize, BackColor);
+                }
+
+                if (_backdropCache != null)
+                {
+                    graphics.DrawImageUnscaled(_backdropCache, 0, 0);
+                }
+                else
+                {
+                    graphics.Clear(BackColor);
+                }
             }
             else
             {
@@ -72,7 +84,7 @@ namespace MusicBeePlugin.Enhanced_lyrics
                 bool isActive = _lyrics.IsSynchronized && i == _currentIndex;
                 if (isActive)
                 {
-                    DrawSweepingLine(graphics, text, rect, i);
+                    graphics.DrawString(text, _activeFont, _activeBrush, rect, _lineFormat);
                 }
                 else if (_lyrics.IsSynchronized && _currentIndex >= 0)
                 {
@@ -97,39 +109,9 @@ namespace MusicBeePlugin.Enhanced_lyrics
                     graphics.DrawString(text, _inactiveFont, _inactiveBrush, rect, _lineFormat);
                 }
             }
+
+            DrawEdgeFades(graphics);
         }
 
-        private void DrawSweepingLine(Graphics graphics, string text, RectangleF rect, int lineIndex)
-        {
-            if (!_animationEnabled)
-            {
-                graphics.DrawString(text, _activeFont, _activeBrush, rect, _lineFormat);
-                return;
-            }
-
-            var line = _lyrics.Lines[lineIndex];
-            double totalMs = (line.EndTime - line.StartTime).TotalMilliseconds;
-            if (totalMs <= 0)
-            {
-                totalMs = 1;
-            }
-
-            double elapsedMs = (_currentPosition - line.StartTime).TotalMilliseconds;
-            float progress = Math.Max(0f, Math.Min(1f, (float)(elapsedMs / totalMs)));
-
-            graphics.DrawString(text, _activeFont, _inactiveBrush, rect, _lineFormat);
-            if (progress > 0f)
-            {
-                RectangleF sweepRect = new RectangleF(
-                    rect.X,
-                    rect.Y,
-                    rect.Width * progress,
-                    rect.Height);
-                GraphicsState state = graphics.Save();
-                graphics.SetClip(sweepRect, CombineMode.Intersect);
-                graphics.DrawString(text, _activeFont, _activeBrush, rect, _lineFormat);
-                graphics.Restore(state);
-            }
-        }
     }
 }

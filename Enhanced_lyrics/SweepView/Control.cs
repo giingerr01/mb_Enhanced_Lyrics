@@ -28,17 +28,16 @@ namespace MusicBeePlugin.Enhanced_lyrics
         private const int HorizontalPadding = 24;
         private const int LineGap = 2;
         private const float WheelStep = 30f;
+        private const int EdgeFadeHeight = 50;
         private static readonly float[] DimAmounts = { 0.50f, 0.20f, 0.10f };
 
         private ParsedLyrics _lyrics = new ParsedLyrics();
         private int _currentIndex = -1;
-        private TimeSpan _currentPosition;
         private float[] _tops = new float[0];
         private float[] _heights = new float[0];
         private float _totalHeight;
         private bool _layoutDirty = true;
         private float _scrollY;
-        private bool _animationEnabled = true;
         private bool _distanceDimmingEnabled = true;
         private bool _artworkBackdropEnabled = true;
         private string _font = "Comic Sans Ms";
@@ -52,6 +51,9 @@ namespace MusicBeePlugin.Enhanced_lyrics
         private SolidBrush _inactiveBrush = new SolidBrush(Color.DimGray);
         private readonly SolidBrush[] _dimBrushes = new SolidBrush[DimAmounts.Length];
         private Bitmap _backdropImage;
+        private Bitmap _backdropCache;
+        private Bitmap _fadeTop;
+        private Bitmap _fadeBottom;
 
         private StringFormat _lineFormat = new StringFormat
         {
@@ -83,6 +85,7 @@ namespace MusicBeePlugin.Enhanced_lyrics
             _backdropImage?.Dispose();
             //assign the new one again
             _backdropImage = replacement;
+            DisposeBackdropCache();
             //kabooom!!
             Invalidate();
         }
@@ -95,6 +98,7 @@ namespace MusicBeePlugin.Enhanced_lyrics
             }
 
             _artworkBackdropEnabled = enabled;
+            DisposeBackdropCache();
             Invalidate();
         }
         // theese are some helper funcions i tried to seprate them but it raises some impost and plugin class problem
@@ -150,17 +154,6 @@ namespace MusicBeePlugin.Enhanced_lyrics
             }
 
             _lineFormat.Alignment = alignment;
-            Invalidate();
-        }
-
-        public void SetAnimationEnabled(bool enabled)
-        {
-            if (_animationEnabled == enabled)
-            {
-                return;
-            }
-
-            _animationEnabled = enabled;
             Invalidate();
         }
 
