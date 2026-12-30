@@ -17,8 +17,8 @@
     along with mb_Enhanced_Lyrics. If not, see <http://www.gnu.org/licenses/>.
 */
 using System;
+using System.Diagnostics;
 using System.Drawing;
-using System.Runtime.Serialization.Formatters;
 using System.Windows.Forms;
 
 namespace MusicBeePlugin.Enhanced_lyrics
@@ -29,6 +29,7 @@ namespace MusicBeePlugin.Enhanced_lyrics
         private const int LineGap = 2;
         private const float WheelStep = 30f;
         private const int EdgeFadeHeight = 50;
+        private const double ScrollDurationMilliseconds = 220;
         private static readonly float[] DimAmounts = { 0.50f, 0.20f, 0.10f };
 
         private ParsedLyrics _lyrics = new ParsedLyrics();
@@ -38,6 +39,11 @@ namespace MusicBeePlugin.Enhanced_lyrics
         private float _totalHeight;
         private bool _layoutDirty = true;
         private float _scrollY;
+        private float _scrollStartY;
+        private float _scrollTargetY;
+        private double _scrollStartedAt;
+        private bool _scrollTargetDirty = true;
+        private bool _animateScrollTarget;
         private bool _distanceDimmingEnabled = true;
         private bool _artworkBackdropEnabled = true;
         private string _font = "Comic Sans Ms";
@@ -54,6 +60,8 @@ namespace MusicBeePlugin.Enhanced_lyrics
         private Bitmap _backdropCache;
         private Bitmap _fadeTop;
         private Bitmap _fadeBottom;
+        private readonly Stopwatch _scrollClock = Stopwatch.StartNew();
+        private readonly Timer _scrollTimer;
 
         private StringFormat _lineFormat = new StringFormat
         {
@@ -72,6 +80,8 @@ namespace MusicBeePlugin.Enhanced_lyrics
                 true);
             UpdateStyles();
             BackColor = Color.FromArgb(30, 30, 30);
+            _scrollTimer = new Timer { Interval = 15 };
+            _scrollTimer.Tick += ScrollTimer_Tick;
         }
 
         public event Action<TimeSpan> SeekRequested;
@@ -141,6 +151,8 @@ namespace MusicBeePlugin.Enhanced_lyrics
             _fontSize = clampedSize;
             _fontStyle = fontStyle;
             _layoutDirty = true;
+            _scrollTargetDirty = true;
+            _animateScrollTarget = false;
             Invalidate();
         }
 
@@ -173,6 +185,9 @@ namespace MusicBeePlugin.Enhanced_lyrics
             _lyrics = lyrics ?? new ParsedLyrics();
             _currentIndex = -1;
             _scrollY = 0;
+            _scrollTimer.Stop();
+            _scrollTargetDirty = true;
+            _animateScrollTarget = false;
             _layoutDirty = true;
             Invalidate();
         }
