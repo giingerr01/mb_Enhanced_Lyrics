@@ -124,12 +124,14 @@ namespace MusicBeePlugin.Enhanced_lyrics
             // 
             // _colorButton
             // 
+            this._colorButton.BackColor = System.Drawing.SystemColors.Control;
+            this._colorButton.ForeColor = System.Drawing.SystemColors.ControlText;
             this._colorButton.Location = new System.Drawing.Point(81, 82);
             this._colorButton.Name = "_colorButton";
-            this._colorButton.Size = new System.Drawing.Size(66, 19);
+            this._colorButton.Size = new System.Drawing.Size(110, 23);
             this._colorButton.TabIndex = 7;
-            this._colorButton.Text = "Color...";
-            this._colorButton.UseVisualStyleBackColor = true;
+            this._colorButton.Text = "Choose color...";
+            this._colorButton.UseVisualStyleBackColor = false;
             this._colorButton.Click += new System.EventHandler(this.ChooseActiveColor);
             // 
             // LRCSettings

@@ -206,8 +206,7 @@ namespace MusicBeePlugin.Enhanced_lyrics
 
         private void UpdateCustomColorControlState()
         {
-            _customColorCheckBox.Enabled = CustomPanelSettingsCheckBox.Checked;
-            _colorButton.Enabled = _customColorCheckBox.Enabled && _customColorCheckBox.Checked;
+            _colorButton.Enabled = _customColorCheckBox.Checked;
         }
 
         private void CustomColorCheckBox_CheckedChanged(object sender, EventArgs e)
