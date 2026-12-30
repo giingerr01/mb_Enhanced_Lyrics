@@ -113,7 +113,7 @@ namespace MusicBeePlugin
                 _currentLyrics = LrcParser.Parse(rawLyrics);
             }
 
-            //feed the fetched lyrics to sweeplyrics view
+            // Feed standard line-timed lyrics to the line-by-line view.
             _sweepLyricsViewControl?.SetLyrics(_currentLyrics);
             _wordLyricsViewControl?.SetLyrics(_currentWordLyrics);
             UpdateLyricsViewVisibility();
