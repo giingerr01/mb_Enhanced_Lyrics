@@ -30,9 +30,6 @@ mb_Enhanced_Lyrics is a MusicBee plugin that displays synchronized lyrics from t
 │   └── PreviewShort2.gif
 ├── CHANGELOG.md
 ├── Enhanced_lyrics
-│   ├── AdvanceSettings.Designer.cs
-│   ├── AdvanceSettings.cs
-│   ├── AdvanceSettings.resx
 │   ├── LRCSettings.Designer.cs
 │   ├── LRCSettings.cs
 │   ├── LRCSettings.resx
@@ -95,7 +92,7 @@ mb_Enhanced_Lyrics is a MusicBee plugin that displays synchronized lyrics from t
 ## Preview
 
 <p align="center">
-  <img src="Assets/PreviewShort1.gif" alt="Lyrics line animation" width="320">
+  <img src="Assets/PreviewShort1.gif" alt="Line-by-line lyrics" width="320">
   <img src="Assets/PreviewShort2.gif" alt="Word-by-word lyrics animation" width="320">
 </p>
 
