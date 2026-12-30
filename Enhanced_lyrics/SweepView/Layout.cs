@@ -66,6 +66,7 @@ namespace MusicBeePlugin.Enhanced_lyrics
         protected override void OnBackColorChanged(EventArgs e)
         {
             base.OnBackColorChanged(e);
+            DisposeBackdropCache();
             if (_inactiveBrush != null)
             {
                 RebuildDimBrushes();
@@ -81,6 +82,7 @@ namespace MusicBeePlugin.Enhanced_lyrics
                 _inactiveBrush?.Dispose();
                 _inactiveFont?.Dispose();
                 _backdropImage?.Dispose();
+                DisposeBackdropCache();
                 _lineFormat?.Dispose();
                 foreach (SolidBrush brush in _dimBrushes)
                 {

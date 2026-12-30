@@ -26,8 +26,6 @@ namespace MusicBeePlugin.Enhanced_lyrics
     {
         public void UpdatePosition(TimeSpan position)
         {
-            _currentPosition = position;
-
             if (!_lyrics.IsSynchronized || _lyrics.Lines.Count == 0)
             {
                 return;
@@ -40,15 +38,12 @@ namespace MusicBeePlugin.Enhanced_lyrics
                 _layoutDirty = true;
                 Invalidate();
             }
-            else if (_animationEnabled)
-            {
-                Invalidate();
-            }
         }
 
         protected override void OnResize(EventArgs e)
         {
             base.OnResize(e);
+            DisposeBackdropCache();
             _layoutDirty = true;
         }
 
