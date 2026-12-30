@@ -123,6 +123,9 @@
     <Compile Include="Enhanced_lyrics\SweepView\EdgeFade.cs">
       <SubType>UserControl</SubType>
     </Compile>
+    <Compile Include="Enhanced_lyrics\SweepView\Animation.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
     <Compile Include="Enhanced_lyrics\SweepView\Layout.cs">
       <SubType>UserControl</SubType>
     </Compile>
