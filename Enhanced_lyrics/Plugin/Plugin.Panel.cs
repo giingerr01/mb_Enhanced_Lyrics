@@ -77,7 +77,6 @@ namespace MusicBeePlugin
             //all intailization
             _sweepLyricsViewControl.SetFontSize(_fontSize, _font, _fontStyle);
             _sweepLyricsViewControl.SetLyricsAlignment(_lyricsAlignment);
-            _sweepLyricsViewControl.SetAnimationEnabled(_animationEnabled);
             _sweepLyricsViewControl.SetLyrics(_currentLyrics);
 
             //all intailization

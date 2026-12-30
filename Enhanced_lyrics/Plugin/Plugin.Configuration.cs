@@ -38,7 +38,6 @@ namespace MusicBeePlugin
         private Color _bgColor = Color.White;
         private bool _useCustomColor = false;
         private bool _useCustomPanelSettings;
-        private bool _animationEnabled = true;
         private bool _dimmingEnabled = true;
         private Color _activeColor = Color.Black;
         private Color _inactiveColor = Color.Gray;
@@ -143,7 +142,7 @@ namespace MusicBeePlugin
             lyricsSettings["DimmingEnabled"] = _dimmingEnabled;
             lyricsSettings["UseCustomColor"] = _useCustomColor;
             lyricsSettings["LyricsAlignment"] = _lyricsAlignment.ToString();
-            lyricsSettings["AnimationEnabled"] = _animationEnabled;
+            lyricsSettings.Remove("AnimationEnabled");
             lyricsSettings["VerseBasedAlignment"] = _verseBasedAlignment;
             lyricsSettings["WordAnimationEnabled"] = _wordAnimationEnabled;
             lyricsSettings["UseCustomPanelSettings"] = _useCustomPanelSettings;
@@ -174,7 +173,7 @@ namespace MusicBeePlugin
             _bgColor = GetSettingsPanelBgColor();
             lrcSettings = new LRCSettings(
                 _font, _fontSize, _bgColor, _fontStyle, _activeColor, _useCustomColor, _useCustomPanelSettings,
-                _lyricsAlignment, _verseBasedAlignment, _animationEnabled, _wordAnimationEnabled)
+                _lyricsAlignment, _verseBasedAlignment, _wordAnimationEnabled)
             {
                 Dock = DockStyle.Fill
             };
@@ -239,17 +238,6 @@ namespace MusicBeePlugin
                 });
             };
 
-            lrcSettings.AnimationEnabledChanged += enabled =>
-            {
-                _animationEnabled = enabled;
-                SaveSettings();
-
-                RunOnUiThreadYouMf(() =>
-                {
-                    _sweepLyricsViewControl?.SetAnimationEnabled(_animationEnabled);
-                });
-            };
-
             lrcSettings.WordAnimationEnabledChanged += enabled =>
             {
                 _wordAnimationEnabled = enabled;
@@ -290,7 +278,6 @@ namespace MusicBeePlugin
             _font = Settings.Value<string>("Font") ?? "Lucida sans";
             _useCustomColor = Settings.Value<bool?>("UseCustomColor") ?? false;
             _useCustomPanelSettings = Settings.Value<bool?>("UseCustomPanelSettings") ?? false;
-            _animationEnabled = Settings.Value<bool?>("AnimationEnabled") ?? true;
             _wordAnimationEnabled = Settings.Value<bool?>("WordAnimationEnabled") ?? true;
             _verseBasedAlignment = Settings.Value<bool?>("VerseBasedAlignment") ?? false;
             _dimmingEnabled = Settings.Value<bool?>("EnableDimming") ?? false;
