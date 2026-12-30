@@ -27,28 +27,21 @@ namespace MusicBeePlugin.Enhanced_lyrics
         private Color _activeColor;
 
         public CustomViewSettingsForm()
-            : this(Color.Black, false, true, true)
+            : this(Color.Black, false)
         {
         }
 
-        public CustomViewSettingsForm(
-            Color activeColor,
-            bool useCustomColor,
-            bool animationEnabled,
-            bool wordAnimationEnabled)
+        public CustomViewSettingsForm(Color activeColor, bool useCustomColor)
         {
             _activeColor = activeColor;
             InitializeComponent();
 
             _customColorCheckBox.Checked = useCustomColor;
             _colorButton.Enabled = useCustomColor;
-            _lineAnimationCheckBox.Checked = animationEnabled;
         }
 
         public Color ActiveColor { get { return _activeColor; } }
         public bool UseCustomColor { get { return _customColorCheckBox.Checked; } }
-        public bool AnimationEnabled { get { return _lineAnimationCheckBox.Checked; } }
-
         private void ChooseColor(object sender, EventArgs e)
         {
             using (var colorDialog = new ColorDialog
@@ -67,16 +60,6 @@ namespace MusicBeePlugin.Enhanced_lyrics
         private void CustomColorCheckBox_CheckedChanged(object sender, EventArgs e)
         {
             _colorButton.Enabled = _customColorCheckBox.Checked;
-        }
-
-        private void CustomViewSettingsForm_Load(object sender, EventArgs e)
-        {
-
-        }
-
-        private void _lineAnimationCheckBox_CheckedChanged(object sender, EventArgs e)
-        {
-
         }
 
         private void checkBox1_CheckedChanged(object sender, EventArgs e)

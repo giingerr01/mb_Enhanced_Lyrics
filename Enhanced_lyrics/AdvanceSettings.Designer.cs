@@ -2,25 +2,6 @@
 {
     partial class CustomViewSettingsForm
     {
-        /// <summary>
-        /// Required designer variable.
-        /// </summary>
-        private System.ComponentModel.IContainer components = null;
-
-        /// <summary>
-        /// Clean up any resources being used.
-        /// </summary>
-        /// <param name="disposing">true if managed resources should be disposed; otherwise, false.</param>
-        protected override void Dispose(bool disposing)
-        {
-            if (disposing && (components != null))
-            {
-                components.Dispose();
-            }
-
-            base.Dispose(disposing);
-        }
-
         #region Windows Form Designer generated code
 
         /// <summary>
@@ -29,21 +10,17 @@
         /// </summary>
         private void InitializeComponent()
         {
-            this.components = new System.ComponentModel.Container();
-            System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(CustomViewSettingsForm));
             this._customColorCheckBox = new System.Windows.Forms.CheckBox();
             this._colorButton = new System.Windows.Forms.Button();
-            this._lineAnimationCheckBox = new System.Windows.Forms.CheckBox();
             this._okButton = new System.Windows.Forms.Button();
             this._cancelButton = new System.Windows.Forms.Button();
             this.label1 = new System.Windows.Forms.Label();
-            this.infoToolTip = new System.Windows.Forms.ToolTip(this.components);
             this.SuspendLayout();
             //
             // _customColorCheckBox
             //
             this._customColorCheckBox.AutoSize = true;
-            this._customColorCheckBox.Location = new System.Drawing.Point(11, 41);
+            this._customColorCheckBox.Location = new System.Drawing.Point(11, 25);
             this._customColorCheckBox.Name = "_customColorCheckBox";
             this._customColorCheckBox.Size = new System.Drawing.Size(168, 17);
             this._customColorCheckBox.TabIndex = 0;
@@ -53,43 +30,30 @@
             //
             // _colorButton
             //
-            this._colorButton.Location = new System.Drawing.Point(10, 59);
+            this._colorButton.Location = new System.Drawing.Point(10, 43);
             this._colorButton.Name = "_colorButton";
             this._colorButton.Size = new System.Drawing.Size(98, 19);
             this._colorButton.TabIndex = 1;
             this._colorButton.Text = "Choose color...";
             this._colorButton.UseVisualStyleBackColor = true;
             this._colorButton.Click += new System.EventHandler(this.ChooseColor);
-            //
-            // _lineAnimationCheckBox
-            //
-            this._lineAnimationCheckBox.AutoSize = true;
-            this._lineAnimationCheckBox.Location = new System.Drawing.Point(11, 25);
-            this._lineAnimationCheckBox.Name = "_lineAnimationCheckBox";
-            this._lineAnimationCheckBox.Size = new System.Drawing.Size(146, 17);
-            this._lineAnimationCheckBox.TabIndex = 2;
-            this._lineAnimationCheckBox.Text = "Enable Pseudo animation";
-            this.infoToolTip.SetToolTip(this._lineAnimationCheckBox, resources.GetString("_lineAnimationCheckBox.ToolTip"));
-            this._lineAnimationCheckBox.UseVisualStyleBackColor = true;
-            this._lineAnimationCheckBox.CheckedChanged += new System.EventHandler(this._lineAnimationCheckBox_CheckedChanged);
-            //
             // _okButton
             //
             this._okButton.DialogResult = System.Windows.Forms.DialogResult.OK;
-            this._okButton.Location = new System.Drawing.Point(277, 140);
+            this._okButton.Location = new System.Drawing.Point(277, 100);
             this._okButton.Name = "_okButton";
             this._okButton.Size = new System.Drawing.Size(75, 26);
-            this._okButton.TabIndex = 4;
+            this._okButton.TabIndex = 2;
             this._okButton.Text = "OK";
             this._okButton.UseVisualStyleBackColor = true;
             //
             // _cancelButton
             //
             this._cancelButton.DialogResult = System.Windows.Forms.DialogResult.Cancel;
-            this._cancelButton.Location = new System.Drawing.Point(358, 140);
+            this._cancelButton.Location = new System.Drawing.Point(358, 100);
             this._cancelButton.Name = "_cancelButton";
             this._cancelButton.Size = new System.Drawing.Size(76, 26);
-            this._cancelButton.TabIndex = 5;
+            this._cancelButton.TabIndex = 3;
             this._cancelButton.Text = "Cancel";
             this._cancelButton.UseVisualStyleBackColor = true;
             //
@@ -101,11 +65,6 @@
             this.label1.Size = new System.Drawing.Size(28, 13);
             this.label1.TabIndex = 6;
             this.label1.Text = "LRC";
-            //
-            // infoToolTip
-            //
-            this.infoToolTip.ToolTipTitle = "Line-by-line animation, a pseudo animation";
-            //
             // CustomViewSettingsForm
             //
             this.AcceptButton = this._okButton;
@@ -113,11 +72,10 @@
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.BackColor = System.Drawing.SystemColors.GradientInactiveCaption;
             this.CancelButton = this._cancelButton;
-            this.ClientSize = new System.Drawing.Size(446, 176);
+            this.ClientSize = new System.Drawing.Size(446, 136);
             this.Controls.Add(this.label1);
             this.Controls.Add(this._cancelButton);
             this.Controls.Add(this._okButton);
-            this.Controls.Add(this._lineAnimationCheckBox);
             this.Controls.Add(this._colorButton);
             this.Controls.Add(this._customColorCheckBox);
             this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedDialog;
@@ -126,7 +84,6 @@
             this.Name = "CustomViewSettingsForm";
             this.ShowInTaskbar = false;
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterParent;
-            this.Load += new System.EventHandler(this.CustomViewSettingsForm_Load);
             this.ResumeLayout(false);
             this.PerformLayout();
 
@@ -136,10 +93,8 @@
 
         private System.Windows.Forms.CheckBox _customColorCheckBox;
         private System.Windows.Forms.Button _colorButton;
-        private System.Windows.Forms.CheckBox _lineAnimationCheckBox;
         private System.Windows.Forms.Button _okButton;
         private System.Windows.Forms.Button _cancelButton;
         private System.Windows.Forms.Label label1;
-        private System.Windows.Forms.ToolTip infoToolTip;
     }
 }
