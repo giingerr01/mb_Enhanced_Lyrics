@@ -26,12 +26,18 @@ namespace MusicBeePlugin.Enhanced_lyrics
     {
         public void UpdatePosition(TimeSpan position)
         {
+            _currentPosition = position;
             if (!_lyrics.IsSynchronized || _lyrics.Lines.Count == 0)
             {
                 return;
             }
 
             int newIndex = FindLineIndex(position);
+            if (HasLongGapAt(position))
+            {
+                Invalidate();
+            }
+
             if (newIndex != _currentIndex)
             {
                 _currentIndex = newIndex;
@@ -39,6 +45,21 @@ namespace MusicBeePlugin.Enhanced_lyrics
                 _animateScrollTarget = true;
                 Invalidate();
             }
+        }
+
+        private bool HasLongGapAt(TimeSpan position)
+        {
+            for (int i = 0; i < _lyrics.Lines.Count - 1; i++)
+            {
+                if (HasLongGapAfter(i) &&
+                    position >= _lyrics.Lines[i].StartTime &&
+                    position < _lyrics.Lines[i + 1].StartTime)
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         protected override void OnResize(EventArgs e)
@@ -100,7 +121,7 @@ namespace MusicBeePlugin.Enhanced_lyrics
                     continue;
                 }
 
-                float y = _tops[i] - _scrollY;
+                float y = _tops[i] - LineScroll(i);
                 var rect = new RectangleF(HorizontalPadding, y, width, _heights[i] + LineGap);
                 if (rect.Contains(point))
                 {

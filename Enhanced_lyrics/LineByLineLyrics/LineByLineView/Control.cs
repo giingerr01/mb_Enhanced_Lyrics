@@ -29,19 +29,22 @@ namespace MusicBeePlugin.Enhanced_lyrics
         private const int LineGap = 2;
         private const float WheelStep = 30f;
         private const int EdgeFadeHeight = 50;
-        private const double ScrollDurationMilliseconds = 220;
+        private static readonly TimeSpan MinimumGap = TimeSpan.FromSeconds(4);
+        private const float GapDotSize = 8f;
+        private const float GapDotSpacing = 7f;
         private static readonly float[] DimAmounts = { 0.50f, 0.20f, 0.10f };
 
         private ParsedLyrics _lyrics = new ParsedLyrics();
         private int _currentIndex = -1;
         private float[] _tops = new float[0];
         private float[] _heights = new float[0];
+        private float[] _gapTops = new float[0];
+        private float[] _gapHeights = new float[0];
+        private TimeSpan _currentPosition;
         private float _totalHeight;
         private bool _layoutDirty = true;
         private float _scrollY;
-        private float _scrollStartY;
         private float _scrollTargetY;
-        private double _scrollStartedAt;
         private bool _scrollTargetDirty = true;
         private bool _animateScrollTarget;
         private bool _distanceDimmingEnabled = true;
@@ -184,8 +187,12 @@ namespace MusicBeePlugin.Enhanced_lyrics
         {
             _lyrics = lyrics ?? new ParsedLyrics();
             _currentIndex = -1;
+            _currentPosition = TimeSpan.Zero;
             _scrollY = 0;
             _scrollTimer.Stop();
+            _scrollVelocity = 0f;
+            _scrollTargetY = 0;
+            _lineScroll = new float[0];
             _scrollTargetDirty = true;
             _animateScrollTarget = false;
             _layoutDirty = true;

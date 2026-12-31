@@ -29,7 +29,7 @@ namespace MusicBeePlugin.Enhanced_lyrics
         protected override void OnPaint(PaintEventArgs e)
         {
             Graphics graphics = e.Graphics;
-            graphics.TextRenderingHint = TextRenderingHint.AntiAliasGridFit;
+            graphics.TextRenderingHint = TextRenderingHint.AntiAlias;
             graphics.InterpolationMode = InterpolationMode.HighQualityBicubic;
             if (_artworkBackdropEnabled)
             {
@@ -74,7 +74,7 @@ namespace MusicBeePlugin.Enhanced_lyrics
             int width = Math.Max(1, ClientSize.Width - HorizontalPadding * 2);
             for (int i = 0; i < _lyrics.Lines.Count; i++)
             {
-                float y = _tops[i] - _scrollY;
+                float y = _tops[i] - LineScroll(i);
                 var rect = new RectangleF(HorizontalPadding, y, width, _heights[i] + LineGap);
 
                 if (y + _heights[i] < 0 || y > ClientSize.Height)
@@ -88,36 +88,51 @@ namespace MusicBeePlugin.Enhanced_lyrics
                     continue;
                 }
 
-                bool isActive = _lyrics.IsSynchronized && i == _currentIndex;
-                if (isActive)
+                SolidBrush brush = _inactiveBrush;
+                if (_distanceDimmingEnabled && _lyrics.IsSynchronized && _currentIndex >= 0 && i != _currentIndex)
                 {
-                    graphics.DrawString(text, _activeFont, _activeBrush, rect, _lineFormat);
+                    int distance = Math.Abs(i - _currentIndex);
+                    int brushIndex = i < _currentIndex
+                        ? _dimBrushes.Length - 1
+                        : Math.Max(0, Math.Min(distance - 1, _dimBrushes.Length - 1));
+                    brush = _dimBrushes[brushIndex];
                 }
-                else if (_lyrics.IsSynchronized && _currentIndex >= 0)
-                {
-                    Brush brush;
-                    if (!_distanceDimmingEnabled)
-                    {
-                        brush = _inactiveBrush;
-                    }
-                    else
-                    {
-                        int distance = Math.Abs(i - _currentIndex);
-                        int brushIndex = i < _currentIndex
-                            ? _dimBrushes.Length - 1
-                            : Math.Max(0, Math.Min(distance - 1, _dimBrushes.Length - 1));
-                        brush = _dimBrushes[brushIndex];
-                    }
 
-                    graphics.DrawString(text, _inactiveFont, brush, rect, _lineFormat);
-                }
-                else
+                DrawLine(graphics, text, rect, brush.Color, Emphasis(i));
+            }
+
+            for (int i = 0; i < _lyrics.Lines.Count - 1; i++)
+            {
+                if (HasLongGapAfter(i))
                 {
-                    graphics.DrawString(text, _inactiveFont, _inactiveBrush, rect, _lineFormat);
+                    DrawGapLine(graphics, i);
                 }
             }
 
             DrawEdgeFades(graphics);
+        }
+
+        private void DrawLine(Graphics graphics, string text, RectangleF rect, Color baseColor, float emphasis)
+        {
+            float inactiveScale = _inactiveFont.Size / _activeFont.Size;
+            float scale = inactiveScale + (1f - inactiveScale) * emphasis;
+
+            float anchorX = _lineFormat.Alignment == StringAlignment.Near ? rect.Left
+                : _lineFormat.Alignment == StringAlignment.Far ? rect.Right
+                : rect.Left + rect.Width / 2f;
+            float anchorY = rect.Top + rect.Height / 2f;
+
+            GraphicsState state = graphics.Save();
+            graphics.TranslateTransform(anchorX, anchorY);
+            graphics.ScaleTransform(scale, scale);
+            graphics.TranslateTransform(-anchorX, -anchorY);
+
+            using (var brush = new SolidBrush(Blend(baseColor, _activeColor, emphasis)))
+            {
+                graphics.DrawString(text, _activeFont, brush, rect, _lineFormat);
+            }
+
+            graphics.Restore(state);
         }
 
     }

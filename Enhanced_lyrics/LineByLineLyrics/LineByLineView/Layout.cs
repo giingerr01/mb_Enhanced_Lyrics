@@ -30,6 +30,8 @@ namespace MusicBeePlugin.Enhanced_lyrics
             int count = _lyrics.Lines.Count;
             _tops = new float[count];
             _heights = new float[count];
+            _gapTops = new float[count];
+            _gapHeights = new float[count];
 
             float y = 0;
             for (int i = 0; i < count; i++)
@@ -38,10 +40,27 @@ namespace MusicBeePlugin.Enhanced_lyrics
                 _tops[i] = y;
                 _heights[i] = height;
                 y += height + LineGap;
+
+                if (HasLongGapAfter(i))
+                {
+                    _gapTops[i] = y;
+                    _gapHeights[i] = _activeFont.GetHeight(graphics);
+                    y += _gapHeights[i] + LineGap;
+                }
             }
 
             _totalHeight = Math.Max(0, y - LineGap);
             _scrollY = ClampScroll(_scrollY);
+        }
+
+        private bool HasLongGapAfter(int lineIndex)
+        {
+            if (!_lyrics.IsSynchronized || lineIndex < 0 || lineIndex + 1 >= _lyrics.Lines.Count)
+            {
+                return false;
+            }
+
+            return _lyrics.Lines[lineIndex + 1].StartTime - _lyrics.Lines[lineIndex].StartTime > MinimumGap;
         }
 
         private float ComputeScrollTarget()

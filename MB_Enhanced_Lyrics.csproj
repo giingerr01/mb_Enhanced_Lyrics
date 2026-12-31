@@ -108,6 +108,9 @@
     <Compile Include="Enhanced_lyrics\LineByLineLyrics\LineByLineView\EdgeFade.cs">
       <SubType>UserControl</SubType>
     </Compile>
+    <Compile Include="Enhanced_lyrics\LineByLineLyrics\LineByLineView\Gap.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
     <Compile Include="Enhanced_lyrics\LineByLineLyrics\LineByLineView\Layout.cs">
       <SubType>UserControl</SubType>
     </Compile>

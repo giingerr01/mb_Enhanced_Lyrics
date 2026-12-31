@@ -41,6 +41,7 @@ mb_Enhanced_Lyrics is a MusicBee plugin that displays synchronized lyrics from t
 │   │   │   ├── Animation.cs
 │   │   │   ├── Control.cs
 │   │   │   ├── EdgeFade.cs
+│   │   │   ├── Gap.cs
 │   │   │   ├── Interaction.cs
 │   │   │   ├── Layout.cs
 │   │   │   └── Rendering.cs
@@ -110,7 +111,7 @@ mb_Enhanced_Lyrics is a MusicBee plugin that displays synchronized lyrics from t
 - Parses standard line-timed LRC and enhanced LRC with word-level timestamps, selecting the matching display automatically.
 - Synchronizes lyric lines or individual words with MusicBee playback.
 - Smoothly scrolls the active line in standard LRC and animates word timing in enhanced LRC.
-- Shows animated, aligned countdown dots for instrumental gaps identified from explicit lyric end times or blank LRC timestamps.
+- Shows rounded countdown dots for line-timed LRC intervals longer than four seconds and instrumental gaps identified from explicit lyric end times or blank LRC timestamps in enhanced lyrics.
 - Supports lyric metadata and offsets, voice tags, and background vocals, including distance-based dimming for past background lines.
 - Provides font family, size and style, active-line color, alignment, and verse-based zigzag alignment settings.
 - Uses a softly blurred, vertically flipped, skin-tinted album-art backdrop for lyrics, falling back to the MusicBee panel color when artwork is unavailable.
