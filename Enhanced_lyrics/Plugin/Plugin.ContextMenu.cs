@@ -52,12 +52,74 @@ namespace MusicBeePlugin
                 Logger.Log("Failed to copy Lyrics From panel: " + ex);
             }
         }
-        //paste lyrics is not implementd!!!
-        public static void PasteLyrcis(string text)
+
+        public static string PasteLyrics()
         {
-            //TODO: Complete this and,remember to use try catch method here tooo
-            System.Windows.Forms.Clipboard.GetData(text);
-            // System.Windows.Forms.Clipboard.GetText(_pastedLyrics);
+            try
+            {
+                if (!System.Windows.Forms.Clipboard.ContainsText())
+                {
+                    return null;
+                }
+
+                return System.Windows.Forms.Clipboard.GetText(
+                    System.Windows.Forms.TextDataFormat.UnicodeText);
+            }
+            catch (Exception ex)
+            {
+                Logger.Log("Failed to paste Lyrics into panel: " + ex);
+                return null;
+            }
+        }
+
+        private void ApplyPastedLyrics(string text)
+        {
+            if (string.IsNullOrWhiteSpace(text))
+            {
+                return;
+            }
+
+            try
+            {
+                _currentRawLyrics = text;
+
+                if (WordLrcParser.ContainsWordTimestamps(text))
+                {
+                    _currentWordLyrics = WordLrcParser.Parse(text);
+                    _currentLyrics = new ParsedLyrics();
+                }
+                else
+                {
+                    _currentWordLyrics = new WordByWordParsedLyrics();
+                    _currentLyrics = LrcParser.Parse(text);
+                }
+
+                _lineByLineLyricsViewControl?.SetLyrics(_currentLyrics);
+                _wordLyricsViewControl?.SetLyrics(_currentWordLyrics);
+                UpdateLyricsViewVisibility();
+                SyncPosition();
+                UpdateTimerState();
+
+                string sourceFileUrl = mbApiInterface.NowPlaying_GetFileUrl();
+                if (!string.IsNullOrWhiteSpace(sourceFileUrl))
+                {
+                    if (mbApiInterface.Library_SetFileTag(
+                        sourceFileUrl,
+                        MetaDataType.Lyrics,
+                        text))
+                    {
+                        mbApiInterface.Library_CommitTagsToFile(sourceFileUrl);
+                    }
+                    else
+                    {
+                        Logger.Log("Failed to save pasted lyrics to the current track.");
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Logger.Log("Failed to apply pasted Lyrics: " + ex);
+            }
         }
 
         // inthis plugin i am removing the header menu completely and make my own right click menu
@@ -98,13 +160,37 @@ namespace MusicBeePlugin
                 }
             );
 
+            var pasteItem = new ToolStripMenuItem(
+                "Paste Lyrics",
+                null,
+                (s, e) =>
+                {
+                    string pastedLyrics = PasteLyrics();
+                    if (!string.IsNullOrWhiteSpace(pastedLyrics))
+                    {
+                        ApplyPastedLyrics(pastedLyrics);
+                    }
+                }
+            );
+
             _lyricsContextMenu.Items.Add(refreshItem);
             _lyricsContextMenu.Items.Add(copyItem);
+            _lyricsContextMenu.Items.Add(pasteItem);
 
             _lyricsContextMenu.Opening += (s, e) =>
             {
                 copyItem.Enabled =
                     !string.IsNullOrWhiteSpace(_currentRawLyrics);
+                try
+                {
+                    pasteItem.Enabled =
+                        System.Windows.Forms.Clipboard.ContainsText();
+                }
+                catch (Exception ex)
+                {
+                    pasteItem.Enabled = false;
+                    Logger.Log("Failed to check the clipboard: " + ex);
+                }
             };
 
             // Attach to both lyrics views
