@@ -62,11 +62,11 @@ namespace MusicBeePlugin
 
                 _positionTimer.Tick += PositionTimer_Tick;
             }
-            _sweepLyricsViewControl?.Dispose();
+            _lineByLineLyricsViewControl?.Dispose();
             _wordLyricsViewControl?.Dispose();
-            _sweepLyricsViewControl = new SweepLyricsViewControl { Dock = DockStyle.Fill };
+            _lineByLineLyricsViewControl = new LineByLineLyricsViewControl { Dock = DockStyle.Fill };
             _wordLyricsViewControl = new WordByWordLyricsViewControl { Dock = DockStyle.Fill };
-            _sweepLyricsViewControl.SeekRequested += SeekToLyricsPosition;
+            _lineByLineLyricsViewControl.SeekRequested += SeekToLyricsPosition;
             _wordLyricsViewControl.SeekRequested += SeekToLyricsPosition;
             CreateLyricsContextMenu();
 
@@ -75,9 +75,9 @@ namespace MusicBeePlugin
             _lyricsPanelForegroundColor = GetSkinForeColor();
 
             //all intailization
-            _sweepLyricsViewControl.SetFontSize(_fontSize, _font, _fontStyle);
-            _sweepLyricsViewControl.SetLyricsAlignment(_lyricsAlignment);
-            _sweepLyricsViewControl.SetLyrics(_currentLyrics);
+            _lineByLineLyricsViewControl.SetFontSize(_fontSize, _font, _fontStyle);
+            _lineByLineLyricsViewControl.SetLyricsAlignment(_lyricsAlignment);
+            _lineByLineLyricsViewControl.SetLyrics(_currentLyrics);
 
             //all intailization
             // for the word by word lyrics view
@@ -87,7 +87,7 @@ namespace MusicBeePlugin
             _wordLyricsViewControl.SetAnimationEnabled(_wordAnimationEnabled);
             _wordLyricsViewControl.SetLyrics(_currentWordLyrics);
             ApplyLyricsPalette();
-            panel.Controls.Add(_sweepLyricsViewControl);
+            panel.Controls.Add(_lineByLineLyricsViewControl);
             panel.Controls.Add(_wordLyricsViewControl);
             UpdateLyricsViewVisibility();
             RefreshLyricsBackdrop();
@@ -156,13 +156,13 @@ namespace MusicBeePlugin
                 ? _lyricsPanelForegroundColor
                 : DefaultLyricsInactiveColor;
 
-            if (_sweepLyricsViewControl != null && !_sweepLyricsViewControl.IsDisposed)
+            if (_lineByLineLyricsViewControl != null && !_lineByLineLyricsViewControl.IsDisposed)
             {
-                _sweepLyricsViewControl.BackColor = backgroundColor;
-                _sweepLyricsViewControl.SetActiveColor(activeColor);
-                _sweepLyricsViewControl.SetInActiveColor(inactiveColor);
-                _sweepLyricsViewControl.SetDistanceDimmingEnabled(_useCustomPanelSettings);
-                _sweepLyricsViewControl.SetArtworkBackdropEnabled(!_useCustomPanelSettings);
+                _lineByLineLyricsViewControl.BackColor = backgroundColor;
+                _lineByLineLyricsViewControl.SetActiveColor(activeColor);
+                _lineByLineLyricsViewControl.SetInActiveColor(inactiveColor);
+                _lineByLineLyricsViewControl.SetDistanceDimmingEnabled(_useCustomPanelSettings);
+                _lineByLineLyricsViewControl.SetArtworkBackdropEnabled(!_useCustomPanelSettings);
             }
 
             if (_wordLyricsViewControl != null && !_wordLyricsViewControl.IsDisposed)
@@ -183,13 +183,13 @@ namespace MusicBeePlugin
                 _positionTimer.Stop();
                 _positionTimer.Dispose();
             }
-            _sweepLyricsViewControl?.Dispose();
+            _lineByLineLyricsViewControl?.Dispose();
             _wordLyricsViewControl?.Dispose();
             _lyricsContextMenu?.Dispose();
             _positionTimer = null;
             _dockablePanel = null;
             _lyricsContextMenu = null;
-            _sweepLyricsViewControl = null;
+            _lineByLineLyricsViewControl = null;
             _wordLyricsViewControl = null;
         }
 
@@ -204,7 +204,7 @@ namespace MusicBeePlugin
             if (uiControl == null || uiControl.IsDisposed)
 
             {
-                uiControl = _sweepLyricsViewControl;
+                uiControl = _lineByLineLyricsViewControl;
             }
 
             if (uiControl == null || uiControl.IsDisposed)
@@ -232,7 +232,7 @@ namespace MusicBeePlugin
 
 
 
-            // Control uiControl = _dockablePanel ?? (Control)_sweepLyricsViewControl;
+            // Control uiControl = _dockablePanel ?? (Control)_lineByLineLyricsViewControl;
             // if (uiControl != null && uiControl.InvokeRequired)
             // {
             //     uiControl.BeginInvoke(action);

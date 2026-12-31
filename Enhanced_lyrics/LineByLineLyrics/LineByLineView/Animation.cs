@@ -15,28 +15,58 @@
 
     You should have received a copy of the GNU General Public License
     along with mb_Enhanced_Lyrics. If not, see <http://www.gnu.org/licenses/>.
-
 */
 using System;
 
-namespace MusicBeePlugin
+namespace MusicBeePlugin.Enhanced_lyrics
 {
-    public partial class LyricsViewControl
+    public partial class LineByLineLyricsViewControl
     {
-        private void AnimTimer_Tick(object sender, EventArgs e)
+        private void StartScrollAnimation(float targetY, bool animate)
         {
-            float diff = _targetY - _scrollY;
-            if (Math.Abs(diff) < 0.5f)
+            UpdateScrollAnimation();
+            targetY = ClampScroll(targetY);
+
+            if (!animate ||
+                ClientSize.Height <= 0 ||
+                Math.Abs(targetY - _scrollY) > ClientSize.Height * 2f ||
+                Math.Abs(targetY - _scrollY) < 0.5f)
             {
-                _scrollY = _targetY;
-                _animTimer.Stop();
-            }
-            else
-            {
-                _scrollY += diff * 0.18f;
+                _scrollTimer.Stop();
+                _scrollY = targetY;
+                _scrollTargetY = targetY;
+                return;
             }
 
+            _scrollStartY = _scrollY;
+            _scrollTargetY = targetY;
+            _scrollStartedAt = _scrollClock.Elapsed.TotalMilliseconds;
+            _scrollTimer.Start();
+        }
+
+        private void ScrollTimer_Tick(object sender, EventArgs e)
+        {
+            UpdateScrollAnimation();
             Invalidate();
+        }
+
+        private void UpdateScrollAnimation()
+        {
+            if (!_scrollTimer.Enabled)
+            {
+                return;
+            }
+
+            double elapsed = _scrollClock.Elapsed.TotalMilliseconds - _scrollStartedAt;
+            float progress = (float)Math.Max(0d, Math.Min(1d, elapsed / ScrollDurationMilliseconds));
+            float easedProgress = 1f - (float)Math.Pow(1d - progress, 3d);
+            _scrollY = _scrollStartY + (_scrollTargetY - _scrollStartY) * easedProgress;
+
+            if (progress >= 1f)
+            {
+                _scrollY = _scrollTargetY;
+                _scrollTimer.Stop();
+            }
         }
     }
 }

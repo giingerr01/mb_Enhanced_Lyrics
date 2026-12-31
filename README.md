@@ -40,10 +40,9 @@ mb_Enhanced_Lyrics is a MusicBee plugin that displays synchronized lyrics from t
 │   │   ├── LineByLineView
 │   │   │   ├── Animation.cs
 │   │   │   ├── Control.cs
-│   │   │   ├── Gap.cs
+│   │   │   ├── EdgeFade.cs
 │   │   │   ├── Interaction.cs
 │   │   │   ├── Layout.cs
-│   │   │   ├── Model.cs
 │   │   │   └── Rendering.cs
 │   │   └── Models
 │   │       └── LineByLineLyricsModels.cs
@@ -56,11 +55,6 @@ mb_Enhanced_Lyrics is a MusicBee plugin that displays synchronized lyrics from t
 │   │   └── Plugin.Playback.cs
 │   ├── Shared
 │   │   └── LyricsViewStyle.cs
-│   ├── SweepView
-│   │   ├── Control.cs
-│   │   ├── Interaction.cs
-│   │   ├── Layout.cs
-│   │   └── Rendering.cs
 │   └── WordByWordLyrics
 │       ├── Models
 │       │   └── WordByWordLyricsModels.cs
