@@ -15,59 +15,86 @@
 
     You should have received a copy of the GNU General Public License
     along with mb_Enhanced_Lyrics. If not, see <http://www.gnu.org/licenses/>.
-
 */
 using System;
 using System.Drawing;
+using System.Windows.Forms;
 
-namespace MusicBeePlugin
+namespace MusicBeePlugin.Enhanced_lyrics
 {
-    public partial class LyricsViewControl
+    public partial class LineByLineLyricsViewControl
     {
-        private void EnsureLayout(Graphics g)
+        private void EnsureLayout(Graphics graphics)
         {
             int width = Math.Max(1, ClientSize.Width - HorizontalPadding * 2);
             int count = _lyrics.Lines.Count;
-
             _tops = new float[count];
             _heights = new float[count];
 
             float y = 0;
             for (int i = 0; i < count; i++)
             {
-                string text = _lyrics.Lines[i].Text;
-                float height = text.Length == 0
-                    ? _activeFont.GetHeight(g) * 0.5f
-                    : g.MeasureString(text, _activeFont, width, _lineFormat).Height;
-
+                float height = graphics.MeasureString(_lyrics.Lines[i].Text, _activeFont, width, _lineFormat).Height;
                 _tops[i] = y;
                 _heights[i] = height;
                 y += height + LineGap;
             }
 
             _totalHeight = Math.Max(0, y - LineGap);
-            _layoutDirty = false;
+            _scrollY = ClampScroll(_scrollY);
         }
 
-        private float MaxScroll()
+        private float ComputeScrollTarget()
         {
-            return Math.Max(0, _totalHeight - ClientSize.Height);
+            if (!_lyrics.IsSynchronized || _currentIndex < 0 || _currentIndex >= _tops.Length)
+            {
+                return ClampScroll(_scrollY);
+            }
+
+            return ClampScroll(
+                _tops[_currentIndex] + _heights[_currentIndex] / 2f - ClientSize.Height / 2f);
         }
 
         private float ClampScroll(float value)
         {
-            return Math.Max(-10, Math.Min(MaxScroll(), value));
+            return Math.Max(0, Math.Min(Math.Max(0, _totalHeight - ClientSize.Height), value));
         }
 
-        private float ComputeTarget()
+        private void RebuildDimBrushes()
         {
-            if (!_lyrics.IsSynchronized || _tops.Length == 0)
+            LyricsViewStyle.RebuildDimBrushes(_dimBrushes, DimAmounts, _inactiveColor, BackColor);
+        }
+
+        protected override void OnBackColorChanged(EventArgs e)
+        {
+            base.OnBackColorChanged(e);
+            DisposeBackdropCache();
+            if (_inactiveBrush != null)
             {
-                return ClampScroll(_targetY);
+                RebuildDimBrushes();
+            }
+        }
+
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing)
+            {
+                _scrollTimer.Stop();
+                _scrollTimer.Dispose();
+                _activeFont?.Dispose();
+                _activeBrush?.Dispose();
+                _inactiveBrush?.Dispose();
+                _inactiveFont?.Dispose();
+                _backdropImage?.Dispose();
+                DisposeBackdropCache();
+                _lineFormat?.Dispose();
+                foreach (SolidBrush brush in _dimBrushes)
+                {
+                    brush?.Dispose();
+                }
             }
 
-            int i = Math.Max(_currentIndex, 0);
-            return ClampScroll(_tops[i] + _heights[i] / 2f - ClientSize.Height / 2f);
+            base.Dispose(disposing);
         }
     }
 }
