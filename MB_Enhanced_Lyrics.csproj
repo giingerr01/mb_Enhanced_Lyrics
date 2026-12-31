@@ -149,6 +149,7 @@
     <Compile Include="Enhanced_lyrics\Plugin\Plugin.ContextMenu.cs" />
     <Compile Include="Enhanced_lyrics\Plugin\Plugin.Panel.cs" />
     <Compile Include="Enhanced_lyrics\Plugin\Plugin.Playback.cs" />
+    <Compile Include="Enhanced_lyrics\Plugin\LyricsCache.cs" />
     <Compile Include="Enhanced_lyrics\Logger.cs" />
     <Compile Include="MusicBeeInterface.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />

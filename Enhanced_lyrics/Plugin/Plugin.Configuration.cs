@@ -56,6 +56,7 @@ namespace MusicBeePlugin
         private WordByWordParsedLyrics _currentWordLyrics = new WordByWordParsedLyrics();
         private string _currentRawLyrics = string.Empty;
         private StringAlignment _lyricsAlignment = StringAlignment.Center;
+        private LyricsCache _lyricsCache;
 
         public PluginInfo Initialise(IntPtr apiInterfacePtr)
         {
@@ -85,6 +86,14 @@ namespace MusicBeePlugin
             }
             //assining the path for the logge as the same folder for the settings folder
             Logger.FilePath = Path.Combine(LRCSettingsFolder, "LrcSettingsLog.log");
+            try
+            {
+                _lyricsCache = new LyricsCache(LRCSettingsFolder);
+            }
+            catch (Exception ex)
+            {
+                Logger.Log("Failed to initialize lyrics cache: " + ex);
+            }
 
             JObject lyricsSettings = settingsJson["Lyrics-Settings"] as JObject
             ?? new JObject();
