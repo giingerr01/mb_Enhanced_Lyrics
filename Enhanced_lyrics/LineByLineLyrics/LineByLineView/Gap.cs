@@ -22,12 +22,16 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Drawing;
 using System.Drawing.Drawing2D;
+using System.Security.Cryptography.X509Certificates;
 
 namespace MusicBeePlugin.Enhanced_lyrics
 {
     public partial class LineByLineLyricsViewControl
     {
         private static readonly TimeSpan MinimumGap = TimeSpan.FromSeconds(2);
+        //this time is, i set it to 3seconds for my satisfaction ot see it working, but to give it more error free room
+        //chang it to 5 seconds for the guessed gap as it will behave differnetly in long held words or high notes.
+        private static readonly TimeSpan MinimumGuessedGap = TimeSpan.FromSeconds(3);
         private const float GapDotSize = 10f;
         private const float GapDotSpacing = 8f;
         private const double GapPulseMs = 3600;
@@ -38,7 +42,6 @@ namespace MusicBeePlugin.Enhanced_lyrics
         private float[] _reveal = new float[0];
         private float[] _revealTarget = new float[0];
         private float _gapRowHeight;
-
         private void EnsureGapState()
         {
             int count = _lyrics.Lines.Count;
@@ -51,8 +54,16 @@ namespace MusicBeePlugin.Enhanced_lyrics
             _revealTarget = new float[count];
         }
 
-        // A break is an empty timed line lasting MinimumGap or more. This adds one for a
-        // long intro and merges runs of empty lines. The caller's lyrics are not modified.
+        private static TimeSpan EstimateEnd(LyricLine line)
+        {
+            // A null separator list means "split on spaces and other whitespace".
+            int words = line.Text.Split((char[])null, StringSplitOptions.RemoveEmptyEntries).Length;
+            double seconds = Math.Max(3.0, words * 0.6);
+            return line.StartTime + TimeSpan.FromSeconds(seconds);
+        }
+
+        // A break is an empty timed line lasting MinimumGap or more. The caller's lyrics
+        // are not modified.
         private static ParsedLyrics AddBreakRows(ParsedLyrics source)
         {
             if (!source.IsSynchronized || source.Lines.Count == 0)
@@ -61,21 +72,71 @@ namespace MusicBeePlugin.Enhanced_lyrics
             }
 
             var lines = new List<LyricLine>(source.Lines.Count + 1);
+            bool hasPendingGap = false;
             if (source.Lines[0].StartTime >= MinimumGap)
             {
                 lines.Add(new LyricLine { EndTime = source.Lines[0].StartTime });
+                hasPendingGap = true;
             }
 
+            LyricLine previousLyric = null;
+            TimeSpan? blankEnd = null;
             foreach (LyricLine line in source.Lines)
             {
-                if (lines.Count > 0 &&
-                    string.IsNullOrWhiteSpace(line.Text) &&
-                    string.IsNullOrWhiteSpace(lines[lines.Count - 1].Text))
+                if (string.IsNullOrWhiteSpace(line.Text))
                 {
+                    if (lines.Count == 0 ||
+                        !string.IsNullOrWhiteSpace(lines[lines.Count - 1].Text))
+                    {
+                        lines.Add(line);
+                    }
+
+                    if (blankEnd == null)
+                    {
+                        blankEnd = line.StartTime;
+                    }
                     continue;
                 }
 
+                if (blankEnd != null && line.StartTime - blankEnd.Value >= MinimumGap)
+                {
+                    hasPendingGap = true;
+                }
+
+                if (!hasPendingGap)
+                {
+                    TimeSpan previousEnd = TimeSpan.Zero;
+                    TimeSpan needed = MinimumGap;
+
+                    if (previousLyric != null)
+                    {
+                        TimeSpan? realEnd = previousLyric.EndTime;
+
+                        if (realEnd > previousLyric.StartTime && realEnd < line.StartTime)
+                        {
+                            previousEnd = realEnd.Value;
+                        }
+                        else if (blankEnd != null)
+                        {
+                            previousEnd = blankEnd.Value;
+                        }
+                        else
+                        {
+                            previousEnd = EstimateEnd(previousLyric);
+                            needed = MinimumGuessedGap;
+                        }
+                    }
+
+                    if (line.StartTime - previousEnd > needed)
+                    {
+                        lines.Add(new LyricLine { StartTime = previousEnd });
+                    }
+                }
+
                 lines.Add(line);
+                previousLyric = line;
+                blankEnd = null;
+                hasPendingGap = false;
             }
 
             return new ParsedLyrics
