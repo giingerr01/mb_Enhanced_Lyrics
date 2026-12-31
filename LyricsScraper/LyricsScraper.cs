@@ -1,4 +1,4 @@
-namespace LyricsScraper
+﻿namespace LyricsScraper
 {
     public sealed class LyricsScraper
     {

@@ -48,7 +48,7 @@ namespace MusicBeePlugin
         private System.Windows.Forms.Timer _positionTimer;
         private PluginInfo about = new PluginInfo();
         private MusicBeeApiInterface mbApiInterface;
-        private SweepLyricsViewControl _sweepLyricsViewControl;
+        private LineByLineLyricsViewControl _lineByLineLyricsViewControl;
         private WordByWordLyricsViewControl _wordLyricsViewControl;
         private FontStyle _fontStyle = FontStyle.Regular;
         private JObject Settings { get; set; } = new JObject();
@@ -191,7 +191,7 @@ namespace MusicBeePlugin
 
                 RunOnUiThreadYouMf(() =>
                 {
-                    _sweepLyricsViewControl?.SetFontSize(_fontSize, _font, _fontStyle);
+                    _lineByLineLyricsViewControl?.SetFontSize(_fontSize, _font, _fontStyle);
                     _wordLyricsViewControl?.SetFontSize(_fontSize, _font, _fontStyle);
                 });
             };
@@ -232,7 +232,7 @@ namespace MusicBeePlugin
 
                 RunOnUiThreadYouMf(() =>
                 {
-                    _sweepLyricsViewControl?.SetLyricsAlignment(_lyricsAlignment);
+                    _lineByLineLyricsViewControl?.SetLyricsAlignment(_lyricsAlignment);
                     _wordLyricsViewControl?.SetLyricsAlignment(_lyricsAlignment);
                 });
             };

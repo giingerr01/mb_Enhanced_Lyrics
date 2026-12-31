@@ -64,7 +64,7 @@ namespace MusicBeePlugin
         //function to load the lyrics of  curent playing trakc using official musicbee provided api
         private void LoadCurrentTrackLyrics()
         {
-            Control uiControl = _dockablePanel ?? (Control)_wordLyricsViewControl ?? _sweepLyricsViewControl;
+            Control uiControl = _dockablePanel ?? (Control)_wordLyricsViewControl ?? _lineByLineLyricsViewControl;
 
             //these non-presence of these threelines has given me a lot of pain....
             if (uiControl != null && uiControl.InvokeRequired)
@@ -114,7 +114,7 @@ namespace MusicBeePlugin
             }
 
             // Feed standard line-timed lyrics to the line-by-line view.
-            _sweepLyricsViewControl?.SetLyrics(_currentLyrics);
+            _lineByLineLyricsViewControl?.SetLyrics(_currentLyrics);
             _wordLyricsViewControl?.SetLyrics(_currentWordLyrics);
             UpdateLyricsViewVisibility();
             SyncPosition();
@@ -169,7 +169,7 @@ namespace MusicBeePlugin
 
             using (artwork)
             {
-                _sweepLyricsViewControl?.SetBackdropImage(artwork);
+                _lineByLineLyricsViewControl?.SetBackdropImage(artwork);
                 _wordLyricsViewControl?.SetBackdropImage(artwork);
             }
 
@@ -195,9 +195,9 @@ namespace MusicBeePlugin
                 _positionTimer.Interval = hasWordByWordLyrics ? 33 : 100;
             }
 
-            if (_sweepLyricsViewControl != null && !_sweepLyricsViewControl.IsDisposed)
+            if (_lineByLineLyricsViewControl != null && !_lineByLineLyricsViewControl.IsDisposed)
             {
-                _sweepLyricsViewControl.Visible = !hasWordByWordLyrics;
+                _lineByLineLyricsViewControl.Visible = !hasWordByWordLyrics;
             }
 
             if (_wordLyricsViewControl != null && !_wordLyricsViewControl.IsDisposed)
@@ -261,7 +261,7 @@ namespace MusicBeePlugin
         // inthis method function
         private void SyncPosition()
         {
-            if (_sweepLyricsViewControl == null || _sweepLyricsViewControl.IsDisposed)
+            if (_lineByLineLyricsViewControl == null || _lineByLineLyricsViewControl.IsDisposed)
             {
                 if (_wordLyricsViewControl == null || _wordLyricsViewControl.IsDisposed)
                 {
@@ -277,7 +277,7 @@ namespace MusicBeePlugin
             }
             else
             {
-                _sweepLyricsViewControl?.UpdatePosition(position);
+                _lineByLineLyricsViewControl?.UpdatePosition(position);
             }
         }
 

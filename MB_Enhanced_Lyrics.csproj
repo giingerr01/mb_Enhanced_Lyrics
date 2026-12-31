@@ -96,10 +96,7 @@
     <Compile Include="Enhanced_lyrics\LineByLineLyrics\LineByLineView\Control.cs">
       <SubType>UserControl</SubType>
     </Compile>
-    <Compile Include="Enhanced_lyrics\LineByLineLyrics\LineByLineView\Model.cs">
-      <SubType>UserControl</SubType>
-    </Compile>
-    <Compile Include="Enhanced_lyrics\LineByLineLyrics\LineByLineView\Layout.cs">
+    <Compile Include="Enhanced_lyrics\LineByLineLyrics\LineByLineView\Interaction.cs">
       <SubType>UserControl</SubType>
     </Compile>
     <Compile Include="Enhanced_lyrics\LineByLineLyrics\LineByLineView\Rendering.cs">
@@ -108,25 +105,10 @@
     <Compile Include="Enhanced_lyrics\LineByLineLyrics\LineByLineView\Animation.cs">
       <SubType>UserControl</SubType>
     </Compile>
-    <Compile Include="Enhanced_lyrics\LineByLineLyrics\LineByLineView\Interaction.cs">
+    <Compile Include="Enhanced_lyrics\LineByLineLyrics\LineByLineView\EdgeFade.cs">
       <SubType>UserControl</SubType>
     </Compile>
-    <Compile Include="Enhanced_lyrics\SweepView\Control.cs">
-      <SubType>UserControl</SubType>
-    </Compile>
-    <Compile Include="Enhanced_lyrics\SweepView\Interaction.cs">
-      <SubType>UserControl</SubType>
-    </Compile>
-    <Compile Include="Enhanced_lyrics\SweepView\Rendering.cs">
-      <SubType>UserControl</SubType>
-    </Compile>
-    <Compile Include="Enhanced_lyrics\SweepView\EdgeFade.cs">
-      <SubType>UserControl</SubType>
-    </Compile>
-    <Compile Include="Enhanced_lyrics\SweepView\Animation.cs">
-      <SubType>UserControl</SubType>
-    </Compile>
-    <Compile Include="Enhanced_lyrics\SweepView\Layout.cs">
+    <Compile Include="Enhanced_lyrics\LineByLineLyrics\LineByLineView\Layout.cs">
       <SubType>UserControl</SubType>
     </Compile>
     <Compile Include="Enhanced_lyrics\LineByLineLyrics\Models\LineByLineLyricsModels.cs" />
