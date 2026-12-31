@@ -42,7 +42,9 @@ namespace MusicBeePlugin
                 case NotificationType.NowPlayingLyricsReady:
                     RunOnUiThreadYouMf(() =>
                         {
-                            LoadCurrentTrackLyrics();
+                            LoadCurrentTrackLyrics(
+                                sourceFileUrl,
+                                type != NotificationType.NowPlayingLyricsReady);
                             RefreshLyricsBackdrop();
                             UpdateTimerState();
                         });
@@ -62,14 +64,35 @@ namespace MusicBeePlugin
             }
         }
         //function to load the lyrics of  curent playing trakc using official musicbee provided api
-        private void LoadCurrentTrackLyrics()
+        private void LoadCurrentTrackLyrics(string sourceFileUrl = null, bool preferCache = true)
         {
             Control uiControl = _dockablePanel ?? (Control)_wordLyricsViewControl ?? _lineByLineLyricsViewControl;
 
             //these non-presence of these threelines has given me a lot of pain....
             if (uiControl != null && uiControl.InvokeRequired)
             {
-                uiControl.BeginInvoke((Action)LoadCurrentTrackLyrics);
+                uiControl.BeginInvoke((Action)(() => LoadCurrentTrackLyrics(sourceFileUrl, preferCache)));
+                return;
+            }
+
+            if (string.IsNullOrWhiteSpace(sourceFileUrl))
+            {
+                try
+                {
+                    sourceFileUrl = mbApiInterface.NowPlaying_GetFileUrl();
+                }
+                catch (Exception ex)
+                {
+                    Logger.Log("Error getting current track URL: " + ex.Message);
+                }
+            }
+
+            string cachedLyrics = null;
+            bool hasCachedLyrics = _lyricsCache != null &&
+                _lyricsCache.TryGetLyrics(sourceFileUrl, out cachedLyrics);
+            if (preferCache && hasCachedLyrics)
+            {
+                ApplyLyrics(cachedLyrics, sourceFileUrl);
                 return;
             }
 
@@ -100,8 +123,18 @@ namespace MusicBeePlugin
                 }
             }
 
-            _currentRawLyrics = rawLyrics ?? string.Empty;
+            if (string.IsNullOrWhiteSpace(rawLyrics) && hasCachedLyrics)
+            {
+                ApplyLyrics(cachedLyrics, sourceFileUrl);
+                return;
+            }
 
+            ApplyLyrics(rawLyrics, sourceFileUrl);
+        }
+
+        private void ApplyLyrics(string rawLyrics, string sourceFileUrl)
+        {
+            _currentRawLyrics = rawLyrics ?? string.Empty;
             if (WordLrcParser.ContainsWordTimestamps(rawLyrics))
             {
                 _currentWordLyrics = WordLrcParser.Parse(rawLyrics);
@@ -119,6 +152,11 @@ namespace MusicBeePlugin
             UpdateLyricsViewVisibility();
             SyncPosition();
             UpdateTimerState();
+
+            if (!string.IsNullOrWhiteSpace(_currentRawLyrics))
+            {
+                _lyricsCache?.Save(sourceFileUrl, _currentRawLyrics);
+            }
         }
 
         private void RefreshLyricsBackdrop()

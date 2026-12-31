@@ -62,6 +62,22 @@ namespace MusicBeePlugin
 
                 _positionTimer.Tick += PositionTimer_Tick;
             }
+            if (!HasCurrentLyrics())
+            {
+                try
+                {
+                    string sourceFileUrl = mbApiInterface.NowPlaying_GetFileUrl();
+                    if (_lyricsCache != null &&
+                        _lyricsCache.TryGetLyrics(sourceFileUrl, out string cachedLyrics))
+                    {
+                        ApplyLyrics(cachedLyrics, sourceFileUrl);
+                    }
+                }
+                catch (Exception ex)
+                {
+                    Logger.Log("Failed to load startup lyrics cache: " + ex);
+                }
+            }
             _lineByLineLyricsViewControl?.Dispose();
             _wordLyricsViewControl?.Dispose();
             _lineByLineLyricsViewControl = new LineByLineLyricsViewControl { Dock = DockStyle.Fill };
