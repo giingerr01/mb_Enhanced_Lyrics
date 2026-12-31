@@ -103,7 +103,7 @@ namespace MusicBeePlugin.Enhanced_lyrics
 
             for (int i = 0; i < _lyrics.Lines.Count - 1; i++)
             {
-                if (HasLongGapAfter(i))
+                if (IsGap(i))
                 {
                     DrawGapLine(graphics, i);
                 }

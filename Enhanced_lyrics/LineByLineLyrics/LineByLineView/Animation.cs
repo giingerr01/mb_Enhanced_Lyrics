@@ -83,8 +83,32 @@ namespace MusicBeePlugin.Enhanced_lyrics
             float dt = (float)Math.Min(0.05, now - _lastTickAt);
             _lastTickAt = now;
 
+            EnsureGapState();
+            float revealStep = 1f - (float)Math.Exp(-dt / RevealTauSeconds);
+            bool revealSettled = true;
+            for (int i = 0; i < _reveal.Length; i++)
+            {
+                if (!IsGap(i))
+                {
+                    continue;
+                }
+
+                float difference = _revealTarget[i] - _reveal[i];
+                if (Math.Abs(difference) < 0.005f)
+                {
+                    _reveal[i] = _revealTarget[i];
+                }
+                else
+                {
+                    _reveal[i] += difference * revealStep;
+                    revealSettled = false;
+                }
+            }
+
+            RecomputeTops();
+            _scrollTargetY = ComputeScrollTarget();
             Spring(ref _scrollY, ref _scrollVelocity, _scrollTargetY, dt);
-            bool settled = IsSettled(_scrollY, _scrollVelocity, _scrollTargetY);
+            bool settled = revealSettled && IsSettled(_scrollY, _scrollVelocity, _scrollTargetY);
             float emphasisStep = 1f - (float)Math.Exp(-EmphasisSpeed * dt);
 
             for (int i = 0; i < _lineScroll.Length; i++)
@@ -103,6 +127,13 @@ namespace MusicBeePlugin.Enhanced_lyrics
                 settled &= _lineDelay[i] <= 0f &&
                     IsSettled(_lineScroll[i], _lineVelocity[i], _lineTarget[i]) &&
                     Math.Abs(goal - _emphasis[i]) < 0.01f;
+            }
+
+            if (_currentIndex >= 0 &&
+                IsGap(_currentIndex) &&
+                _currentPosition < _lyrics.Lines[_currentIndex + 1].StartTime)
+            {
+                settled = false;
             }
 
             if (settled)
@@ -156,6 +187,11 @@ namespace MusicBeePlugin.Enhanced_lyrics
                 _lineScroll[i] = _lineTarget[i] = targetY;
                 _lineVelocity[i] = _lineDelay[i] = 0f;
                 _emphasis[i] = i == _currentIndex ? 1f : 0f;
+            }
+
+            for (int i = 0; i < _reveal.Length; i++)
+            {
+                _reveal[i] = _revealTarget[i];
             }
         }
 

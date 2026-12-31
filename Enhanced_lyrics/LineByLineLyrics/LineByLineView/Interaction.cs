@@ -26,40 +26,33 @@ namespace MusicBeePlugin.Enhanced_lyrics
     {
         public void UpdatePosition(TimeSpan position)
         {
+            bool seekJump = Math.Abs((position - _currentPosition).TotalMilliseconds) > 1500;
             _currentPosition = position;
             if (!_lyrics.IsSynchronized || _lyrics.Lines.Count == 0)
             {
                 return;
             }
 
+            EnsureGapState();
             int newIndex = FindLineIndex(position);
-            if (HasLongGapAt(position))
+            bool indexChanged = newIndex != _currentIndex;
+            _currentIndex = newIndex;
+
+            for (int i = 0; i < _revealTarget.Length; i++)
             {
-                Invalidate();
+                _revealTarget[i] = RevealGoal(i);
+                if (seekJump)
+                {
+                    _reveal[i] = _revealTarget[i];
+                }
             }
 
-            if (newIndex != _currentIndex)
+            if (indexChanged)
             {
-                _currentIndex = newIndex;
                 _scrollTargetDirty = true;
                 _animateScrollTarget = true;
                 Invalidate();
             }
-        }
-
-        private bool HasLongGapAt(TimeSpan position)
-        {
-            for (int i = 0; i < _lyrics.Lines.Count - 1; i++)
-            {
-                if (HasLongGapAfter(i) &&
-                    position >= _lyrics.Lines[i].StartTime &&
-                    position < _lyrics.Lines[i + 1].StartTime)
-                {
-                    return true;
-                }
-            }
-
-            return false;
         }
 
         protected override void OnResize(EventArgs e)

@@ -1,4 +1,4 @@
-/*
+﻿/*
     Copyright (C) 2026 Aditya Sharma (giingerr01)
 
     This file is part of mb_Enhanced_Lyrics.
@@ -30,37 +30,26 @@ namespace MusicBeePlugin.Enhanced_lyrics
             int count = _lyrics.Lines.Count;
             _tops = new float[count];
             _heights = new float[count];
-            _gapTops = new float[count];
-            _gapHeights = new float[count];
+            if (_reveal.Length != count)
+            {
+                _reveal = new float[count];
+            }
+            if (_revealTarget.Length != count)
+            {
+                _revealTarget = new float[count];
+            }
 
-            float y = 0;
+            _gapRowHeight = _activeFont.GetHeight(graphics);
             for (int i = 0; i < count; i++)
             {
-                float height = graphics.MeasureString(_lyrics.Lines[i].Text, _activeFont, width, _lineFormat).Height;
-                _tops[i] = y;
-                _heights[i] = height;
-                y += height + LineGap;
-
-                if (HasLongGapAfter(i))
-                {
-                    _gapTops[i] = y;
-                    _gapHeights[i] = _activeFont.GetHeight(graphics);
-                    y += _gapHeights[i] + LineGap;
-                }
+                string text = _lyrics.Lines[i].Text;
+                _heights[i] = IsGap(i) ? _gapRowHeight
+                    : string.IsNullOrWhiteSpace(text) ? 0f
+                    : graphics.MeasureString(text, _activeFont, width, _lineFormat).Height;
             }
 
-            _totalHeight = Math.Max(0, y - LineGap);
+            RecomputeTops();
             _scrollY = ClampScroll(_scrollY);
-        }
-
-        private bool HasLongGapAfter(int lineIndex)
-        {
-            if (!_lyrics.IsSynchronized || lineIndex < 0 || lineIndex + 1 >= _lyrics.Lines.Count)
-            {
-                return false;
-            }
-
-            return _lyrics.Lines[lineIndex + 1].StartTime - _lyrics.Lines[lineIndex].StartTime > MinimumGap;
         }
 
         private float ComputeScrollTarget()
