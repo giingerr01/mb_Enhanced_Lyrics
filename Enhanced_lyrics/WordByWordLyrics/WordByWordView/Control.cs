@@ -45,9 +45,8 @@ namespace MusicBeePlugin.Enhanced_lyrics
         private const float BackgroundActiveVisibility = 0.75f;
         private const float BackgroundInactiveVisibility = 0.5f;
 
-        // Animation speed (exponential easing time constants, in seconds)
+        // Background and gap reveal animation speed.
         private const double RevealTauSeconds = 0.10;
-        private const double ScrollTauSeconds = 0.12;
 
         private static readonly float[] DimAmounts = { 0.70f, 0.35f, 0.10f };
 
@@ -198,6 +197,9 @@ namespace MusicBeePlugin.Enhanced_lyrics
             _focusLine = -1;
             _focusOrdinal = -1;
             _scrollY = 0;
+            _scrollTargetY = 0;
+            _scrollVelocity = 0f;
+            _lineScroll = new float[0];
             _layoutDirty = true;
             _wordWidths = null;
             _wordVisibleWidths = null;
@@ -216,10 +218,11 @@ namespace MusicBeePlugin.Enhanced_lyrics
 
             PrepareHitTestLayout();
             PointF point = new PointF(e.X, e.Y);
-            foreach (LineModel line in _lines)
+            for (int i = 0; i < _lines.Count; i++)
             {
+                LineModel line = _lines[i];
                 float visibleHeight = line.Folds ? line.Height * line.Reveal : line.Height;
-                float top = line.Top - _scrollY;
+                float top = line.Top - LineScroll(i);
                 if (visibleHeight <= 0.5f || point.Y < top || point.Y >= top + visibleHeight)
                 {
                     continue;
@@ -253,7 +256,7 @@ namespace MusicBeePlugin.Enhanced_lyrics
             RecomputeTops();
             if (_snapScroll)
             {
-                _scrollY = ComputeScrollTarget();
+                SnapScrollAnimation(ComputeScrollTarget());
                 _snapScroll = false;
             }
         }
@@ -389,7 +392,11 @@ namespace MusicBeePlugin.Enhanced_lyrics
                     float target = ComputeScrollTarget();
                     if (Math.Abs(target - _scrollY) > ClientSize.Height * 2f)
                     {
-                        _scrollY = target;
+                        SnapScrollAnimation(target);
+                    }
+                    else
+                    {
+                        SetScrollAnimationTarget(target, _focusLine);
                     }
                 }
 

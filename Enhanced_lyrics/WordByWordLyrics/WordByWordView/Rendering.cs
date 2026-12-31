@@ -90,21 +90,22 @@ namespace MusicBeePlugin.Enhanced_lyrics
             RecomputeTops();
             if (_snapScroll)
             {
-                _scrollY = ComputeScrollTarget();
+                SnapScrollAnimation(ComputeScrollTarget());
                 _snapScroll = false;
             }
             try
             {
                 Rectangle clip = e.ClipRectangle;
-                foreach (LineModel line in _lines)
+                for (int i = 0; i < _lines.Count; i++)
                 {
+                    LineModel line = _lines[i];
                     float visibleHeight = line.Folds ? line.Height * line.Reveal : line.Height;
                     if (visibleHeight <= 0.5f)
                     {
                         continue;
                     }
 
-                    float top = line.Top - _scrollY;
+                    float top = line.Top - LineScroll(i);
                     if (top + visibleHeight < clip.Top || top > clip.Bottom)
                     {
                         continue;
