@@ -31,8 +31,8 @@ namespace MusicBeePlugin
             RunOnUiThreadYouMf(() =>
             {
                 //NOTE: gotta fix some stale paint and syncronuous force paint event its not here chaing oder here breaks things so some thing unknown is happening that i havent found out!!
-                _sweepLyricsViewControl?.Invalidate();
-                _sweepLyricsViewControl?.Refresh();
+                _lineByLineLyricsViewControl?.Invalidate();
+                _lineByLineLyricsViewControl?.Refresh();
                 _wordLyricsViewControl?.Invalidate();
                 _wordLyricsViewControl?.Refresh();
 
@@ -108,7 +108,7 @@ namespace MusicBeePlugin
             };
 
             // Attach to both lyrics views
-            _sweepLyricsViewControl.ContextMenuStrip = _lyricsContextMenu;
+            _lineByLineLyricsViewControl.ContextMenuStrip = _lyricsContextMenu;
             _wordLyricsViewControl.ContextMenuStrip = _lyricsContextMenu;
         }
 
