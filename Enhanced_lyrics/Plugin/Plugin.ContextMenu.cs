@@ -103,6 +103,7 @@ namespace MusicBeePlugin
                 string sourceFileUrl = mbApiInterface.NowPlaying_GetFileUrl();
                 if (!string.IsNullOrWhiteSpace(sourceFileUrl))
                 {
+                    _lyricsCache?.Save(sourceFileUrl, text);
                     if (mbApiInterface.Library_SetFileTag(
                         sourceFileUrl,
                         MetaDataType.Lyrics,
