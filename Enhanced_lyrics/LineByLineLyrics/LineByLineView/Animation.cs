@@ -35,10 +35,12 @@ namespace MusicBeePlugin.Enhanced_lyrics
         private float[] _lineTarget = new float[0];
         private float[] _lineDelay = new float[0];
         private float[] _emphasis = new float[0];
+        private bool _onlyGapDotsMoving;
 
         private void StartScrollAnimation(float targetY, bool animate)
         {
             UpdateScrollAnimation();
+            _onlyGapDotsMoving = false;
             targetY = ClampScroll(targetY);
             EnsureAnimationState();
 
@@ -69,7 +71,23 @@ namespace MusicBeePlugin.Enhanced_lyrics
         private void ScrollTimer_Tick(object sender, EventArgs e)
         {
             UpdateScrollAnimation();
-            Invalidate();
+            if (_onlyGapDotsMoving && IsGap(_currentIndex))
+            {
+                Rectangle row = Rectangle.Ceiling(new RectangleF(
+                    0,
+                    _tops[_currentIndex] - LineScroll(_currentIndex),
+                    ClientSize.Width,
+                    _heights[_currentIndex]));
+                row.Inflate(0, 4);
+                if (row.IntersectsWith(ClientRectangle))
+                {
+                    Invalidate(row);
+                }
+            }
+            else
+            {
+                Invalidate();
+            }
         }
 
         private void UpdateScrollAnimation()
@@ -108,7 +126,7 @@ namespace MusicBeePlugin.Enhanced_lyrics
             RecomputeTops();
             _scrollTargetY = ComputeScrollTarget();
             Spring(ref _scrollY, ref _scrollVelocity, _scrollTargetY, dt);
-            bool settled = revealSettled && IsSettled(_scrollY, _scrollVelocity, _scrollTargetY);
+            bool motionSettled = revealSettled && IsSettled(_scrollY, _scrollVelocity, _scrollTargetY);
             float emphasisStep = 1f - (float)Math.Exp(-EmphasisSpeed * dt);
 
             for (int i = 0; i < _lineScroll.Length; i++)
@@ -124,19 +142,17 @@ namespace MusicBeePlugin.Enhanced_lyrics
                 float goal = i == _currentIndex ? 1f : 0f;
                 _emphasis[i] += (goal - _emphasis[i]) * emphasisStep;
 
-                settled &= _lineDelay[i] <= 0f &&
+                motionSettled &= _lineDelay[i] <= 0f &&
                     IsSettled(_lineScroll[i], _lineVelocity[i], _lineTarget[i]) &&
                     Math.Abs(goal - _emphasis[i]) < 0.01f;
             }
 
-            if (_currentIndex >= 0 &&
+            bool gapPulseActive = _currentIndex >= 0 &&
                 IsGap(_currentIndex) &&
-                _currentPosition < _lyrics.Lines[_currentIndex + 1].StartTime)
-            {
-                settled = false;
-            }
+                _currentPosition < _lyrics.Lines[_currentIndex + 1].StartTime;
+            _onlyGapDotsMoving = motionSettled && gapPulseActive;
 
-            if (settled)
+            if (motionSettled && !gapPulseActive)
             {
                 SnapAnimation(_scrollTargetY);
             }
@@ -179,6 +195,7 @@ namespace MusicBeePlugin.Enhanced_lyrics
         private void SnapAnimation(float targetY)
         {
             _scrollTimer.Stop();
+            _onlyGapDotsMoving = false;
             _scrollY = _scrollTargetY = targetY;
             _scrollVelocity = 0f;
 

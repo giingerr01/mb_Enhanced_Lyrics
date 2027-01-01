@@ -77,7 +77,9 @@ namespace MusicBeePlugin.Enhanced_lyrics
                 float y = _tops[i] - LineScroll(i);
                 var rect = new RectangleF(HorizontalPadding, y, width, _heights[i] + LineGap);
 
-                if (y + _heights[i] < 0 || y > ClientSize.Height)
+                if (!rect.IntersectsWith(e.ClipRectangle) ||
+                    y + _heights[i] < 0 ||
+                    y > ClientSize.Height)
                 {
                     continue;
                 }
@@ -103,7 +105,12 @@ namespace MusicBeePlugin.Enhanced_lyrics
 
             for (int i = 0; i < _lyrics.Lines.Count - 1; i++)
             {
-                if (IsGap(i))
+                var gapRect = new RectangleF(
+                    0,
+                    _tops[i] - LineScroll(i),
+                    ClientSize.Width,
+                    _heights[i]);
+                if (IsGap(i) && gapRect.IntersectsWith(e.ClipRectangle))
                 {
                     DrawGapLine(graphics, i);
                 }
