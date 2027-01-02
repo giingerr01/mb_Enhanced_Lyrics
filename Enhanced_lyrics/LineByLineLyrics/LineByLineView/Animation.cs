@@ -23,10 +23,6 @@ namespace MusicBeePlugin.Enhanced_lyrics
 {
     public partial class LineByLineLyricsViewControl
     {
-        private const float SpringStiffness = 16f;
-        private const float StaggerSeconds = 0.035f;
-        private const int MaxStaggeredLines = 6;
-        private const float EmphasisSpeed = 12f;
 
         private float _scrollVelocity;
         private double _lastTickAt;
@@ -57,8 +53,8 @@ namespace MusicBeePlugin.Enhanced_lyrics
 
             for (int i = 0; i < _lineDelay.Length; i++)
             {
-                int below = Math.Max(0, Math.Min(i - _currentIndex, MaxStaggeredLines));
-                _lineDelay[i] = forward ? below * StaggerSeconds : 0f;
+                int below = Math.Max(0, Math.Min(i - _currentIndex, LyricsViewAnimation.MaxStaggeredLines));
+                _lineDelay[i] = forward ? below * LyricsViewAnimation.StaggerSeconds : 0f;
             }
 
             if (!_scrollTimer.Enabled)
@@ -125,9 +121,9 @@ namespace MusicBeePlugin.Enhanced_lyrics
 
             RecomputeTops();
             _scrollTargetY = ComputeScrollTarget();
-            Spring(ref _scrollY, ref _scrollVelocity, _scrollTargetY, dt);
-            bool motionSettled = revealSettled && IsSettled(_scrollY, _scrollVelocity, _scrollTargetY);
-            float emphasisStep = 1f - (float)Math.Exp(-EmphasisSpeed * dt);
+            LyricsViewAnimation.Spring(ref _scrollY, ref _scrollVelocity, _scrollTargetY, dt);
+            bool motionSettled = revealSettled && LyricsViewAnimation.IsSettled(_scrollY, _scrollVelocity, _scrollTargetY);
+            float emphasisStep = 1f - (float)Math.Exp(-LyricsViewAnimation.EmphasisSpeed * dt);
 
             for (int i = 0; i < _lineScroll.Length; i++)
             {
@@ -137,13 +133,13 @@ namespace MusicBeePlugin.Enhanced_lyrics
                     _lineTarget[i] = _scrollTargetY;
                 }
 
-                Spring(ref _lineScroll[i], ref _lineVelocity[i], _lineTarget[i], dt);
+                LyricsViewAnimation.Spring(ref _lineScroll[i], ref _lineVelocity[i], _lineTarget[i], dt);
 
                 float goal = i == _currentIndex ? 1f : 0f;
                 _emphasis[i] += (goal - _emphasis[i]) * emphasisStep;
 
                 motionSettled &= _lineDelay[i] <= 0f &&
-                    IsSettled(_lineScroll[i], _lineVelocity[i], _lineTarget[i]) &&
+                    LyricsViewAnimation.IsSettled(_lineScroll[i], _lineVelocity[i], _lineTarget[i]) &&
                     Math.Abs(goal - _emphasis[i]) < 0.01f;
             }
 
@@ -156,20 +152,6 @@ namespace MusicBeePlugin.Enhanced_lyrics
             {
                 SnapAnimation(_scrollTargetY);
             }
-        }
-
-        private static void Spring(ref float position, ref float velocity, float target, float dt)
-        {
-            float x = position - target;
-            float temp = (velocity + SpringStiffness * x) * dt;
-            float decay = (float)Math.Exp(-SpringStiffness * dt);
-            position = target + (x + temp) * decay;
-            velocity = (velocity - SpringStiffness * temp) * decay;
-        }
-
-        private static bool IsSettled(float position, float velocity, float target)
-        {
-            return Math.Abs(position - target) < 0.5f && Math.Abs(velocity) < 5f;
         }
 
         private void EnsureAnimationState()

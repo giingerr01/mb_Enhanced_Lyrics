@@ -29,7 +29,7 @@ namespace MusicBeePlugin.Enhanced_lyrics
         private const int LineGap = 2;
         private const float WheelStep = 30f;
         private const int EdgeFadeHeight = 50;
-        private static readonly float[] DimAmounts = { 0.50f, 0.20f, 0.10f };
+        private static readonly float[] DimAmounts = { 0.85f, 0.50f, 0.40f };
 
         private ParsedLyrics _lyrics = new ParsedLyrics();
         private int _currentIndex = -1;
