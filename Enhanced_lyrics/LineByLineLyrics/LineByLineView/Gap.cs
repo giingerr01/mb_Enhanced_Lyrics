@@ -28,10 +28,10 @@ namespace MusicBeePlugin.Enhanced_lyrics
 {
     public partial class LineByLineLyricsViewControl
     {
-        private static readonly TimeSpan MinimumGap = TimeSpan.FromSeconds(2);
+        private static readonly TimeSpan MinimumGap = TimeSpan.FromSeconds(3);
         //this time is, i set it to 3seconds for my satisfaction ot see it working, but to give it more error free room
         //chang it to 5 seconds for the guessed gap as it will behave differnetly in long held words or high notes.
-        private static readonly TimeSpan MinimumGuessedGap = TimeSpan.FromSeconds(3);
+        private static readonly TimeSpan MinimumGuessedGap = TimeSpan.FromSeconds(5);
         private const float GapDotSize = 10f;
         private const float GapDotSpacing = 8f;
         private const double GapPulseMs = 3600;
