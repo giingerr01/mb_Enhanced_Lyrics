@@ -26,10 +26,6 @@ namespace MusicBeePlugin.Enhanced_lyrics
         //thenew scroll animatin for the word by word lyrics same across in the both vew
 
         //change these hardcoded values for the animation tweaking to your liking
-        private const float SpringStiffness = 16f;
-        private const float StaggerSeconds = 0.035f;
-        private const int MaxStaggeredLines = 6;
-
         private float _scrollTargetY;
         private float _scrollVelocity;
         private float[] _lineScroll = new float[0];
@@ -57,8 +53,8 @@ namespace MusicBeePlugin.Enhanced_lyrics
             {
                 int below = focusLine < 0
                     ? 0
-                    : Math.Max(0, Math.Min(i - focusLine, MaxStaggeredLines));
-                _lineDelay[i] = forward ? below * StaggerSeconds : 0f;
+                    : Math.Max(0, Math.Min(i - focusLine, LyricsViewAnimation.MaxStaggeredLines));
+                _lineDelay[i] = forward ? below * LyricsViewAnimation.StaggerSeconds : 0f;
             }
         }
 
@@ -100,7 +96,7 @@ namespace MusicBeePlugin.Enhanced_lyrics
             EnsureScrollAnimationState();
 
             float deltaSeconds = (float)dt;
-            Spring(ref _scrollY, ref _scrollVelocity, _scrollTargetY, deltaSeconds);
+            LyricsViewAnimation.Spring(ref _scrollY, ref _scrollVelocity, _scrollTargetY, deltaSeconds);
             busy |= !IsSettled(_scrollY, _scrollVelocity, _scrollTargetY);
 
             for (int i = 0; i < _lineScroll.Length; i++)
@@ -111,7 +107,7 @@ namespace MusicBeePlugin.Enhanced_lyrics
                     _lineTarget[i] = _scrollTargetY;
                 }
 
-                Spring(ref _lineScroll[i], ref _lineVelocity[i], _lineTarget[i], deltaSeconds);
+                LyricsViewAnimation.Spring(ref _lineScroll[i], ref _lineVelocity[i], _lineTarget[i], deltaSeconds);
                 busy |= _lineDelay[i] > 0f ||
                     !IsSettled(_lineScroll[i], _lineVelocity[i], _lineTarget[i]);
             }
@@ -136,7 +132,10 @@ namespace MusicBeePlugin.Enhanced_lyrics
         private void EnsureScrollAnimationState()
         {
             int count = _lines.Count;
-            if (_lineScroll.Length == count)
+            if (_lineScroll.Length == count &&
+                _lineVelocity.Length == count &&
+                _lineTarget.Length == count &&
+                _lineDelay.Length == count)
             {
                 return;
             }
@@ -169,18 +168,9 @@ namespace MusicBeePlugin.Enhanced_lyrics
                 : _scrollY;
         }
 
-        private static void Spring(ref float position, ref float velocity, float target, float dt)
-        {
-            float x = position - target;
-            float temp = (velocity + SpringStiffness * x) * dt;
-            float decay = (float)Math.Exp(-SpringStiffness * dt);
-            position = target + (x + temp) * decay;
-            velocity = (velocity - SpringStiffness * temp) * decay;
-        }
-
         private static bool IsSettled(float position, float velocity, float target)
         {
-            return Math.Abs(position - target) < 0.5f && Math.Abs(velocity) < 5f;
+            return LyricsViewAnimation.IsSettled(position, velocity, target);
         }
 
         // Cheap perframe fpasss stak the lines using their current  amount amount fo view

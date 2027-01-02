@@ -48,7 +48,7 @@ namespace MusicBeePlugin.Enhanced_lyrics
         // Background and gap reveal animation speed.
         private const double RevealTauSeconds = 0.10;
 
-        private static readonly float[] DimAmounts = { 0.70f, 0.35f, 0.10f };
+        private static readonly float[] DimAmounts = { 0.85f, 0.50f, 0.35f };
 
         private sealed class WordVisual
         {
